@@ -2,6 +2,8 @@
 <html>
 <head>
     <title>R1 Car Wash Billing System</title>
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
 
     <style>
         body {
@@ -95,6 +97,81 @@
 
 .nav-link:hover {
     background: #333;
+}
+
+/* Mobile-first improvements */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 18px;
+        border-radius: 10px;
+    }
+
+    .navbar {
+        padding: 8px;
+        margin-bottom: 15px;
+        gap: 5px;
+    }
+
+    .nav-link {
+        padding: 9px 12px;
+        font-size: 14px;
+    }
+
+    h1 {
+        font-size: 24px;
+        margin-bottom: 4px;
+    }
+
+    h2 {
+        font-size: 17px;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    label {
+        font-size: 15px;
+        margin-bottom: 6px;
+    }
+
+    select,
+    input {
+        min-height: 48px;
+        font-size: 16px;
+    }
+
+    .service-row {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 15px;
+        padding: 12px;
+        background: #f7f7f7;
+        border-radius: 8px;
+    }
+
+    .service-row button {
+        min-height: 45px;
+    }
+
+    .price {
+        margin-top: 15px;
+        padding: 16px;
+        font-size: 22px;
+    }
+
+    button {
+        min-height: 48px;
+        font-size: 16px;
+    }
 }
     </style>
 </head>
@@ -385,7 +462,7 @@ function addService() {
             type="button"
             onclick="removeService(this)">
             Remove
-        </button>
+        </button> 
     `;
 
     serviceRows.appendChild(newRow);
