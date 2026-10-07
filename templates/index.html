@@ -499,14 +499,9 @@ function generateBill() {
     if (customerName === "") {
         alert("Please enter customer name.");
         return;
-    }
+    }    
 
-    if (vehicleNumber === "") {
-        alert("Please enter vehicle number.");
-        return;
-    }
-
-    if (vehicle === "0") {
+  if (vehicle === "") {
         alert("Please select vehicle type.");
         return;
     }
