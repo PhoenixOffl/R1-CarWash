@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>R1 Car Wash Billing System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 5px;
+            color: #555;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .price {
+            margin-top: 20px;
+            padding: 20px;
+            background: #eee;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #111;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #333;
+        }
+        .navbar {
+    background: #111;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 0 auto 25px auto;
+    max-width: 900px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.nav-link {
+    color: white;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 5px;
+}
+
+.nav-link:hover {
+    background: #333;
+}
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a href="/" class="nav-link">New Invoice</a>
+
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+
+        <a href="/invoices" class="nav-link">Invoice History</a>
+
+    </nav>
+
+    <form class="container" method="POST" action="/generate-bill">
+
+    <h1>R1 Car Wash</h1>
+    <h2>Billing System</h2>
+
+    <div class="form-group">
+        <label>Customer Name</label>
+        <input
+            type="text"
+            id="customerName"
+            name="customerName"
+            placeholder="Enter customer name">
+    </div>
+
+    <div class="form-group">
+        <label>Customer Phone</label>
+        <input
+            type="tel"
+            id="customerPhone"
+            name="customerPhone"
+            placeholder="Enter phone number">
+    </div>
+
+    <div class="form-group">
+        <label>Vehicle Number</label>
+        <input
+            type="text"
+            id="vehicleNumber"
+            name="vehicleNumber"
+            placeholder="Example: TN 70 AB 1234">
+    </div>
+
+    <div class="form-group">
+        <label>Vehicle Category</label>
+    
+        <select id="vehicle" name="vehicle">
+            <option value="">Select Vehicle Category</option>
+            <option value="Hatchback">Hatchback</option>
+            <option value="Sedan/LUV">Sedan / LUV</option>
+            <option value="SUV/MUV">SUV / MUV</option>
+            <option value="Premium Cars">Premium Cars</option>
+            <option value="Bike">Bike</option>
+        </select>
+    </div>
+    
+    
+    <div class="form-group">
+
+        <label>Services</label>
+
+        <div id="serviceRows">
+
+            <div class="service-row">
+
+               <select
+                    class="serviceName"
+                    name="services[]"
+                    onchange="setServicePrice(this)">
+                    <option value="">Select Service</option>
+                    <option value="Wash">Wash</option>
+                    <option value="Wash & Wax">Wash & Wax</option>
+                    <option value="Full Interior Cleaning">Full Interior Cleaning</option>
+                    <option value="Vacuum Cleaning">Vacuum Cleaning</option>
+                    <option value="Dashboard Polish">Dashboard Polish</option>
+                    <option value="Tyre Polish">Tyre Polish</option>
+                    <option value="Exterior Polish">Exterior Polish</option>
+                    <option value="A/C Duct Cleaning">A/C Duct Cleaning</option>
+                </select>
+
+                <input
+                    type="number"
+                    class="servicePrice"
+                    name="prices[]"
+                    placeholder="Price ₹"
+                    min="0"
+                    value="0"
+                    oninput="updateTotal()">
+
+                <button
+                    type="button"
+                    onclick="removeService(this)">
+                    Remove
+                </button>
+
+            </div>
+
+        </div>
+
+        <br>
+
+        <button
+            type="button"
+            onclick="addService()">
+            + Add Another Service
+        </button>
+
+    </div>
+
+    <div class="form-group">
+        <label>Payment Method</label>
+
+        <select id="payment" name="payment">
+            <option value="">Select Payment Method</option>
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Card">Card</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Discount (₹)</label>
+    
+        <input
+            type="number"
+            id="discount"
+            name="discount"
+            value="0"
+            min="0"
+            placeholder="Enter discount amount">
+    </div>
+
+
+    <div class="form-group">
+        <label>Payment Received (₹)</label>
+    
+        <input
+            type="number"
+            id="paymentReceived"
+            name="paymentReceived"
+            value="0"
+            min="0"
+            placeholder="Enter amount received">
+    </div>
+
+    <div class="price">
+        Total: ₹<span id="total">0</span>
+    </div>
+
+    <br>
+
+    <button type="submit">Generate Bill</button>
+
+    
+
+</form>
+
+<script>
+
+const rates = {
+
+    "Hatchback": {
+        "Wash": 550,
+        "Wash & Wax": 1199,
+        "Full Interior Cleaning": 2499,
+        "Exterior Polish": 4499,
+        "A/C Duct Cleaning": 999
+    },
+
+    "Sedan/LUV": {
+        "Wash": 650,
+        "Wash & Wax": 1499,
+        "Full Interior Cleaning": 3499,
+        "Exterior Polish": 6499,
+        "A/C Duct Cleaning": 1299
+    },
+
+    "SUV/MUV": {
+        "Wash": 750,
+        "Wash & Wax": 1799,
+        "Full Interior Cleaning": 4499,
+        "Exterior Polish": 8999,
+        "A/C Duct Cleaning": 1599
+    },
+
+    "Premium Cars": {
+        "Wash": 850,
+        "Wash & Wax": 1999,
+        "Full Interior Cleaning": 6999,
+        "Exterior Polish": 11999,
+        "A/C Duct Cleaning": 1799
+    },
+
+    "Bike": {
+        "Basic Wash": 150,
+        "Foam Wash": 200,
+        "Standard Wash + Polish": 250,
+        "Premium Wash + Polish + Degreasing + Chain Clean + Chain Lube": 400
+    }
+
+};
+
+function setServicePrice(serviceSelect) {
+
+    let vehicle = document.getElementById("vehicle").value;
+
+    let service = serviceSelect.value;
+
+    let row = serviceSelect.parentElement;
+
+    let priceInput = row.querySelector(".servicePrice");
+
+    if (
+        vehicle &&
+        rates[vehicle] &&
+        rates[vehicle][service] !== undefined
+    ) {
+
+        priceInput.value = rates[vehicle][service];
+
+    } else {
+
+        priceInput.value = "";
+
+    }
+
+    updateTotal();
+}
+
+function updateTotal() {
+
+    let prices = document.querySelectorAll(".servicePrice");
+
+    let total = 0;
+
+    prices.forEach(function(priceInput) {
+
+        let price = parseFloat(priceInput.value) || 0;
+
+        total += price;
+
+    });
+
+    document.getElementById("total").innerText = total;
+}
+
+function addService() {
+
+    let serviceRows = document.getElementById("serviceRows");
+
+    let newRow = document.createElement("div");
+
+    newRow.className = "service-row";
+
+    newRow.innerHTML = `
+        <select
+            class="serviceName"
+            name="services[]"
+            onchange="setServicePrice(this)">
+
+            <option value="">Select Service</option>
+            <option value="Wash">Wash</option>
+            <option value="Wash & Wax">Wash & Wax</option>
+            <option value="Full Interior Cleaning">Full Interior Cleaning</option>
+            <option value="Vacuum Cleaning">Vacuum Cleaning</option>
+            <option value="Dashboard Polish">Dashboard Polish</option>
+            <option value="Tyre Polish">Tyre Polish</option>
+            <option value="Exterior Polish">Exterior Polish</option>
+            <option value="A/C Duct Cleaning">A/C Duct Cleaning</option>
+
+        </select>
+
+        <input
+            type="number"
+            class="servicePrice"
+            name="prices[]"
+            placeholder="Price ₹"
+            min="0"
+            value="0"
+            oninput="updateTotal()">
+
+        <button
+            type="button"
+            onclick="removeService(this)">
+            Remove
+        </button>
+    `;
+
+    serviceRows.appendChild(newRow);
+}
+
+
+function removeService(button) {
+
+    let serviceRows = document.getElementById("serviceRows");
+
+    if (serviceRows.children.length > 1) {
+        button.parentElement.remove();
+    }
+
+    updateTotal();
+}
+
+function generateBill() {
+
+    let customerName =
+        document.getElementById("customerName").value;
+
+    let vehicleNumber =
+        document.getElementById("vehicleNumber").value;
+
+    let vehicle =
+        document.getElementById("vehicle").value;
+
+    let payment =
+        document.getElementById("payment").value;
+
+    if (customerName === "") {
+        alert("Please enter customer name.");
+        return;
+    }
+
+    if (vehicleNumber === "") {
+        alert("Please enter vehicle number.");
+        return;
+    }
+
+    if (vehicle === "0") {
+        alert("Please select vehicle type.");
+        return;
+    }
+
+    if (payment === "") {
+        alert("Please select payment method.");
+        return;
+    }
+
+    alert("Bill details are ready!");
+}
+
+document.getElementById("customerPhone").addEventListener("input", function () {
+
+    let phone = this.value.trim();
+
+    if (phone.length !== 10) {
+        return;
+    }
+
+    fetch("/customer-by-phone/" + phone)
+        .then(response => response.json())
+        .then(data => {
+
+            if (data.found) {
+
+                document.getElementById("customerName").value =
+                    data.customer_name;
+
+            }
+
+        })
+        .catch(error => {
+            console.log("Customer lookup error:", error);
+        });
+
+});
+
+</script>
+
+</body>
+</html>

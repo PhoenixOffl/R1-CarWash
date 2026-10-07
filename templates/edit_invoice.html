@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>R1 Car Wash - Edit Invoice</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button,
+        .cancel-button {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button {
+            background: #111;
+            color: white;
+        }
+
+        button:hover {
+            background: #333;
+        }
+
+        .cancel-button {
+            background: #ddd;
+            color: #111;
+        }
+
+        .cancel-button:hover {
+            background: #ccc;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Edit Invoice</h1>
+
+    <form method="POST" action="/edit-invoice/{{ invoice['invoice_number'] }}">
+
+        <div class="form-group">
+            <label>Invoice Number</label>
+            <input
+                type="text"
+                value="{{ invoice['invoice_number'] }}"
+                readonly>
+        </div>
+
+        <div class="form-group">
+            <label>Customer Name</label>
+            <input
+                type="text"
+                name="customerName"
+                value="{{ invoice['customer_name'] }}">
+        </div>
+
+        <div class="form-group">
+            <label>Customer Phone</label>
+            <input
+                type="tel"
+                name="customerPhone"
+                value="{{ invoice['customer_phone'] or '' }}">
+        </div>
+
+        <div class="form-group">
+            <label>Vehicle Number</label>
+            <input
+                type="text"
+                name="vehicleNumber"
+                value="{{ invoice['vehicle_number'] }}">
+        </div>
+
+        <div class="form-group">
+            <label>Vehicle Category</label>
+            <input
+                type="text"
+                value="{{ invoice['vehicle_category'] }}"
+                readonly>
+        </div>
+
+        <div class="form-group">
+            <label>Services</label>
+
+            {% for item in service_items %}
+            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+
+                <input
+                    type="text"
+                    name="serviceNames[]"
+                    value="{{ item['service_name'] }}">
+
+                <input
+                    type="number"
+                    name="servicePrices[]"
+                    value="{{ item['price'] }}"
+                    min="0">
+
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label>Discount (₹)</label>
+            <input
+                type="number"
+                name="discount"
+                value="{{ invoice['discount'] }}"
+                min="0">
+        </div>
+
+        <div class="form-group">
+            <label>Payment Received (₹)</label>
+            <input
+                type="number"
+                name="paymentReceived"
+                value="{{ invoice['payment_received'] }}"
+                min="0">
+        </div>
+
+        <div class="buttons">
+
+            <button type="submit">
+                Save Changes
+            </button>
+
+            <a
+                href="/invoice/{{ invoice['invoice_number'] }}"
+                class="cancel-button">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

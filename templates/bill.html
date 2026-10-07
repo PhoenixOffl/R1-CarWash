@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>R1 Car Wash - Invoice</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .invoice {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #111;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 32px;
+        }
+
+        .header p {
+            margin: 5px 0;
+            color: #555;
+        }
+
+        .invoice-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            margin-bottom: 25px;
+        }
+
+        .customer,
+        .invoice-details {
+            line-height: 1.6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #111;
+            color: white;
+        }
+
+        .right {
+            text-align: right;
+        }
+
+        .total-section {
+            margin-top: 25px;
+            text-align: right;
+            font-size: 20px;
+        }
+
+        .total {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .payment {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f2f2f2;
+        }
+
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            color: #555;
+        }
+
+        .print-button {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            background: #111;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        @media print {
+
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .invoice {
+                box-shadow: none;
+                max-width: none;
+            }
+
+            .print-button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="invoice">
+
+    <div class="header">
+
+        <h1>R1 CAR WASH</h1>
+    
+        <p>Professional Car & Bike Cleaning</p>
+    
+        <p>
+            8:00 AM to 9:00 PM |
+            Monday to Sunday
+        </p>
+    
+        <p>
+            Phone: 9500651089
+        </p>
+    
+        <p>
+            Instagram: @r1carwash_official
+        </p>
+    
+    </div>
+
+
+    <div class="invoice-info">
+
+        <div class="customer">
+
+            <strong>Customer Details</strong>
+
+            <br>
+
+            Name:
+            {{ customer_name }}
+
+            <br>
+
+            Phone:
+            {{ customer_phone }}
+
+            <br>
+
+            Vehicle Number:
+            {{ vehicle_number }}
+
+            <br>
+
+            Vehicle:
+            {{ vehicle }}
+
+            <br>
+
+            Services:
+            {{ service_items|length }}
+
+        </div>
+
+
+        <div class="invoice-details">
+
+            <strong>Invoice Details</strong>
+
+            <br>
+
+            Invoice:
+            {{ invoice_number }}
+
+            <br>
+
+            Date:
+            {{ invoice_date }}
+
+        </div>
+
+    </div>
+
+
+    <table>
+
+        <thead>
+    
+            <tr>
+                <th>#</th>
+                <th>Service</th>
+                <th>Qty</th>
+                <th class="right">Rate</th>
+                <th class="right">Amount</th>
+            </tr>
+    
+        </thead>
+    
+        <tbody>
+
+            {% for item in service_items %}
+
+            <tr>
+
+                <td>{{ loop.index }}</td>
+
+                <td>
+                    {{ item.service_name }}
+                </td>
+
+                <td>
+                    1
+                </td>
+
+                <td class="right">
+                    ₹{{ "%.0f"|format(item.price) }}
+                </td>
+
+                <td class="right">
+                    ₹{{ "%.0f"|format(item.price) }}
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+    
+    </table>
+
+
+    <div class="total-section">
+
+        <div>
+            Subtotal: ₹{{ "%.0f"|format(subtotal) }}
+        </div>
+    
+        <div>
+            Discount: ₹{{ "%.0f"|format(discount) }}
+        </div>
+    
+        <div class="total">
+            Grand Total: ₹{{ "%.0f"|format(grand_total) }}
+        </div>
+    
+        <div>
+            Payment Received: ₹{{ "%.0f"|format(payment_received) }}
+        </div>
+    
+        <div>
+            Balance Due: ₹{{ "%.0f"|format(balance_due) }}
+        </div>
+    
+    </div>
+
+
+    <div class="payment">
+
+        <strong>Payment Method:</strong>
+        {{ payment }}
+    
+        <br>
+    
+        <strong>Payment Status:</strong>
+        {{ payment_status }}
+    
+    </div>
+
+
+    <div class="footer">
+
+        <p><strong>Thank you for choosing R1 Car Wash!</strong></p>
+
+        <p>Shine like new. See you again soon.</p>
+
+    </div>
+
+
+    <div class="print-button">
+
+        <button onclick="window.print()">
+            Print Invoice
+        </button>
+
+    </div>
+
+</div>
+
+</body>
+</html>

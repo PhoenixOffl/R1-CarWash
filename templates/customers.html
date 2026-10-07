@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>Customers - R1 Car Wash</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .navbar {
+            background: #000;
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin: 0 20px;
+            font-weight: bold;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .search-box {
+            display: block;
+            width: 90%;
+            max-width: 500px;
+            margin: 0 auto 25px auto;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #000;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f2f2f2;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="navbar">
+
+        <a href="/">New Invoice</a>
+
+        <a href="/dashboard">Dashboard</a>
+
+        <a href="/invoices">Invoice History</a>
+
+        <a href="/customers">Customers</a>
+
+    </div>
+
+
+    <h1>R1 CAR WASH — CUSTOMERS</h1>
+
+
+    <input
+        type="text"
+        id="searchBox"
+        class="search-box"
+        placeholder="Search customer name or phone..."
+    >
+
+
+    <div class="table-wrapper">
+
+        <table id="customerTable">
+
+            <thead>
+
+                <tr>
+                    <th>Customer Name</th>
+                    <th>Phone</th>
+                    <th>Total Visits</th>
+                    <th>Total Spent</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for customer in customers %}
+
+                <tr>
+
+                    <td>
+                        <a href="/customer/{{ customer['customer_phone'] }}">
+                            {{ customer["customer_name"] }}
+                        </a>
+                    </td>
+
+                    <td>{{ customer["customer_phone"] }}</td>
+
+                    <td>{{ customer["total_visits"] }}</td>
+
+                    <td>₹{{ customer["total_spent"] }}</td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <script>
+
+        const searchBox = document.getElementById("searchBox");
+
+        searchBox.addEventListener("keyup", function() {
+
+            const searchText = this.value.toLowerCase();
+
+            const rows = document.querySelectorAll(
+                "#customerTable tbody tr"
+            );
+
+            rows.forEach(function(row) {
+
+                const rowText = row.innerText.toLowerCase();
+
+                if (rowText.includes(searchText)) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+
+            });
+
+        });
+
+    </script>
+
+</body>
+</html>
