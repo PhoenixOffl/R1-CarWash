@@ -8,205 +8,371 @@
 
     <style>
 
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
 
-    body {
-        font-family: "Montserrat", Arial, sans-serif;
-        margin: 0;
-        padding: 20px;
-        background: #f5f5f5;
-    }
 
-    .navbar {
-        background: #000;
-        padding: 15px;
-        text-align: center;
-        border-radius: 8px;
-    }
+/* =========================
+   BASIC
+   ========================= */
 
-    .navbar a {
-        color: white;
-        text-decoration: none;
-        margin: 0 20px;
-        font-weight: 700;
-    }
+body {
+    font-family: "Montserrat", Arial, sans-serif;
+    background: #f2f2f2;
+    margin: 0;
+    padding: 30px;
+}
 
-    h1 {
-        text-align: center;
-        margin: 30px 0;
-        font-weight: 900;
-        letter-spacing: 0.3px;
-    }
 
-    .search-box {
-        display: block;
-        width: 90%;
-        max-width: 500px;
-        margin: 0 auto 25px auto;
-        padding: 12px;
-        font-size: 16px;
-        font-family: inherit;
-        border: 1px solid #ccc;
-        border-radius: 6px;
-        box-sizing: border-box;
-    }
+/* =========================
+   MAIN VISUAL CARD
+   ========================= */
 
-    .table-wrapper {
-        overflow-x: auto;
-        background: white;
-        padding: 10px;
-        border-radius: 8px;
-    }
+.container {
+    max-width: 1200px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
 
-    table {
-        width: 100%;
-        min-width: 700px;
-        border-collapse: collapse;
-    }
 
-    th,
-    td {
-        padding: 12px;
-        border-bottom: 1px solid #ddd;
-        text-align: left;
-    }
+/* =========================
+   DESKTOP NAVIGATION
+   ========================= */
 
-    th {
-        background: #000;
-        color: white;
-    }
+.navbar {
+    background: #111;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 0 auto 25px auto;
 
-    td a {
-        color: #111;
-        font-weight: 700;
-        text-decoration: none;
-    }
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
 
-    tr:hover {
-        background: #f2f2f2;
-    }
+.navbar a {
+    color: white;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 5px;
+    font-weight: 700;
+}
 
-    @media (max-width: 600px) {
+.navbar a:hover {
+    background: #333;
+}
 
-        body {
-            padding: 12px;
-            background: #f4f4f4;
-        }
 
-        .navbar {
-            padding: 8px;
-            margin-bottom: 18px;
-            border-radius: 12px;
-            display: flex;
-            justify-content: center;
-            gap: 4px;
-        }
+/* =========================
+   HEADING
+   ========================= */
 
-        .navbar a {
-            margin: 0;
-            padding: 10px 11px;
-            font-size: 13px;
-        }
+h1 {
+    text-align: center;
+    margin: 0 0 25px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    position: relative;
+}
 
-        h1 {
-            font-size: 21px;
-            margin: 18px 0 22px;
-        }
+h1::after {
+    content: "";
+    display: block;
+    width: 45px;
+    height: 3px;
+    background: #d71920;
+    margin: 10px auto 0;
+    border-radius: 3px;
+}
 
-        .search-box {
-            width: 100%;
-            padding: 14px;
-            margin-bottom: 18px;
-            border-radius: 10px;
-        }
 
-        .table-wrapper {
-            overflow-x: visible;
-            background: transparent;
-            padding: 0;
-        }
+/* =========================
+   SEARCH
+   ========================= */
 
-        table {
-            min-width: 0;
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-        }
+.search-box {
+    display: block;
 
-        table thead {
-            display: none;
-        }
+    width: 100%;
+    box-sizing: border-box;
 
-        table tbody,
-        table tbody tr,
-        table tbody td {
-            display: block;
-            width: 100%;
-            box-sizing: border-box;
-        }
+    padding: 12px 15px;
+    margin-bottom: 20px;
 
-        table tbody tr {
-            background: #ffffff;
-            margin-bottom: 14px;
-            padding: 16px;
-            border: 1px solid #e2e2e2;
-            border-top: 4px solid #d71920;
-            border-radius: 12px;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.07);
-        }
+    border: 1px solid #ccc;
+    border-radius: 8px;
 
-        table tbody td {
-            border: none;
-            padding: 8px 0;
-            text-align: right;
-            font-size: 14px;
-        }
+    font-size: 16px;
+    font-family: inherit;
 
-        table tbody td::before {
-            content: attr(data-label);
-            float: left;
-            font-weight: 600;
-            color: #777;
-        }
+    outline: none;
+}
 
-        table tbody td:first-child {
-            padding-bottom: 12px;
-            margin-bottom: 5px;
-            border-bottom: 1px solid #eee;
-        }
+.search-box:focus {
+    border-color: #111;
+}
 
-        table tbody td:first-child::before {
-            color: #d71920;
-            font-weight: 800;
-        }
 
-        table tbody td:first-child a {
-            font-size: 18px;
-            font-weight: 800;
-        }
+/* =========================
+   TABLE
+   ========================= */
 
-        table tbody td[data-label="Total Spent"] {
-            font-size: 16px;
-            font-weight: 800;
-        }
-    }
+.table-wrapper {
+    overflow-x: auto;
+    width: 100%;
+}
 
-        /* =========================
-   MOBILE BOTTOM NAVIGATION
+table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #111;
+    color: white;
+}
+
+td a {
+    color: #111;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+tr:nth-child(even) {
+    background: #f7f7f7;
+}
+
+tr:hover {
+    background: #f2f2f2;
+}
+
+
+/* =========================
+   NO CUSTOMERS
+   ========================= */
+
+.no-results-row td {
+    text-align: center;
+    padding: 30px;
+
+    font-size: 18px;
+    font-weight: 600;
+
+    color: #333;
+    background: white;
+
+    border-top: 4px solid #d71920;
+}
+
+
+/* =========================
+   MOBILE NAV
    ========================= */
 
 .mobile-nav {
     display: none;
 }
 
+
+/* =========================
+   MOBILE
+   ========================= */
+
 @media (max-width: 600px) {
+
+    body {
+        padding: 12px;
+        padding-bottom: 85px;
+        background: #f4f4f4;
+    }
+
+
+    /* Hide desktop navigation */
 
     .navbar {
         display: none;
     }
 
+
+    /* Main visual card */
+
+    .container {
+        width: 100%;
+        box-sizing: border-box;
+
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+
+    /* Heading */
+
+    h1 {
+        font-size: 21px;
+        margin: 18px 0 20px;
+        font-weight: 900;
+    }
+
+
+    /* Search */
+
+    .search-box {
+        width: 100%;
+        min-height: 48px;
+
+        padding: 12px 14px;
+        margin-bottom: 18px;
+
+        border-radius: 10px;
+        font-size: 16px;
+    }
+
+
+    /* Table */
+
+    .table-wrapper {
+        overflow-x: visible;
+        background: transparent;
+        padding: 0;
+    }
+
+    table {
+        min-width: 0;
+        width: 100%;
+
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    table thead {
+        display: none;
+    }
+
+    table tbody,
+    table tbody tr,
+    table tbody td {
+        display: block;
+
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+
+    /* Customer cards */
+
+    table tbody tr {
+        background: #ffffff;
+
+        margin-bottom: 14px;
+        padding: 16px;
+
+        border: 1px solid #e2e2e2;
+        border-top: 4px solid #d71920;
+
+        border-radius: 12px;
+
+        box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+    }
+
+
+    /* Card fields */
+
+    table tbody td {
+        border: none;
+
+        padding: 8px 0;
+
+        text-align: right;
+
+        font-size: 14px;
+    }
+
+    table tbody td::before {
+        content: attr(data-label);
+
+        float: left;
+
+        font-weight: 600;
+        color: #777;
+    }
+
+
+    /* Customer name */
+
+    table tbody td:first-child {
+        padding-bottom: 12px;
+        margin-bottom: 5px;
+
+        border-bottom: 1px solid #eee;
+    }
+
+    table tbody td:first-child::before {
+        color: #d71920;
+        font-weight: 800;
+    }
+
+    table tbody td:first-child a {
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+
+    /* Total spent */
+
+    table tbody td[data-label="Total Spent"] {
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+
+    /* No customers */
+
+    .no-results-row {
+        background: white;
+
+        margin-bottom: 14px;
+
+        border: 1px solid #e2e2e2;
+        border-top: 4px solid #d71920;
+
+        border-radius: 12px;
+
+        box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+    }
+
+    .no-results-row td {
+        padding: 30px 16px;
+
+        border: none;
+
+        text-align: center;
+
+        font-size: 17px;
+    }
+
+    .no-results-row td::before {
+        display: none;
+    }
+
+
+    /* =========================
+       FIXED BOTTOM NAV
+       ========================= */
+
     .mobile-nav {
         position: fixed;
+
         left: 0;
         right: 0;
         bottom: 0;
@@ -216,6 +382,7 @@
         background: #111111;
 
         display: flex;
+
         justify-content: space-around;
         align-items: center;
 
@@ -230,13 +397,16 @@
         height: 100%;
 
         display: flex;
+
         flex-direction: column;
+
         justify-content: center;
         align-items: center;
 
         gap: 3px;
 
         color: #aaaaaa;
+
         text-decoration: none;
 
         font-size: 11px;
@@ -246,6 +416,7 @@
     .nav-icon {
         font-size: 24px;
         line-height: 24px;
+
         color: #dddddd;
     }
 
@@ -266,49 +437,10 @@
         font-weight: 800;
     }
 
-    /* Keep page content above the bottom navigation */
-    body {
-        padding-bottom: 85px;
-    }
-}
-
-        .no-results-row td {
-    text-align: center;
-    padding: 30px;
-    font-size: 18px;
-    font-weight: 600;
-    color: #333;
-    background: white;
-    border-top: 4px solid #d71920;
-    border-radius: 12px;
-}
-
-@media (max-width: 600px) {
-
-    .no-results-row {
-        background: white;
-        margin-bottom: 14px;
-        border: 1px solid #e2e2e2;
-        border-top: 4px solid #d71920;
-        border-radius: 12px;
-        box-shadow: 0 4px 14px rgba(0,0,0,0.07);
-    }
-
-    .no-results-row td {
-        padding: 30px 16px;
-        border: none;
-        text-align: center;
-        font-size: 17px;
-    }
-
-    .no-results-row td::before {
-        display: none;
-    }
-
 }
 
     </style>
-
+        
 </head>
 
 <body>
@@ -349,6 +481,8 @@
 
 </div>
 
+    <div class="container">
+
 
     <h1>R1 CAR WASH — CUSTOMERS</h1>
 
@@ -359,7 +493,7 @@
         class="search-box"
         placeholder="Search customer name or phone..."
     >
-
+        
 
     <div class="table-wrapper">
 
