@@ -659,6 +659,12 @@ function updateServiceOptions() {
 
     serviceSelects.forEach(function(serviceSelect) {
 
+        /* Remember currently selected service */
+
+        let selectedService =
+            serviceSelect.value;
+
+
         serviceSelect.innerHTML = `
             <option value="">
                 Select Service
@@ -736,21 +742,21 @@ function updateServiceOptions() {
 
         serviceSelect.appendChild(additionalGroup);
 
+
+        /* Restore previously selected service */
+
+        if (selectedService) {
+
+            serviceSelect.value =
+                selectedService;
+
+        }
+
     });
-
-
-    document
-        .querySelectorAll(".servicePrice")
-        .forEach(function(priceInput) {
-
-            priceInput.value = "";
-
-        });
 
 
     updateTotal();
 }
-
 function setServicePrice(serviceSelect) {
 
     let vehicle =
