@@ -191,23 +191,128 @@
         }
     }
 
+        /* =========================
+   MOBILE BOTTOM NAVIGATION
+   ========================= */
+
+.mobile-nav {
+    display: none;
+}
+
+@media (max-width: 600px) {
+
+    .navbar {
+        display: none;
+    }
+
+    .mobile-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+
+        height: 68px;
+
+        background: #111111;
+
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+
+        z-index: 9999;
+
+        border-top: 1px solid #333;
+    }
+
+    .mobile-nav-item {
+        flex: 1;
+
+        height: 100%;
+
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+
+        gap: 3px;
+
+        color: #aaaaaa;
+        text-decoration: none;
+
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .nav-icon {
+        font-size: 24px;
+        line-height: 24px;
+        color: #dddddd;
+    }
+
+    .nav-label {
+        font-size: 10px;
+    }
+
+    .mobile-nav-item.active {
+        color: #ffffff;
+    }
+
+    .mobile-nav-item.active .nav-icon {
+        color: #d71920;
+    }
+
+    .mobile-nav-item.active .nav-label {
+        color: #ffffff;
+        font-weight: 800;
+    }
+
+    /* Keep page content above the bottom navigation */
+    body {
+        padding-bottom: 85px;
+    }
+}
+
     </style>
 
 </head>
 
 <body>
 
-    <div class="navbar">
+    <!-- Desktop Navigation -->
+<div class="navbar">
 
-        <a href="/">New Invoice</a>
+    <a href="/">New Invoice</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/invoices">Invoice History</a>
+    <a href="/customers">Customers</a>
 
-        <a href="/dashboard">Dashboard</a>
+</div>
 
-        <a href="/invoices">Invoice History</a>
 
-        <a href="/customers">Customers</a>
+<!-- Mobile Bottom Navigation -->
+<div class="mobile-nav">
 
-    </div>
+    <a href="/" class="mobile-nav-item">
+        <span class="nav-icon">＋</span>
+        <span class="nav-label">New</span>
+    </a>
+
+    <a href="/dashboard" class="mobile-nav-item">
+        <span class="nav-icon">⌂</span>
+        <span class="nav-label">Dashboard</span>
+    </a>
+
+    <a href="/invoices" class="mobile-nav-item">
+        <span class="nav-icon">▤</span>
+        <span class="nav-label">Invoices</span>
+    </a>
+
+    <a href="/customers" class="mobile-nav-item active">
+        <span class="nav-icon">♙</span>
+        <span class="nav-label">Customers</span>
+    </a>
+
+</div>
 
 
     <h1>R1 CAR WASH — CUSTOMERS</h1>
