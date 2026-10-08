@@ -1,13 +1,23 @@
 <!DOCTYPE html>
 <html>
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>R1 Car Wash - Invoice History</title>
 
     <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+
+
+        /* =========================
+           BASIC
+           ========================= */
+
         body {
-            font-family: Arial, sans-serif;
+            font-family: "Montserrat", Arial, sans-serif;
             background: #f2f2f2;
             margin: 0;
             padding: 30px;
@@ -25,10 +35,96 @@
         h1 {
             text-align: center;
             margin-bottom: 30px;
+            font-family: "Montserrat", Arial, sans-serif;
+            font-weight: 900;
+            letter-spacing: 0.3px;
+        }
+
+
+        /* =========================
+           DESKTOP NAVIGATION
+           ========================= */
+
+        .navbar {
+            background: #111;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            font-weight: 700;
+        }
+
+        .navbar a:hover {
+            background: #333;
+        }
+
+
+        /* =========================
+           BACK BUTTON
+           ========================= */
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 18px;
+            background: #111;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .back-button:hover {
+            background: #333;
+        }
+
+
+        /* =========================
+           SEARCH
+           ========================= */
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .search-box input:focus {
+            border-color: #111;
+        }
+
+
+        /* =========================
+           TABLE
+           ========================= */
+
+        .table-wrapper {
+            overflow-x: auto;
+            width: 100%;
         }
 
         table {
             width: 100%;
+            min-width: 1000px;
             border-collapse: collapse;
         }
 
@@ -56,750 +152,328 @@
             font-weight: bold;
         }
 
-        .back-button {
-            display: inline-block;
-            margin-bottom: 20px;
-            padding: 10px 18px;
+        .cancelled {
+            color: #b00020;
+            font-weight: bold;
+        }
+
+
+        /* =========================
+           INVOICE CARD ELEMENTS
+           ========================= */
+
+        .invoice-main {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .invoice-main a {
+            color: #111;
+            text-decoration: none;
+        }
+
+        .invoice-actions {
+            display: flex;
+            gap: 6px;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        .invoice-actions a {
+            padding: 6px 10px;
+            border-radius: 5px;
             background: #111;
             color: white;
             text-decoration: none;
-            border-radius: 6px;
+            font-size: 12px;
         }
 
-        .back-button:hover {
-            background: #333;
+        .invoice-actions a:last-child {
+            background: #d71920;
         }
-        .navbar {
-    background: #111;
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 25px;
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.nav-link {
-    color: white;
-    text-decoration: none;
-    padding: 10px 18px;
-    border-radius: 5px;
-}
-
-.nav-link:hover {
-    background: #333;
-}
-.table-wrapper {
-    overflow-x: auto;
-    width: 100%;
-}
-
-table {
-    min-width: 1000px;
-}
-
-.search-box {
-    margin-bottom: 20px;
-}
-
-.search-box input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px 15px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 16px;
-    outline: none;
-}
-
-.search-box input:focus {
-    border-color: #111;
-}
-
-.cancelled {
-    color: #b00020;
-    font-weight: bold;
-}
-
-@media (max-width: 600px) {
-
-    body {
-        padding: 12px;
-        background: #f4f4f4;
-        font-family: "Montserrat", Arial, sans-serif;
-    }
-
-    .container {
-        width: 100%;
-        padding: 16px;
-        box-sizing: border-box;
-        border-radius: 12px;
-    }
-
-    .navbar {
-        padding: 8px;
-        margin-bottom: 18px;
-        gap: 4px;
-        background: #111;
-        border-radius: 12px;
-    }
-
-    .nav-link {
-        padding: 10px 11px;
-        font-size: 13px;
-    }
-
-    h1 {
-        font-family: "Montserrat", Arial, sans-serif;
-        font-size: 21px;
-        font-weight: 900;
-        text-align: center;
-        margin-bottom: 20px;
-    }
-
-    .back-button {
-        display: block;
-        text-align: center;
-        margin-bottom: 15px;
-        background: #111;
-        border-left: 4px solid #d71920;
-    }
-
-    .search-box input {
-        min-height: 48px;
-        font-size: 16px;
-        border-radius: 8px;
-    }
-
-    .table-wrapper {
-        overflow-x: auto;
-    }
-}
-
-    @media (max-width: 600px) {
-
-    .table-wrapper {
-        overflow-x: visible !important;
-    }
-
-    table {
-        min-width: 0 !important;
-        width: 100% !important;
-        border-collapse: separate !important;
-        border-spacing: 0 !important;
-    }
-
-    table thead {
-        display: none !important;
-    }
-
-    table tbody,
-    table tbody tr,
-    table tbody td {
-        display: block !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
-    }
-
-    table tbody tr {
-        background: #ffffff !important;
-        margin-bottom: 14px !important;
-        padding: 14px !important;
-        border: 1px solid #e2e2e2 !important;
-        border-top: 4px solid #d71920 !important;
-        border-radius: 12px !important;
-        box-shadow: 0 4px 14px rgba(0,0,0,0.07) !important;
-    }
-
-    table tbody td {
-        border: none !important;
-        padding: 7px 0 !important;
-        text-align: right !important;
-        font-size: 14px !important;
-    }
-
-    table tbody td::before {
-        content: attr(data-label);
-        float: left;
-        font-weight: 600;
-        color: #777;
-    }
-
-    table tbody td:first-child {
-        padding-bottom: 12px !important;
-        margin-bottom: 5px !important;
-        border-bottom: 1px solid #eee !important;
-    }
-
-    table tbody td:first-child::before {
-        color: #d71920;
-        font-weight: 800;
-    }
-
-    .invoice-main {
-        font-size: 18px;
-        font-weight: 800;
-    }
-
-    .invoice-main a {
-        color: #111;
-        text-decoration: none;
-    }
-
-    .invoice-actions {
-        display: flex;
-        gap: 6px;
-        justify-content: flex-end;
-        margin-top: 10px;
-    }
-
-    .invoice-actions a {
-        padding: 6px 10px;
-        border-radius: 5px;
-        background: #111;
-        color: white;
-        text-decoration: none;
-        font-size: 12px;
-    }
-
-    .invoice-actions a:last-child {
-        background: #d71920;
-    }
-
-    table tbody td[data-label="Total"] {
-        font-weight: 800;
-        font-size: 16px;
-    }
-
-    table tbody td[data-label="Status"] {
-        font-weight: 800;
-    }
-
-    table tbody tr:has(.cancelled) {
-        border-top-color: #b00020 !important;
-    }
-    }
-
-/* =========================
-   MOBILE BOTTOM NAVIGATION
-   ========================= */
-
-.mobile-nav {
-    display: none !important;
-}
-
-@media (max-width: 600px) {
-
-    .navbar {
-        display: none !important;
-    }
-
-    .mobile-nav {
-        position: fixed !important;
-        left: 0 !important;
-        right: 0 !important;
-        bottom: 0 !important;
-
-        height: 68px !important;
-
-        background: #111111 !important;
-
-        display: flex !important;
-        justify-content: space-around !important;
-        align-items: center !important;
-<style>
-
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
-
-
-/* =========================
-   BASIC
-   ========================= */
-
-body {
-    font-family: "Montserrat", Arial, sans-serif;
-    background: #f2f2f2;
-    margin: 0;
-    padding: 30px;
-}
-
-.container {
-    max-width: 1200px;
-    margin: auto;
-    background: white;
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-}
-
-h1 {
-    text-align: center;
-    margin-bottom: 30px;
-    font-family: "Montserrat", Arial, sans-serif;
-    font-weight: 900;
-    letter-spacing: 0.3px;
-}
-
-
-/* =========================
-   DESKTOP NAVIGATION
-   ========================= */
-
-.navbar {
-    background: #111;
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 25px;
-
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.navbar a {
-    color: white;
-    text-decoration: none;
-    padding: 10px 18px;
-    border-radius: 5px;
-    font-weight: 700;
-}
-
-.navbar a:hover {
-    background: #333;
-}
-
-
-/* =========================
-   BACK BUTTON
-   ========================= */
-
-.back-button {
-    display: inline-block;
-    margin-bottom: 20px;
-    padding: 10px 18px;
-    background: #111;
-    color: white;
-    text-decoration: none;
-    border-radius: 6px;
-}
-
-.back-button:hover {
-    background: #333;
-}
-
-
-/* =========================
-   SEARCH
-   ========================= */
-
-.search-box {
-    margin-bottom: 20px;
-}
-
-.search-box input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px 15px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 16px;
-    font-family: inherit;
-    outline: none;
-}
-
-.search-box input:focus {
-    border-color: #111;
-}
-
-
-/* =========================
-   TABLE
-   ========================= */
-
-.table-wrapper {
-    overflow-x: auto;
-    width: 100%;
-}
-
-table {
-    width: 100%;
-    min-width: 1000px;
-    border-collapse: collapse;
-}
-
-th,
-td {
-    border: 1px solid #ddd;
-    padding: 10px;
-    text-align: left;
-}
-
-th {
-    background: #111;
-    color: white;
-}
-
-tr:nth-child(even) {
-    background: #f7f7f7;
-}
-
-.amount {
-    text-align: right;
-}
-
-.status {
-    font-weight: bold;
-}
-
-.cancelled {
-    color: #b00020;
-    font-weight: bold;
-}
-
-
-/* =========================
-   INVOICE CARD ELEMENTS
-   ========================= */
-
-.invoice-main {
-    font-size: 16px;
-    font-weight: 800;
-}
-
-.invoice-main a {
-    color: #111;
-    text-decoration: none;
-}
-
-.invoice-actions {
-    display: flex;
-    gap: 6px;
-    justify-content: flex-end;
-    margin-top: 10px;
-}
-
-.invoice-actions a {
-    padding: 6px 10px;
-    border-radius: 5px;
-    background: #111;
-    color: white;
-    text-decoration: none;
-    font-size: 12px;
-}
-
-.invoice-actions a:last-child {
-    background: #d71920;
-}
-
-
-/* =========================
-   MOBILE BOTTOM NAV
-   ========================= */
-
-.mobile-nav {
-    display: none;
-}
-
-
-/* =========================
-   MOBILE
-   ========================= */
-
-@media (max-width: 600px) {
-
-    body {
-        padding: 12px;
-        padding-bottom: 85px;
-        background: #f4f4f4;
-        font-family: "Montserrat", Arial, sans-serif;
-    }
-
-
-    /* Hide desktop navbar */
-
-    .navbar {
-        display: none !important;
-    }
-
-
-    /* Main container */
-
-    .container {
-        width: 100%;
-        padding: 16px;
-        box-sizing: border-box;
-        border-radius: 12px;
-    }
-
-
-    /* Heading */
-
-    h1 {
-        font-family: "Montserrat", Arial, sans-serif;
-        font-size: 21px;
-        font-weight: 900;
-        text-align: center;
-        margin: 18px 0 20px;
-    }
-
-
-    /* New Invoice button */
-
-    .back-button {
-        display: block;
-        text-align: center;
-        margin-bottom: 15px;
-        background: #111;
-        border-left: 4px solid #d71920;
-    }
-
-
-    /* Search */
-
-    .search-box {
-        margin-bottom: 18px;
-    }
-
-    .search-box input {
-        min-height: 48px;
-        font-size: 16px;
-        border-radius: 10px;
-    }
-
-
-    /* Table wrapper */
-
-    .table-wrapper {
-        overflow-x: visible !important;
-        background: transparent;
-        padding: 0;
-    }
-
-
-    /* Turn table into cards */
-
-    table {
-        min-width: 0 !important;
-        width: 100% !important;
-        border-collapse: separate !important;
-        border-spacing: 0 !important;
-    }
-
-    table thead {
-        display: none !important;
-    }
-
-    table tbody,
-    table tbody tr,
-    table tbody td {
-        display: block !important;
-        width: 100% !important;
-        box-sizing: border-box !important;
-    }
-
-
-    /* Invoice card */
-
-    table tbody tr {
-        background: #ffffff !important;
-        margin-bottom: 14px !important;
-        padding: 14px !important;
-
-        border: 1px solid #e2e2e2 !important;
-        border-top: 4px solid #d71920 !important;
-
-        border-radius: 12px !important;
-
-        box-shadow: 0 4px 14px rgba(0,0,0,0.07) !important;
-    }
-
-
-    /* Card fields */
-
-    table tbody td {
-        border: none !important;
-        padding: 7px 0 !important;
-        text-align: right !important;
-        font-size: 14px !important;
-    }
-
-    table tbody td::before {
-        content: attr(data-label);
-        float: left;
 
-        font-weight: 600;
-        color: #777;
-    }
 
+        /* =========================
+           MOBILE BOTTOM NAV
+           ========================= */
 
-    /* Invoice header */
+        .mobile-nav {
+            display: none;
+        }
 
-    table tbody td:first-child {
-        padding-bottom: 12px !important;
-        margin-bottom: 5px !important;
-        border-bottom: 1px solid #eee !important;
-    }
 
-    table tbody td:first-child::before {
-        color: #d71920;
-        font-weight: 800;
-    }
+        /* =========================
+           MOBILE
+           ========================= */
 
+        @media (max-width: 600px) {
 
-    .invoice-main {
-        font-size: 18px;
-        font-weight: 800;
-    }
+            body {
+                padding: 12px;
+                padding-bottom: 85px;
+                background: #f4f4f4;
+                font-family: "Montserrat", Arial, sans-serif;
+            }
 
-    .invoice-main a {
-        color: #111;
-        text-decoration: none;
-    }
+            .container {
+                width: 100%;
+                padding: 16px;
+                box-sizing: border-box;
+                border-radius: 12px;
+            }
 
 
-    /* View / Edit / Cancel */
+            /* Hide desktop navbar */
 
-    .invoice-actions {
-        display: flex;
-        gap: 6px;
-        justify-content: flex-end;
-        margin-top: 10px;
-    }
+            .navbar {
+                display: none;
+            }
 
-    .invoice-actions a {
-        padding: 6px 10px;
-        border-radius: 5px;
 
-        background: #111;
-        color: white;
+            /* Heading */
 
-        text-decoration: none;
-        font-size: 12px;
-    }
+            h1 {
+                font-family: "Montserrat", Arial, sans-serif;
+                font-size: 21px;
+                font-weight: 900;
+                text-align: center;
+                margin: 18px 0 20px;
+            }
 
-    .invoice-actions a:last-child {
-        background: #d71920;
-    }
 
+            /* New Invoice button */
 
-    /* Total */
+            .back-button {
+                display: block;
+                text-align: center;
+                margin-bottom: 15px;
+                background: #111;
+                border-left: 4px solid #d71920;
+            }
 
-    table tbody td[data-label="Total"] {
-        font-weight: 800;
-        font-size: 16px;
-    }
 
+            /* Search */
 
-    /* Status */
+            .search-box {
+                margin-bottom: 18px;
+            }
 
-    table tbody td[data-label="Status"] {
-        font-weight: 800;
-    }
+            .search-box input {
+                min-height: 48px;
+                font-size: 16px;
+                border-radius: 10px;
+            }
 
 
-    /* Cancelled invoice */
+            /* Table wrapper */
 
-    table tbody tr:has(.cancelled) {
-        border-top-color: #b00020 !important;
-    }
+            .table-wrapper {
+                overflow-x: visible !important;
+                background: transparent;
+                padding: 0;
+            }
 
 
-    /* =========================
-       BOTTOM NAVIGATION
-       ========================= */
+            /* Table becomes cards */
 
-    .mobile-nav {
-        position: fixed;
+            table {
+                min-width: 0 !important;
+                width: 100% !important;
+                border-collapse: separate !important;
+                border-spacing: 0 !important;
+            }
 
-        left: 0;
-        right: 0;
-        bottom: 0;
+            table thead {
+                display: none !important;
+            }
 
-        height: 68px;
+            table tbody,
+            table tbody tr,
+            table tbody td {
+                display: block !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
 
-        background: #111111;
 
-        display: flex !important;
+            /* Invoice card */
 
-        justify-content: space-around;
-        align-items: center;
+            table tbody tr {
+                background: #ffffff !important;
+                margin-bottom: 14px !important;
+                padding: 14px !important;
 
-        z-index: 9999;
+                border: 1px solid #e2e2e2 !important;
+                border-top: 4px solid #d71920 !important;
 
-        border-top: 1px solid #333;
-    }
+                border-radius: 12px !important;
 
+                box-shadow: 0 4px 14px rgba(0,0,0,0.07) !important;
+            }
 
-    .mobile-nav-item {
-        flex: 1;
-        height: 100%;
 
-        display: flex;
+            /* Card fields */
 
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
+            table tbody td {
+                border: none !important;
+                padding: 7px 0 !important;
+                text-align: right !important;
+                font-size: 14px !important;
+            }
 
-        gap: 3px;
+            table tbody td::before {
+                content: attr(data-label);
+                float: left;
+                font-weight: 600;
+                color: #777;
+            }
 
-        color: #aaaaaa;
 
-        text-decoration: none;
+            /* Invoice header */
 
-        font-family: Arial, sans-serif !important;
+            table tbody td:first-child {
+                padding-bottom: 12px !important;
+                margin-bottom: 5px !important;
+                border-bottom: 1px solid #eee !important;
+            }
 
-        font-size: 13px !important;
-        font-weight: 600 !important;
-    }
+            table tbody td:first-child::before {
+                color: #d71920;
+                font-weight: 800;
+            }
 
+            .invoice-main {
+                font-size: 18px;
+                font-weight: 800;
+            }
 
-    .nav-icon {
-        font-family: Arial, sans-serif !important;
+            .invoice-main a {
+                color: #111;
+                text-decoration: none;
+            }
 
-        font-size: 26px !important;
-        line-height: 26px !important;
 
-        font-weight: 400 !important;
+            /* View / Edit / Cancel */
 
-        color: #dddddd;
-    }
+            .invoice-actions {
+                display: flex;
+                gap: 6px;
+                justify-content: flex-end;
+                margin-top: 10px;
+            }
 
+            .invoice-actions a {
+                padding: 6px 10px;
+                border-radius: 5px;
+                background: #111;
+                color: white;
+                text-decoration: none;
+                font-size: 12px;
+            }
 
-    .nav-label {
-        font-family: Arial, sans-serif !important;
+            .invoice-actions a:last-child {
+                background: #d71920;
+            }
 
-        font-size: 13px !important;
-        line-height: 16px !important;
 
-        font-weight: 600 !important;
-    }
+            /* Total */
 
+            table tbody td[data-label="Total"] {
+                font-weight: 800;
+                font-size: 16px;
+            }
 
-    /* Active page */
 
-    .mobile-nav-item.active {
-        color: #ffffff;
-    }
+            /* Status */
 
-    .mobile-nav-item.active .nav-icon {
-        color: #d71920;
-    }
+            table tbody td[data-label="Status"] {
+                font-weight: 800;
+            }
 
-    .mobile-nav-item.active .nav-label {
-        color: #ffffff;
-        font-weight: 800 !important;
-    }
 
-}
+            /* Cancelled */
 
-</style>
+            table tbody tr:has(.cancelled) {
+                border-top-color: #b00020 !important;
+            }
+
+
+            /* =========================
+               BOTTOM NAVIGATION
+               SAME AS CUSTOMERS
+               ========================= */
+
+            .mobile-nav {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+
+                height: 68px;
+
+                background: #111111;
+
+                display: flex;
+                justify-content: space-around;
+                align-items: center;
+
+                z-index: 9999;
+
+                border-top: 1px solid #333;
+            }
+
+            .mobile-nav-item {
+                flex: 1;
+
+                height: 100%;
+
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+
+                gap: 3px;
+
+                color: #aaaaaa;
+                text-decoration: none;
+
+                font-size: 11px;
+                font-weight: 600;
+            }
+
+            .nav-icon {
+                font-size: 24px;
+                line-height: 24px;
+                color: #dddddd;
+            }
+
+            .nav-label {
+                font-size: 10px;
+            }
+
+            .mobile-nav-item.active {
+                color: #ffffff;
+            }
+
+            .mobile-nav-item.active .nav-icon {
+                color: #d71920;
+            }
+
+            .mobile-nav-item.active .nav-label {
+                color: #ffffff;
+                font-weight: 800;
+            }
+        }
+
+    </style>
+
 </head>
 
 <body>
 
+
 <!-- Desktop Navigation -->
+
 <div class="navbar">
 
     <a href="/">New Invoice</a>
@@ -811,173 +485,234 @@ tr:nth-child(even) {
 
 
 <!-- Mobile Bottom Navigation -->
+
 <div class="mobile-nav">
 
     <a href="/" class="mobile-nav-item">
+
         <span class="nav-icon">＋</span>
         <span class="nav-label">New</span>
+
     </a>
+
 
     <a href="/dashboard" class="mobile-nav-item">
+
         <span class="nav-icon">⌂</span>
         <span class="nav-label">Dashboard</span>
+
     </a>
+
 
     <a href="/invoices" class="mobile-nav-item active">
+
         <span class="nav-icon">▤</span>
         <span class="nav-label">Invoices</span>
+
     </a>
 
+
     <a href="/customers" class="mobile-nav-item">
+
         <span class="nav-icon">♙</span>
         <span class="nav-label">Customers</span>
+
     </a>
 
 </div>
+
 
 <div class="container">
 
     <h1>R1 Car Wash - Invoice History</h1>
 
+
     <a href="/" class="back-button">
         ← New Invoice
     </a>
 
+
     <div class="search-box">
+
         <input
             type="text"
             id="invoiceSearch"
-           placeholder="Search invoice, customer, phone, service, status..."
+            placeholder="Search invoice, customer, phone, service, status..."
             onkeyup="searchInvoices()"
         >
+
     </div>
 
+
     <div class="table-wrapper">
+
         <table>
 
-        <thead>
-            <tr>
-                <th>Invoice</th>
-                <th>Date</th>
-                <th>Customer</th>
-                <th>Phone</th>
-                <th>Vehicle</th>
-                <th>Service</th>
-                <th class="amount">Total</th>
-                <th>Payment</th>
-                <th>Status</th>
-            </tr>
-        </thead>
+            <thead>
 
-        <tbody>
+                <tr>
 
-    {% for invoice in invoices %}
+                    <th>Invoice</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Vehicle</th>
+                    <th>Service</th>
+                    <th class="amount">Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
 
-    <tr>
+                </tr>
 
-        <td data-label="Invoice">
-            <div class="invoice-main">
-                <a href="/invoice/{{ invoice['invoice_number'] }}">
-                    {{ invoice["invoice_number"] }}
-                </a>
-            </div>
+            </thead>
 
-            <div class="invoice-actions">
-                <a href="/invoice/{{ invoice['invoice_number'] }}">
-                    View
-                </a>
 
-                <a href="/edit-invoice/{{ invoice['invoice_number'] }}">
-                    Edit
-                </a>
+            <tbody>
 
-                <a
-                    href="/delete-invoice/{{ invoice['invoice_number'] }}"
-                    onclick="return confirm('Are you sure you want to cancel this invoice?');">
-                    Cancel
-                </a>
-            </div>
-        </td>
+                {% for invoice in invoices %}
 
-        <td data-label="Date">
-            {{ invoice["invoice_date"] }}
-        </td>
+                <tr>
 
-        <td data-label="Customer">
-            {{ invoice["customer_name"] }}
-        </td>
+                    <td data-label="Invoice">
 
-        <td data-label="Phone">
-            {{ invoice["customer_phone"] or '-' }}
-        </td>
+                        <div class="invoice-main">
 
-        <td data-label="Vehicle">
-            {{ invoice["vehicle_category"] }}
-        </td>
+                            <a href="/invoice/{{ invoice['invoice_number'] }}">
+                                {{ invoice["invoice_number"] }}
+                            </a>
 
-        <td data-label="Service">
-            {{ invoice["service"] or '-' }}
-        </td>
+                        </div>
 
-        <td data-label="Total" class="amount">
-            ₹{{ invoice["grand_total"] }}
-        </td>
 
-        <td data-label="Payment">
-            {{ invoice["payment_method"] }}
-        </td>
+                        <div class="invoice-actions">
 
-        <td data-label="Status" class="status">
-            {% if invoice["payment_status"] == "CANCELLED" %}
-                <span class="cancelled">CANCELLED</span>
-            {% else %}
-                {{ invoice["payment_status"] }}
-            {% endif %}
-        </td>
+                            <a href="/invoice/{{ invoice['invoice_number'] }}">
+                                View
+                            </a>
 
-    </tr>
+                            <a href="/edit-invoice/{{ invoice['invoice_number'] }}">
+                                Edit
+                            </a>
 
-    {% else %}
+                            <a
+                                href="/delete-invoice/{{ invoice['invoice_number'] }}"
+                                onclick="return confirm('Are you sure you want to cancel this invoice?');">
 
-    <tr>
-        <td colspan="9" style="text-align:center;">
-            No invoices found.
-        </td>
-    </tr>
+                                Cancel
 
-    {% endfor %}
+                            </a>
 
-</tbody>
+                        </div>
 
-    </table>
+                    </td>
+
+
+                    <td data-label="Date">
+                        {{ invoice["invoice_date"] }}
+                    </td>
+
+
+                    <td data-label="Customer">
+                        {{ invoice["customer_name"] }}
+                    </td>
+
+
+                    <td data-label="Phone">
+                        {{ invoice["customer_phone"] or '-' }}
+                    </td>
+
+
+                    <td data-label="Vehicle">
+                        {{ invoice["vehicle_category"] }}
+                    </td>
+
+
+                    <td data-label="Service">
+                        {{ invoice["service"] or '-' }}
+                    </td>
+
+
+                    <td data-label="Total" class="amount">
+                        ₹{{ invoice["grand_total"] }}
+                    </td>
+
+
+                    <td data-label="Payment">
+                        {{ invoice["payment_method"] }}
+                    </td>
+
+
+                    <td data-label="Status" class="status">
+
+                        {% if invoice["payment_status"] == "CANCELLED" %}
+
+                            <span class="cancelled">
+                                CANCELLED
+                            </span>
+
+                        {% else %}
+
+                            {{ invoice["payment_status"] }}
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="9" style="text-align:center;">
+                        No invoices found.
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
 </div>
 
-</div>
-
-    
 
 <script>
+
     function searchInvoices() {
-    
+
         const searchValue = document
             .getElementById("invoiceSearch")
             .value
             .toLowerCase();
-    
+
         const rows = document.querySelectorAll("tbody tr");
-    
+
         rows.forEach(row => {
-    
+
             const rowText = row.innerText.toLowerCase();
-    
+
             if (rowText.includes(searchValue)) {
+
                 row.style.display = "";
+
             } else {
+
                 row.style.display = "none";
+
             }
-    
+
         });
+
     }
-    </script>
+
+</script>
+
+
 </body>
 </html>
