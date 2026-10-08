@@ -61,9 +61,37 @@ def invoices():
 
     connection = get_connection()
 
-    invoices = connection.execute(
+    invoice_rows = connection.execute(
         "SELECT * FROM invoices ORDER BY id DESC"
     ).fetchall()
+
+    invoices = []
+
+    for invoice in invoice_rows:
+
+        invoice_data = dict(invoice)
+
+        service_rows = connection.execute(
+            """
+            SELECT service_name
+            FROM invoice_items
+            WHERE invoice_number = ?
+            ORDER BY id
+            """,
+            (invoice["invoice_number"],)
+        ).fetchall()
+
+        service_names = [
+            row["service_name"]
+            for row in service_rows
+            if row["service_name"]
+        ]
+
+        invoice_data["service"] = ", ".join(service_names)
+
+        invoices.append(invoice_data)
+
+    print("INVOICE HISTORY:", [(i["invoice_number"], i["service"]) for i in invoices])
 
     connection.close()
 
@@ -206,7 +234,7 @@ def view_invoice(invoice_number):
         (invoice_number,)
     ).fetchone()
 
-    service_items = connection.execute(
+    service_rows = connection.execute(
         """
         SELECT service_name, price, quantity
         FROM invoice_items
@@ -215,6 +243,15 @@ def view_invoice(invoice_number):
         """,
         (invoice_number,)
     ).fetchall()
+
+    service_items = []
+
+    for row in service_rows:
+        service_items.append({
+            "service": row["service_name"],
+            "price": row["price"],
+            "quantity": row["quantity"]
+        })
 
     connection.close()
 
@@ -565,8 +602,9 @@ def generate_bill():
         )
 
     connection.commit()
-    connection.close()    
+    connection.close() 
 
+   
     service_items = []
 
     for i in range(len(services)):
@@ -575,7 +613,7 @@ def generate_bill():
             "price": float(prices[i] or 0)
         })
 
-
+  
     return render_template(
         "bill.html",
         invoice_number=invoice_number,
