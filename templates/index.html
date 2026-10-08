@@ -666,23 +666,75 @@ function updateServiceOptions() {
         `;
 
 
-        if (!vehicle || !rates[vehicle]) {
-            return;
+        /* =========================
+           MAIN SERVICES
+           ========================= */
+
+        if (vehicle && rates[vehicle]) {
+
+            let mainGroup =
+                document.createElement("optgroup");
+
+            mainGroup.label =
+                "Main Services";
+
+
+            Object.keys(rates[vehicle]).forEach(function(service) {
+
+                let option =
+                    document.createElement("option");
+
+                option.value =
+                    service;
+
+                option.textContent =
+                    service;
+
+                mainGroup.appendChild(option);
+
+            });
+
+
+            serviceSelect.appendChild(mainGroup);
+
         }
 
 
-        Object.keys(rates[vehicle]).forEach(function(service) {
+        /* =========================
+           ADDITIONAL SERVICES
+           ========================= */
+
+        let additionalGroup =
+            document.createElement("optgroup");
+
+        additionalGroup.label =
+            "Additional Services";
+
+
+        let additionalServices = [
+            "Vacuum Cleaning",
+            "Dashboard Polish",
+            "Tyre Polish"
+        ];
+
+
+        additionalServices.forEach(function(service) {
 
             let option =
                 document.createElement("option");
 
-            option.value = service;
+            option.value =
+                service;
 
-            option.textContent = service;
+            option.textContent =
+                service;
 
-            serviceSelect.appendChild(option);
+            additionalGroup.appendChild(option);
 
         });
+
+
+        serviceSelect.appendChild(additionalGroup);
 
     });
 
