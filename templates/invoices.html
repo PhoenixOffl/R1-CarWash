@@ -230,78 +230,83 @@ table {
 
         <tbody>
 
-            {% for invoice in invoices %}
+    {% for invoice in invoices %}
 
-            <tr>
+    <tr>
 
-                <td>
-                    <a href="/invoice/{{ invoice['invoice_number'] }}">
-                        {{ invoice["invoice_number"] }}
-                    </a>
-                
-                    <br>
-                
-                    <a href="/edit-invoice/{{ invoice['invoice_number'] }}">
-                        Edit
-                    </a>
-                
-                    <br>
-                
-                    <a href="/delete-invoice/{{ invoice['invoice_number'] }}"
+        <td data-label="Invoice">
+            <div class="invoice-main">
+                <a href="/invoice/{{ invoice['invoice_number'] }}">
+                    {{ invoice["invoice_number"] }}
+                </a>
+            </div>
+
+            <div class="invoice-actions">
+                <a href="/invoice/{{ invoice['invoice_number'] }}">
+                    View
+                </a>
+
+                <a href="/edit-invoice/{{ invoice['invoice_number'] }}">
+                    Edit
+                </a>
+
+                <a
+                    href="/delete-invoice/{{ invoice['invoice_number'] }}"
                     onclick="return confirm('Are you sure you want to cancel this invoice?');">
-                        Cancel
-                    </a>
-                </td>
+                    Cancel
+                </a>
+            </div>
+        </td>
 
-                <td>
-                    {{ invoice["invoice_date"] }}
-                </td>
+        <td data-label="Date">
+            {{ invoice["invoice_date"] }}
+        </td>
 
-                <td>
-                    {{ invoice["customer_name"] }}
-                </td>
+        <td data-label="Customer">
+            {{ invoice["customer_name"] }}
+        </td>
 
-                <td>
-                    {{ invoice["customer_phone"] or '-' }}
-                </td>
+        <td data-label="Phone">
+            {{ invoice["customer_phone"] or '-' }}
+        </td>
 
-                <td>
-                    {{ invoice["vehicle_category"] }}
-                </td>
+        <td data-label="Vehicle">
+            {{ invoice["vehicle_category"] }}
+        </td>
 
-                <td>
-                    {{ invoice["service"] }}
-                </td>
+        <td data-label="Service">
+            {{ invoice["service"] or '-' }}
+        </td>
 
-                <td class="amount">
-                    ₹{{ invoice["grand_total"] }}
-                </td>
+        <td data-label="Total" class="amount">
+            ₹{{ invoice["grand_total"] }}
+        </td>
 
-                <td>
-                    {{ invoice["payment_method"] }}
-                </td>
+        <td data-label="Payment">
+            {{ invoice["payment_method"] }}
+        </td>
 
-                <td class="status">
-                    {% if invoice["payment_status"] == "CANCELLED" %}
-                        <span class="cancelled">CANCELLED</span>
-                    {% else %}
-                        {{ invoice["payment_status"] }}
-                    {% endif %}
-                </td>
-
-            </tr>
-
+        <td data-label="Status" class="status">
+            {% if invoice["payment_status"] == "CANCELLED" %}
+                <span class="cancelled">CANCELLED</span>
             {% else %}
+                {{ invoice["payment_status"] }}
+            {% endif %}
+        </td>
 
-            <tr>
-                <td colspan="9" style="text-align:center;">
-                    No invoices found.
-                </td>
-            </tr>
+    </tr>
 
-            {% endfor %}
+    {% else %}
 
-        </tbody>
+    <tr>
+        <td colspan="9" style="text-align:center;">
+            No invoices found.
+        </td>
+    </tr>
+
+    {% endfor %}
+
+</tbody>
 
     </table>
 </div>
@@ -330,6 +335,111 @@ table {
     
         });
     }
+
+    @media (max-width: 600px) {
+
+    .table-wrapper {
+        overflow-x: visible;
+    }
+
+    table {
+        min-width: 0;
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    thead {
+        display: none;
+    }
+
+    tbody,
+    tbody tr,
+    tbody td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    tbody tr {
+        background: white;
+        margin-bottom: 14px;
+        padding: 14px;
+        border: 1px solid #e2e2e2;
+        border-top: 4px solid #d71920;
+        border-radius: 12px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+    }
+
+    tbody td {
+        border: none;
+        padding: 7px 0;
+        text-align: right;
+        font-size: 14px;
+    }
+
+    tbody td::before {
+        content: attr(data-label);
+        float: left;
+        font-weight: 600;
+        color: #777;
+    }
+
+    tbody td:first-child {
+        padding-bottom: 12px;
+        margin-bottom: 5px;
+        border-bottom: 1px solid #eee;
+    }
+
+    tbody td:first-child::before {
+        color: #d71920;
+        font-weight: 800;
+    }
+
+    .invoice-main {
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .invoice-main a {
+        color: #111;
+        text-decoration: none;
+    }
+
+    .invoice-actions {
+        display: flex;
+        gap: 6px;
+        justify-content: flex-end;
+        margin-top: 10px;
+    }
+
+    .invoice-actions a {
+        padding: 6px 10px;
+        border-radius: 5px;
+        background: #111;
+        color: white;
+        text-decoration: none;
+        font-size: 12px;
+    }
+
+    .invoice-actions a:last-child {
+        background: #d71920;
+    }
+
+    tbody td[data-label="Total"] {
+        font-weight: 800;
+        font-size: 16px;
+    }
+
+    tbody td[data-label="Status"] {
+        font-weight: 800;
+    }
+
+    tbody tr:has(.cancelled) {
+        border-top-color: #b00020;
+    }
+    }
+    
     </script>
 </body>
 </html>
