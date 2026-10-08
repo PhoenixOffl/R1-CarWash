@@ -432,7 +432,10 @@
 
             <label>Vehicle Category</label>
 
-            <select id="vehicle" name="vehicle">
+            <select
+                id="vehicle"
+                name="vehicle"
+                onchange="updateServiceOptions()">
 
                 <option value="">
                     Select Vehicle Category
@@ -475,45 +478,13 @@
 
 
                     <select
-                        class="serviceName"
-                        name="services[]"
-                        onchange="setServicePrice(this)">
+    class="serviceName"
+    name="services[]"
+    onchange="setServicePrice(this)">
 
-                        <option value="">
-                            Select Service
-                        </option>
-
-                        <option value="Wash">
-                            Wash
-                        </option>
-
-                        <option value="Wash & Wax">
-                            Wash & Wax
-                        </option>
-
-                        <option value="Full Interior Cleaning">
-                            Full Interior Cleaning
-                        </option>
-
-                        <option value="Vacuum Cleaning">
-                            Vacuum Cleaning
-                        </option>
-
-                        <option value="Dashboard Polish">
-                            Dashboard Polish
-                        </option>
-
-                        <option value="Tyre Polish">
-                            Tyre Polish
-                        </option>
-
-                        <option value="Exterior Polish">
-                            Exterior Polish
-                        </option>
-
-                        <option value="A/C Duct Cleaning">
-                            A/C Duct Cleaning
-                        </option>
+    <option value="">
+        Select Service
+    </option>
 
                     </select>
 
@@ -677,6 +648,56 @@ const rates = {
 
 };
 
+function updateServiceOptions() {
+
+    let vehicle =
+        document.getElementById("vehicle").value;
+
+    let serviceSelects =
+        document.querySelectorAll(".serviceName");
+
+
+    serviceSelects.forEach(function(serviceSelect) {
+
+        serviceSelect.innerHTML = `
+            <option value="">
+                Select Service
+            </option>
+        `;
+
+
+        if (!vehicle || !rates[vehicle]) {
+            return;
+        }
+
+
+        Object.keys(rates[vehicle]).forEach(function(service) {
+
+            let option =
+                document.createElement("option");
+
+            option.value = service;
+
+            option.textContent = service;
+
+            serviceSelect.appendChild(option);
+
+        });
+
+    });
+
+
+    document
+        .querySelectorAll(".servicePrice")
+        .forEach(function(priceInput) {
+
+            priceInput.value = "";
+
+        });
+
+
+    updateTotal();
+}
 
 function setServicePrice(serviceSelect) {
 
@@ -753,47 +774,15 @@ function addService() {
     newRow.innerHTML = `
 
         <select
-            class="serviceName"
-            name="services[]"
-            onchange="setServicePrice(this)">
+    class="serviceName"
+    name="services[]"
+    onchange="setServicePrice(this)">
 
-            <option value="">
-                Select Service
-            </option>
+    <option value="">
+        Select Service
+    </option>
 
-            <option value="Wash">
-                Wash
-            </option>
-
-            <option value="Wash & Wax">
-                Wash & Wax
-            </option>
-
-            <option value="Full Interior Cleaning">
-                Full Interior Cleaning
-            </option>
-
-            <option value="Vacuum Cleaning">
-                Vacuum Cleaning
-            </option>
-
-            <option value="Dashboard Polish">
-                Dashboard Polish
-            </option>
-
-            <option value="Tyre Polish">
-                Tyre Polish
-            </option>
-
-            <option value="Exterior Polish">
-                Exterior Polish
-            </option>
-
-            <option value="A/C Duct Cleaning">
-                A/C Duct Cleaning
-            </option>
-
-        </select>
+</select>
 
 
         <input
@@ -818,6 +807,8 @@ function addService() {
 
 
     serviceRows.appendChild(newRow);
+
+    updateServiceOptions();
 
 }
 
