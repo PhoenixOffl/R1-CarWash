@@ -285,76 +285,52 @@ table {
    MOBILE BOTTOM NAVIGATION
    ========================= */
 
-.mobile-nav {
-    display: none;
+.mobile-nav-item {
+    flex: 1;
+
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    gap: 3px;
+
+    color: #aaaaaa;
+    text-decoration: none;
+
+    font-family: "Montserrat", Arial, sans-serif !important;
+    font-size: 11px;
+    font-weight: 600;
 }
 
-@media (max-width: 600px) {
+.nav-icon {
+    font-family: Arial, sans-serif !important;
+    font-size: 24px;
+    line-height: 24px;
+    color: #dddddd;
+}
 
-    .navbar {
-        display: none;
-    }
+.nav-label {
+    font-family: "Montserrat", Arial, sans-serif !important;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 13px;
+}
 
-    .mobile-nav {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
+.mobile-nav-item.active {
+    color: #ffffff;
+}
 
-        height: 68px;
+.mobile-nav-item.active .nav-icon {
+    color: #d71920;
+}
 
-        background: #111111;
-
-        display: flex;
-        justify-content: space-around;
-        align-items: center;
-
-        z-index: 9999;
-
-        border-top: 1px solid #333;
-    }
-
-    .mobile-nav-item {
-        flex: 1;
-
-        height: 100%;
-
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-
-        gap: 3px;
-
-        color: #aaaaaa;
-        text-decoration: none;
-
-        font-size: 11px;
-        font-weight: 600;
-    }
-
-    .nav-icon {
-        font-size: 24px;
-        line-height: 24px;
-        color: #dddddd;
-    }
-
-    .nav-label {
-        font-size: 10px;
-    }
-
-    .mobile-nav-item.active {
-        color: #ffffff;
-    }
-
-    .mobile-nav-item.active .nav-icon {
-        color: #d71920;
-    }
-
-    .mobile-nav-item.active .nav-label {
-        color: #ffffff;
-        font-weight: 800;
-    }
+.mobile-nav-item.active .nav-label {
+    color: #ffffff;
+    font-weight: 800;
+}
 
     body {
         padding-bottom: 85px;
