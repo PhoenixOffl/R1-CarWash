@@ -1,17 +1,23 @@
 <!DOCTYPE html>
 <html>
 <head>
+
     <title>R1 Car Wash Billing System</title>
-    
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+
+
         body {
-            font-family: Arial, sans-serif;
+            font-family: "Montserrat", Arial, sans-serif;
             background: #f2f2f2;
             margin: 0;
             padding: 30px;
         }
+
 
         .container {
             max-width: 900px;
@@ -22,26 +28,33 @@
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
 
+
         h1 {
             text-align: center;
             margin-bottom: 5px;
+            font-weight: 900;
         }
+
 
         h2 {
             text-align: center;
             margin-top: 5px;
             color: #555;
+            font-weight: 600;
         }
+
 
         .form-group {
             margin-bottom: 20px;
         }
+
 
         label {
             display: block;
             margin-bottom: 8px;
             font-weight: bold;
         }
+
 
         select,
         input {
@@ -51,7 +64,9 @@
             border: 1px solid #ccc;
             border-radius: 6px;
             font-size: 16px;
+            font-family: inherit;
         }
+
 
         .price {
             margin-top: 20px;
@@ -60,7 +75,9 @@
             text-align: center;
             font-size: 24px;
             font-weight: bold;
+            border-radius: 8px;
         }
+
 
         button {
             width: 100%;
@@ -71,272 +88,551 @@
             border-radius: 6px;
             cursor: pointer;
             font-size: 16px;
+            font-family: inherit;
         }
+
 
         button:hover {
             background: #333;
         }
+
+
+        /* =========================
+           DESKTOP NAVIGATION
+           ========================= */
+
         .navbar {
-    background: #111;
-    padding: 12px;
-    border-radius: 8px;
-    margin: 0 auto 25px auto;
-    max-width: 900px;
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
+            background: #111;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 0 auto 25px auto;
+            max-width: 900px;
 
-.nav-link {
-    color: white;
-    text-decoration: none;
-    padding: 10px 18px;
-    border-radius: 5px;
-}
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
 
-.nav-link:hover {
-    background: #333;
-}
 
-/* Mobile-first improvements */
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+        }
 
-@media (max-width: 600px) {
 
-    body {
-        padding: 10px;
-    }
+        .nav-link:hover {
+            background: #333;
+        }
 
-    .container {
-        padding: 18px;
-        border-radius: 10px;
-    }
 
-    .navbar {
-        padding: 8px;
-        margin-bottom: 15px;
-        gap: 5px;
-    }
+        /* =========================
+           MOBILE BOTTOM NAVIGATION
+           ========================= */
 
-    .nav-link {
-        padding: 9px 12px;
-        font-size: 14px;
-    }
+        .mobile-nav {
+            display: none;
+        }
 
-    h1 {
-        font-size: 24px;
-        margin-bottom: 4px;
-    }
 
-    h2 {
-        font-size: 17px;
-        margin-bottom: 20px;
-    }
+        /* =========================
+           MOBILE
+           ========================= */
 
-    .form-group {
-        margin-bottom: 16px;
-    }
+        @media (max-width: 600px) {
 
-    label {
-        font-size: 15px;
-        margin-bottom: 6px;
-    }
+            body {
+                padding: 10px;
+                padding-bottom: 85px;
+                background: #f4f4f4;
+            }
 
-    select,
-    input {
-        min-height: 48px;
-        font-size: 16px;
-    }
 
-    .service-row {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        margin-bottom: 15px;
-        padding: 12px;
-        background: #f7f7f7;
-        border-radius: 8px;
-    }
+            /* Hide desktop navigation */
 
-    .service-row button {
-        min-height: 45px;
-    }
+            .navbar {
+                display: none;
+            }
 
-    .price {
-        margin-top: 15px;
-        padding: 16px;
-        font-size: 22px;
-    }
 
-    button {
-        min-height: 48px;
-        font-size: 16px;
-    }
-}
+            .container {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 18px;
+                border-radius: 10px;
+            }
+
+
+            h1 {
+                font-size: 24px;
+                margin-bottom: 4px;
+            }
+
+
+            h2 {
+                font-size: 17px;
+                margin-bottom: 20px;
+            }
+
+
+            .form-group {
+                margin-bottom: 16px;
+            }
+
+
+            label {
+                font-size: 15px;
+                margin-bottom: 6px;
+            }
+
+
+            select,
+            input {
+                min-height: 48px;
+                font-size: 16px;
+            }
+
+
+            .service-row {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                margin-bottom: 15px;
+                padding: 12px;
+                background: #f7f7f7;
+                border-radius: 8px;
+            }
+
+
+            .service-row button {
+                min-height: 45px;
+            }
+
+
+            .price {
+                margin-top: 15px;
+                padding: 16px;
+                font-size: 22px;
+            }
+
+
+            button {
+                min-height: 48px;
+                font-size: 16px;
+            }
+
+
+            /* =========================
+               FIXED MOBILE NAV
+               ========================= */
+
+            .mobile-nav {
+                position: fixed;
+
+                left: 0;
+                right: 0;
+                bottom: 0;
+
+                height: 68px;
+
+                background: #111111;
+
+                display: flex;
+                justify-content: space-around;
+                align-items: center;
+
+                z-index: 9999;
+
+                border-top: 1px solid #333;
+            }
+
+
+            .mobile-nav-item {
+                flex: 1;
+
+                height: 100%;
+
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+
+                gap: 3px;
+
+                color: #aaaaaa;
+                text-decoration: none;
+
+                font-size: 11px;
+                font-weight: 600;
+            }
+
+
+            .nav-icon {
+                font-size: 24px;
+                line-height: 24px;
+                color: #dddddd;
+            }
+
+
+            .nav-label {
+                font-size: 10px;
+            }
+
+
+            .mobile-nav-item.active {
+                color: #ffffff;
+            }
+
+
+            .mobile-nav-item.active .nav-icon {
+                color: #d71920;
+            }
+
+
+            .mobile-nav-item.active .nav-label {
+                color: #ffffff;
+                font-weight: 800;
+            }
+
+        }
+
     </style>
+
 </head>
+
 
 <body>
 
+
+    <!-- Desktop Navigation -->
+
     <nav class="navbar">
 
-        <a href="/" class="nav-link">New Invoice</a>
+        <a href="/" class="nav-link">
+            New Invoice
+        </a>
 
-        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/dashboard" class="nav-link">
+            Dashboard
+        </a>
 
-        <a href="/invoices" class="nav-link">Invoice History</a>
+        <a href="/invoices" class="nav-link">
+            Invoice History
+        </a>
 
-        <a href="/customers" class="nav-link">Customers</a>
+        <a href="/customers" class="nav-link">
+            Customers
+        </a>
 
     </nav>
 
+
+    <!-- Mobile Bottom Navigation -->
+
+    <div class="mobile-nav">
+
+        <a href="/" class="mobile-nav-item active">
+
+            <span class="nav-icon">＋</span>
+
+            <span class="nav-label">
+                New
+            </span>
+
+        </a>
+
+
+        <a href="/dashboard" class="mobile-nav-item">
+
+            <span class="nav-icon">⌂</span>
+
+            <span class="nav-label">
+                Dashboard
+            </span>
+
+        </a>
+
+
+        <a href="/invoices" class="mobile-nav-item">
+
+            <span class="nav-icon">▤</span>
+
+            <span class="nav-label">
+                Invoices
+            </span>
+
+        </a>
+
+
+        <a href="/customers" class="mobile-nav-item">
+
+            <span class="nav-icon">♙</span>
+
+            <span class="nav-label">
+                Customers
+            </span>
+
+        </a>
+
+    </div>
+
+
+    <!-- NEW INVOICE FORM -->
+
     <form class="container" method="POST" action="/generate-bill">
 
-    <h1>R1 Car Wash</h1>
-    <h2>Billing System</h2>
 
-    <div class="form-group">
-        <label>Customer Name</label>
-        <input
-            type="text"
-            id="customerName"
-            name="customerName"
-            placeholder="Enter customer name">
-    </div>
+        <h1>R1 Car Wash</h1>
 
-    <div class="form-group">
-        <label>Customer Phone</label>
-        <input
-            type="tel"
-            id="customerPhone"
-            name="customerPhone"
-            placeholder="Enter phone number">
-    </div>
+        <h2>Billing System</h2>
 
-    <div class="form-group">
-        <label>Vehicle Number</label>
-        <input
-            type="text"
-            id="vehicleNumber"
-            name="vehicleNumber"
-            placeholder="Example: TN 70 AB 1234">
-    </div>
 
-    <div class="form-group">
-        <label>Vehicle Category</label>
-    
-        <select id="vehicle" name="vehicle">
-            <option value="">Select Vehicle Category</option>
-            <option value="Hatchback">Hatchback</option>
-            <option value="Sedan/LUV">Sedan / LUV</option>
-            <option value="SUV/MUV">SUV / MUV</option>
-            <option value="Premium Cars">Premium Cars</option>
-            <option value="Bike">Bike</option>
-        </select>
-    </div>
-    
-    
-    <div class="form-group">
+        <div class="form-group">
 
-        <label>Services</label>
+            <label>Customer Name</label>
 
-        <div id="serviceRows">
-
-            <div class="service-row">
-
-               <select
-                    class="serviceName"
-                    name="services[]"
-                    onchange="setServicePrice(this)">
-                    <option value="">Select Service</option>
-                    <option value="Wash">Wash</option>
-                    <option value="Wash & Wax">Wash & Wax</option>
-                    <option value="Full Interior Cleaning">Full Interior Cleaning</option>
-                    <option value="Vacuum Cleaning">Vacuum Cleaning</option>
-                    <option value="Dashboard Polish">Dashboard Polish</option>
-                    <option value="Tyre Polish">Tyre Polish</option>
-                    <option value="Exterior Polish">Exterior Polish</option>
-                    <option value="A/C Duct Cleaning">A/C Duct Cleaning</option>
-                </select>
-
-                <input
-                    type="number"
-                    class="servicePrice"
-                    name="prices[]"
-                    placeholder="Price ₹"
-                    min="0"
-                    value=""
-                    oninput="updateTotal()">
-
-                <button
-                    type="button"
-                    onclick="removeService(this)">
-                    Remove
-                </button>
-
-            </div>
+            <input
+                type="text"
+                id="customerName"
+                name="customerName"
+                placeholder="Enter customer name">
 
         </div>
 
+
+        <div class="form-group">
+
+            <label>Customer Phone</label>
+
+            <input
+                type="tel"
+                id="customerPhone"
+                name="customerPhone"
+                placeholder="Enter phone number">
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>Vehicle Number</label>
+
+            <input
+                type="text"
+                id="vehicleNumber"
+                name="vehicleNumber"
+                placeholder="Example: TN 70 AB 1234">
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>Vehicle Category</label>
+
+            <select id="vehicle" name="vehicle">
+
+                <option value="">
+                    Select Vehicle Category
+                </option>
+
+                <option value="Hatchback">
+                    Hatchback
+                </option>
+
+                <option value="Sedan/LUV">
+                    Sedan / LUV
+                </option>
+
+                <option value="SUV/MUV">
+                    SUV / MUV
+                </option>
+
+                <option value="Premium Cars">
+                    Premium Cars
+                </option>
+
+                <option value="Bike">
+                    Bike
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>Services</label>
+
+
+            <div id="serviceRows">
+
+
+                <div class="service-row">
+
+
+                    <select
+                        class="serviceName"
+                        name="services[]"
+                        onchange="setServicePrice(this)">
+
+                        <option value="">
+                            Select Service
+                        </option>
+
+                        <option value="Wash">
+                            Wash
+                        </option>
+
+                        <option value="Wash & Wax">
+                            Wash & Wax
+                        </option>
+
+                        <option value="Full Interior Cleaning">
+                            Full Interior Cleaning
+                        </option>
+
+                        <option value="Vacuum Cleaning">
+                            Vacuum Cleaning
+                        </option>
+
+                        <option value="Dashboard Polish">
+                            Dashboard Polish
+                        </option>
+
+                        <option value="Tyre Polish">
+                            Tyre Polish
+                        </option>
+
+                        <option value="Exterior Polish">
+                            Exterior Polish
+                        </option>
+
+                        <option value="A/C Duct Cleaning">
+                            A/C Duct Cleaning
+                        </option>
+
+                    </select>
+
+
+                    <input
+                        type="number"
+                        class="servicePrice"
+                        name="prices[]"
+                        placeholder="Price ₹"
+                        min="0"
+                        value=""
+                        oninput="updateTotal()">
+
+
+                    <button
+                        type="button"
+                        onclick="removeService(this)">
+
+                        Remove
+
+                    </button>
+
+
+                </div>
+
+            </div>
+
+
+            <br>
+
+
+            <button
+                type="button"
+                onclick="addService()">
+
+                + Add Another Service
+
+            </button>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>Payment Method</label>
+
+            <select id="payment" name="payment">
+
+                <option value="">
+                    Select Payment Method
+                </option>
+
+                <option value="Cash">
+                    Cash
+                </option>
+
+                <option value="UPI">
+                    UPI
+                </option>
+
+                <option value="Card">
+                    Card
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>Discount (₹)</label>
+
+            <input
+                type="number"
+                id="discount"
+                name="discount"
+                value=""
+                min="0"
+                placeholder="Enter discount amount">
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>Payment Received (₹)</label>
+
+            <input
+                type="number"
+                id="paymentReceived"
+                name="paymentReceived"
+                value=""
+                min="0"
+                placeholder="Enter amount received">
+
+        </div>
+
+
+        <div class="price">
+
+            Total: ₹<span id="total">0</span>
+
+        </div>
+
+
         <br>
 
-        <button
-            type="button"
-            onclick="addService()">
-            + Add Another Service
+
+        <button type="submit">
+            Generate Bill
         </button>
 
-    </div>
 
-    <div class="form-group">
-        <label>Payment Method</label>
+    </form>
 
-        <select id="payment" name="payment">
-            <option value="">Select Payment Method</option>
-            <option value="Cash">Cash</option>
-            <option value="UPI">UPI</option>
-            <option value="Card">Card</option>
-        </select>
-    </div>
-
-    <div class="form-group">
-        <label>Discount (₹)</label>
-    
-        <input
-            type="number"
-            id="discount"
-            name="discount"
-            value=""
-            min="0"
-            placeholder="Enter discount amount">
-    </div>
-
-
-    <div class="form-group">
-        <label>Payment Received (₹)</label>
-    
-        <input
-            type="number"
-            id="paymentReceived"
-            name="paymentReceived"
-            value=""
-            min="0"
-            placeholder="Enter amount received">
-    </div>
-
-    <div class="price">
-        Total: ₹<span id="total">0</span>
-    </div>
-
-    <br>
-
-    <button type="submit">Generate Bill</button>
-
-    
-
-</form>
 
 <script>
+
 
 const rates = {
 
@@ -381,15 +677,21 @@ const rates = {
 
 };
 
+
 function setServicePrice(serviceSelect) {
 
-    let vehicle = document.getElementById("vehicle").value;
+    let vehicle =
+        document.getElementById("vehicle").value;
 
-    let service = serviceSelect.value;
+    let service =
+        serviceSelect.value;
 
-    let row = serviceSelect.parentElement;
+    let row =
+        serviceSelect.parentElement;
 
-    let priceInput = row.querySelector(".servicePrice");
+    let priceInput =
+        row.querySelector(".servicePrice");
+
 
     if (
         vehicle &&
@@ -397,7 +699,8 @@ function setServicePrice(serviceSelect) {
         rates[vehicle][service] !== undefined
     ) {
 
-        priceInput.value = rates[vehicle][service];
+        priceInput.value =
+            rates[vehicle][service];
 
     } else {
 
@@ -405,51 +708,93 @@ function setServicePrice(serviceSelect) {
 
     }
 
+
     updateTotal();
+
 }
+
 
 function updateTotal() {
 
-    let prices = document.querySelectorAll(".servicePrice");
+    let prices =
+        document.querySelectorAll(".servicePrice");
 
     let total = 0;
 
+
     prices.forEach(function(priceInput) {
 
-        let price = parseFloat(priceInput.value) || 0;
+        let price =
+            parseFloat(priceInput.value) || 0;
 
         total += price;
 
     });
 
-    document.getElementById("total").innerText = total;
+
+    document.getElementById("total").innerText =
+        total;
+
 }
+
 
 function addService() {
 
-    let serviceRows = document.getElementById("serviceRows");
+    let serviceRows =
+        document.getElementById("serviceRows");
 
-    let newRow = document.createElement("div");
+    let newRow =
+        document.createElement("div");
 
-    newRow.className = "service-row";
+    newRow.className =
+        "service-row";
+
 
     newRow.innerHTML = `
+
         <select
             class="serviceName"
             name="services[]"
             onchange="setServicePrice(this)">
 
-            <option value="">Select Service</option>
-            <option value="Wash">Wash</option>
-            <option value="Wash & Wax">Wash & Wax</option>
-            <option value="Full Interior Cleaning">Full Interior Cleaning</option>
-            <option value="Vacuum Cleaning">Vacuum Cleaning</option>
-            <option value="Dashboard Polish">Dashboard Polish</option>
-            <option value="Tyre Polish">Tyre Polish</option>
-            <option value="Exterior Polish">Exterior Polish</option>
-            <option value="A/C Duct Cleaning">A/C Duct Cleaning</option>
+            <option value="">
+                Select Service
+            </option>
+
+            <option value="Wash">
+                Wash
+            </option>
+
+            <option value="Wash & Wax">
+                Wash & Wax
+            </option>
+
+            <option value="Full Interior Cleaning">
+                Full Interior Cleaning
+            </option>
+
+            <option value="Vacuum Cleaning">
+                Vacuum Cleaning
+            </option>
+
+            <option value="Dashboard Polish">
+                Dashboard Polish
+            </option>
+
+            <option value="Tyre Polish">
+                Tyre Polish
+            </option>
+
+            <option value="Exterior Polish">
+                Exterior Polish
+            </option>
+
+            <option value="A/C Duct Cleaning">
+                A/C Duct Cleaning
+            </option>
 
         </select>
+
 
         <input
             type="number"
@@ -460,27 +805,40 @@ function addService() {
             value="0"
             oninput="updateTotal()">
 
+
         <button
             type="button"
             onclick="removeService(this)">
+
             Remove
-        </button> 
+
+        </button>
+
     `;
 
+
     serviceRows.appendChild(newRow);
+
 }
 
 
 function removeService(button) {
 
-    let serviceRows = document.getElementById("serviceRows");
+    let serviceRows =
+        document.getElementById("serviceRows");
+
 
     if (serviceRows.children.length > 1) {
+
         button.parentElement.remove();
+
     }
 
+
     updateTotal();
+
 }
+
 
 function generateBill() {
 
@@ -496,51 +854,90 @@ function generateBill() {
     let payment =
         document.getElementById("payment").value;
 
-    if (customerName === "") {
-        alert("Please enter customer name.");
-        return;
-    }    
 
-  if (vehicle === "") {
-        alert("Please select vehicle type.");
+    if (customerName === "") {
+
+        alert("Please enter customer name.");
+
         return;
+
     }
+
+
+    if (vehicle === "") {
+
+        alert("Please select vehicle type.");
+
+        return;
+
+    }
+
 
     if (payment === "") {
+
         alert("Please select payment method.");
+
         return;
+
     }
+
 
     alert("Bill details are ready!");
+
 }
 
-document.getElementById("customerPhone").addEventListener("input", function () {
 
-    let phone = this.value.trim();
+document
+    .getElementById("customerPhone")
+    .addEventListener("input", function () {
 
-    if (phone.length !== 10) {
-        return;
-    }
 
-    fetch("/customer-by-phone/" + phone)
-        .then(response => response.json())
-        .then(data => {
+        let phone =
+            this.value.trim();
 
-            if (data.found) {
 
-                document.getElementById("customerName").value =
-                    data.customer_name;
+        if (phone.length !== 10) {
 
-            }
+            return;
 
-        })
-        .catch(error => {
-            console.log("Customer lookup error:", error);
-        });
+        }
 
-});
+
+        fetch("/customer-by-phone/" + phone)
+
+            .then(response =>
+                response.json()
+            )
+
+            .then(data => {
+
+
+                if (data.found) {
+
+                    document
+                        .getElementById("customerName")
+                        .value =
+                        data.customer_name;
+
+                }
+
+
+            })
+
+            .catch(error => {
+
+                console.log(
+                    "Customer lookup error:",
+                    error
+                );
+
+            });
+
+    });
+
 
 </script>
+
 
 </body>
 </html>
