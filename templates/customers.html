@@ -272,6 +272,41 @@
     }
 }
 
+        .no-results-row td {
+    text-align: center;
+    padding: 30px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+    background: white;
+    border-top: 4px solid #d71920;
+    border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+
+    .no-results-row {
+        background: white;
+        margin-bottom: 14px;
+        border: 1px solid #e2e2e2;
+        border-top: 4px solid #d71920;
+        border-radius: 12px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+    }
+
+    .no-results-row td {
+        padding: 30px 16px;
+        border: none;
+        text-align: center;
+        font-size: 17px;
+    }
+
+    .no-results-row td::before {
+        display: none;
+    }
+
+}
+
     </style>
 
 </head>
@@ -343,6 +378,8 @@
 
             <tbody>
 
+{% if customers %}
+
     {% for customer in customers %}
 
     <tr>
@@ -369,8 +406,19 @@
 
     {% endfor %}
 
-            </tbody>
+{% else %}
 
+    <tr class="no-results-row">
+
+        <td colspan="4">
+            No customers found.
+        </td>
+
+    </tr>
+
+{% endif %}
+
+            </tbody>
         </table>
 
     </div>
