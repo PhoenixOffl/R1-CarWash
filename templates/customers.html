@@ -6,71 +6,188 @@
 
     <style>
 
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+
+    body {
+        font-family: "Montserrat", Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: #f5f5f5;
+    }
+
+    .navbar {
+        background: #000;
+        padding: 15px;
+        text-align: center;
+        border-radius: 8px;
+    }
+
+    .navbar a {
+        color: white;
+        text-decoration: none;
+        margin: 0 20px;
+        font-weight: 700;
+    }
+
+    h1 {
+        text-align: center;
+        margin: 30px 0;
+        font-weight: 900;
+        letter-spacing: 0.3px;
+    }
+
+    .search-box {
+        display: block;
+        width: 90%;
+        max-width: 500px;
+        margin: 0 auto 25px auto;
+        padding: 12px;
+        font-size: 16px;
+        font-family: inherit;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        box-sizing: border-box;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+        background: white;
+        padding: 10px;
+        border-radius: 8px;
+    }
+
+    table {
+        width: 100%;
+        min-width: 700px;
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        padding: 12px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+    }
+
+    th {
+        background: #000;
+        color: white;
+    }
+
+    td a {
+        color: #111;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    tr:hover {
+        background: #f2f2f2;
+    }
+
+    @media (max-width: 600px) {
+
         body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background: #f5f5f5;
+            padding: 12px;
+            background: #f4f4f4;
         }
 
         .navbar {
-            background: #000;
-            padding: 15px;
-            text-align: center;
-            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            gap: 4px;
         }
 
         .navbar a {
-            color: white;
-            text-decoration: none;
-            margin: 0 20px;
-            font-weight: bold;
+            margin: 0;
+            padding: 10px 11px;
+            font-size: 13px;
         }
 
         h1 {
-            text-align: center;
-            margin: 30px 0;
+            font-size: 21px;
+            margin: 18px 0 22px;
         }
 
         .search-box {
-            display: block;
-            width: 90%;
-            max-width: 500px;
-            margin: 0 auto 25px auto;
-            padding: 12px;
-            font-size: 16px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 18px;
+            border-radius: 10px;
         }
 
         .table-wrapper {
-            overflow-x: auto;
-            background: white;
-            padding: 10px;
-            border-radius: 8px;
+            overflow-x: visible;
+            background: transparent;
+            padding: 0;
         }
 
         table {
+            min-width: 0;
             width: 100%;
-            min-width: 700px;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
         }
 
-        th,
-        td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
-            text-align: left;
+        table thead {
+            display: none;
         }
 
-        th {
-            background: #000;
-            color: white;
+        table tbody,
+        table tbody tr,
+        table tbody td {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
         }
 
-        tr:hover {
-            background: #f2f2f2;
+        table tbody tr {
+            background: #ffffff;
+            margin-bottom: 14px;
+            padding: 16px;
+            border: 1px solid #e2e2e2;
+            border-top: 4px solid #d71920;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.07);
         }
+
+        table tbody td {
+            border: none;
+            padding: 8px 0;
+            text-align: right;
+            font-size: 14px;
+        }
+
+        table tbody td::before {
+            content: attr(data-label);
+            float: left;
+            font-weight: 600;
+            color: #777;
+        }
+
+        table tbody td:first-child {
+            padding-bottom: 12px;
+            margin-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+
+        table tbody td:first-child::before {
+            color: #d71920;
+            font-weight: 800;
+        }
+
+        table tbody td:first-child a {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        table tbody td[data-label="Total Spent"] {
+            font-size: 16px;
+            font-weight: 800;
+        }
+    }
 
     </style>
 
@@ -119,25 +236,31 @@
 
             <tbody>
 
-                {% for customer in customers %}
+    {% for customer in customers %}
 
-                <tr>
+    <tr>
 
-                    <td>
-                        <a href="/customer/{{ customer['customer_phone'] }}">
-                            {{ customer["customer_name"] }}
-                        </a>
-                    </td>
+        <td data-label="Customer">
+            <a href="/customer/{{ customer['customer_phone'] }}">
+                {{ customer["customer_name"] }}
+            </a>
+        </td>
 
-                    <td>{{ customer["customer_phone"] }}</td>
+        <td data-label="Phone">
+            {{ customer["customer_phone"] }}
+        </td>
 
-                    <td>{{ customer["total_visits"] }}</td>
+        <td data-label="Total Visits">
+            {{ customer["total_visits"] }}
+        </td>
 
-                    <td>₹{{ customer["total_spent"] }}</td>
+        <td data-label="Total Spent">
+            ₹{{ customer["total_spent"] }}
+        </td>
 
-                </tr>
+    </tr>
 
-                {% endfor %}
+    {% endfor %}
 
             </tbody>
 
