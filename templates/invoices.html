@@ -439,6 +439,102 @@ table {
         border-top-color: #b00020;
     }
     }
+
+    @media (max-width: 600px) {
+
+    .table-wrapper {
+        overflow-x: visible !important;
+    }
+
+    table {
+        min-width: 0 !important;
+        width: 100% !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+    }
+
+    table thead {
+        display: none !important;
+    }
+
+    table tbody,
+    table tbody tr,
+    table tbody td {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    table tbody tr {
+        background: #ffffff !important;
+        margin-bottom: 14px !important;
+        padding: 14px !important;
+        border: 1px solid #e2e2e2 !important;
+        border-top: 4px solid #d71920 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.07) !important;
+    }
+
+    table tbody td {
+        border: none !important;
+        padding: 7px 0 !important;
+        text-align: right !important;
+        font-size: 14px !important;
+    }
+
+    table tbody td::before {
+        content: attr(data-label);
+        float: left;
+        font-weight: 600;
+        color: #777;
+    }
+
+    table tbody td:first-child {
+        padding-bottom: 12px !important;
+        margin-bottom: 5px !important;
+        border-bottom: 1px solid #eee !important;
+    }
+
+    .invoice-main {
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .invoice-main a {
+        color: #111;
+        text-decoration: none;
+    }
+
+    .invoice-actions {
+        display: flex;
+        gap: 6px;
+        justify-content: flex-end;
+        margin-top: 10px;
+    }
+
+    .invoice-actions a {
+        padding: 6px 10px;
+        border-radius: 5px;
+        background: #111;
+        color: white;
+        text-decoration: none;
+        font-size: 12px;
+    }
+
+    .invoice-actions a:last-child {
+        background: #d71920;
+    }
+
+    table tbody td[data-label="Total"] {
+        font-weight: 800;
+        font-size: 16px;
+    }
+
+    table tbody tr:has(.cancelled) {
+        border-top-color: #b00020 !important;
+    }
+    }
+    
     
     </script>
 </body>
