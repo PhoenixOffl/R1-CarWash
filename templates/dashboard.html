@@ -1,451 +1,522 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R1 Car Wash | Dashboard</title>
 
-    <title>R1 Car Wash - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
+        :root {
+            --red: #d71920;
+            --dark: #171717;
+            --muted: #737373;
+            --border: #e8e8e8;
+            --background: #f5f6f8;
+        }
 
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
-
+        * {
+            box-sizing: border-box;
+        }
 
         body {
-            font-family: "Montserrat", Arial, sans-serif;
-            background: #f2f2f2;
             margin: 0;
-            padding: 30px;
+            font-family: "Montserrat", Arial, sans-serif;
+            background: var(--background);
+            color: var(--dark);
         }
 
-
-        .container {
-    max-width: 1100px;
-    margin: auto;
-    background: white;
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-}
+        .layout {
+            display: flex;
+            min-height: 100vh;
         }
 
+        .sidebar {
+            width: 245px;
+            flex-shrink: 0;
+            background: var(--dark);
+            color: white;
+            padding: 28px 18px;
+        }
+
+        .brand {
+            padding: 4px 12px 28px;
+            border-bottom: 1px solid #353535;
+        }
+
+        .brand-name {
+            font-size: 23px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .brand-name span {
+            color: var(--red);
+        }
+
+        .brand-subtitle {
+            margin-top: 7px;
+            color: #b7b7b7;
+            font-size: 10px;
+            letter-spacing: 2px;
+        }
+
+        .nav-heading {
+            margin: 28px 12px 12px;
+            color: #898989;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 5px 0;
+            padding: 14px 13px;
+            border-radius: 8px;
+            color: #d0d0d0;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background .2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #302020;
+            color: white;
+        }
+
+        .nav-link.active {
+            border-left: 3px solid var(--red);
+        }
+
+        .nav-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 32px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .eyebrow {
+            margin-bottom: 7px;
+            color: var(--red);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
 
         h1 {
-    text-align: center;
-    margin-bottom: 30px;
-    font-family: "Montserrat", Arial, sans-serif;
-    font-weight: 900;
-    letter-spacing: 0.3px;
-    position: relative;
-}
-    
+            margin: 0;
+            font-size: 27px;
+            font-weight: 900;
+            letter-spacing: -.7px;
+        }
 
-h1::after {
-    content: "";
-    display: block;
-    width: 45px;
-    height: 3px;
-    background: #d71920;
-    margin: 10px auto 0;
-    border-radius: 3px;
-}
+        .top-note {
+            color: var(--muted);
+            font-size: 11px;
+            text-align: right;
+        }
 
-.brand-name {
-    font-weight: 900;
-}
-
+        .section-label {
+            margin: 0 0 16px;
+            font-size: 13px;
+            font-weight: 800;
+        }
 
         .cards {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 24px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
         }
-
 
         .card {
-    background: #ffffff;
-    padding: 25px;
-    border-radius: 12px;
-    border: 1px solid #eeeeee;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-    text-align: center;
+            position: relative;
+            overflow: hidden;
+            padding: 24px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.025);
         }
 
+        .card::before {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--red);
+            content: "";
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
 
         .card-title {
-    color: #777777;
-    font-size: 13px;
-    font-weight: 700;
-    margin-bottom: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .6px;
         }
 
+        .card-icon {
+            display: grid;
+            width: 37px;
+            height: 37px;
+            place-items: center;
+            border-radius: 9px;
+            background: #fff0f0;
+            color: var(--red);
+            font-size: 18px;
+        }
 
         .card-value {
-    font-size: 30px;
-    font-weight: 800;
-    color: #111111;
+            margin-top: 17px;
+            font-size: clamp(22px, 2.5vw, 30px);
+            font-weight: 900;
+            letter-spacing: -.8px;
+            overflow-wrap: anywhere;
         }
 
+        .card-caption {
+            margin-top: 8px;
+            color: #929292;
+            font-size: 10px;
+        }
 
-        .links {
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
             margin-top: 30px;
+        }
+
+        .action {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: white;
+            color: var(--dark);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            transition: border-color .2s, transform .2s;
+        }
+
+        .action:hover {
+            border-color: var(--red);
+            transform: translateY(-2px);
+        }
+
+        .action span:last-child {
+            color: var(--red);
+            font-size: 18px;
+        }
+
+        .footer {
+            margin-top: 32px;
+            padding-top: 18px;
+            border-top: 1px solid #e5e5e5;
+            color: #929292;
+            font-size: 10px;
             text-align: center;
         }
-
-
-        .button {
-            display: inline-block;
-            padding: 12px 25px;
-            margin: 5px;
-            background: #111;
-            color: white;
-            text-decoration: none;
-            border-radius: 6px;
-        }
-
-
-        .button:hover {
-            background: #333;
-        }
-
-
-        .navbar {
-            background: #111;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 25px;
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-
-        .nav-link {
-            color: white;
-            text-decoration: none;
-            padding: 10px 18px;
-            border-radius: 5px;
-        }
-
-
-        .nav-link:hover {
-            background: #333;
-        }
-
-
-        /* =========================
-           MOBILE BOTTOM NAVIGATION
-           ========================= */
 
         .mobile-nav {
             display: none;
         }
 
-
-        @media (max-width: 800px) {
-
+        @media (min-width: 1100px) {
             .cards {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
             }
-
         }
 
-
-        @media (max-width: 600px) {
-
-            body {
-                padding: 12px;
-                background: #f4f4f4;
-                padding-bottom: 85px;
+        @media (max-width: 760px) {
+            .layout {
+                display: block;
             }
 
-
-            .container {
-    width: 100%;
-    padding: 16px;
-    box-sizing: border-box;
-    border-radius: 12px;
-            }
-
-
-            /* Hide desktop navigation */
-
-            .navbar {
+            .sidebar {
                 display: none;
             }
 
+            .main {
+                padding: 22px 16px 100px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                margin-bottom: 26px;
+            }
 
             h1 {
-    font-size: 20px;
-    margin: 18px 0 22px;
-    color: #111111;
-    font-weight: 900;
-    letter-spacing: 0.2px;
-}
+                font-size: 23px;
+            }
 
+            .top-note {
+                max-width: 105px;
+                line-height: 1.6;
+            }
 
             .cards {
-                grid-template-columns: 1fr;
-                gap: 12px;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 11px;
             }
-
 
             .card {
-    background: #ffffff;
-    padding: 20px 10px;
-    border-radius: 12px;
-    border: 1px solid #eeeeee;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+                padding: 18px 13px;
+                border-radius: 11px;
             }
-
 
             .card-title {
-                color: #666666;
-                font-size: 12px;
-                margin-bottom: 9px;
+                font-size: 9px;
+                line-height: 1.5;
             }
 
+            .card-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 15px;
+            }
 
             .card-value {
-                color: #111111;
-                font-size: 24px;
-                font-weight: 800;
+                margin-top: 15px;
+                font-size: clamp(18px, 5vw, 25px);
             }
 
-
-            /* Hide old buttons */
-
-            .links {
-                display: none;
+            .card-caption {
+                font-size: 9px;
+                line-height: 1.5;
             }
 
-
-            /* =========================
-               FIXED MOBILE NAV
-               ========================= */
+            .quick-actions {
+                grid-template-columns: 1fr;
+                margin-top: 26px;
+            }
 
             .mobile-nav {
                 position: fixed;
-                left: 0;
+                z-index: 9999;
                 right: 0;
                 bottom: 0;
-
-                height: 68px;
-
-                background: #111111;
-
+                left: 0;
                 display: flex;
                 justify-content: space-around;
                 align-items: center;
-
-                z-index: 9999;
-
-                border-top: 1px solid #333;
+                min-height: 68px;
+                padding-bottom: env(safe-area-inset-bottom);
+                background: #171717;
+                border-top: 2px solid var(--red);
             }
 
-
-            .mobile-nav-item {
-                flex: 1;
-
-                height: 100%;
-
+            .mobile-nav a {
                 display: flex;
+                flex: 1;
                 flex-direction: column;
-                justify-content: center;
                 align-items: center;
-
-                gap: 3px;
-
-                color: #aaaaaa;
+                justify-content: center;
+                gap: 5px;
+                min-height: 64px;
+                color: #aaa;
                 text-decoration: none;
-
-                font-size: 11px;
-                font-weight: 600;
-            }
-
-
-            .nav-icon {
-                font-size: 24px;
-                line-height: 24px;
-                color: #dddddd;
-            }
-
-
-            .nav-label {
                 font-size: 10px;
+                font-weight: 700;
             }
 
-
-            .mobile-nav-item.active {
-                color: #ffffff;
+            .mobile-nav .nav-icon {
+                font-size: 21px;
             }
 
-
-            .mobile-nav-item.active .nav-icon {
-                color: #d71920;
+            .mobile-nav a.active {
+                color: white;
             }
 
-
-            .mobile-nav-item.active .nav-label {
-                color: #ffffff;
-                font-weight: 800;
+            .mobile-nav a.active .nav-icon {
+                color: var(--red);
             }
-
         }
 
-    </style>
+        @media (max-width: 350px) {
+            .main {
+                padding-right: 10px;
+                padding-left: 10px;
+            }
 
+            .cards {
+                gap: 8px;
+            }
+
+            .card {
+                padding: 15px 10px;
+            }
+        }
+    </style>
 </head>
 
-
 <body>
+<div class="layout">
 
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-name">R1 <span>CAR WASH</span></div>
+            <div class="brand-subtitle">PREMIUM CARE · PERFECT FINISH</div>
+        </div>
 
-<div class="container">
-
-
-    <!-- Desktop Navigation -->
-
-    <nav class="navbar">
+        <div class="nav-heading">WORKSPACE</div>
 
         <a href="/" class="nav-link">
-            New Invoice
+            <span class="nav-icon">＋</span> New Invoice
         </a>
 
-        <a href="/dashboard" class="nav-link">
-            Dashboard
+        <a href="/dashboard" class="nav-link active">
+            <span class="nav-icon">▦</span> Dashboard
         </a>
 
         <a href="/invoices" class="nav-link">
-            Invoice History
+            <span class="nav-icon">▤</span> Invoice History
         </a>
 
         <a href="/customers" class="nav-link">
-            Customers
+            <span class="nav-icon">♙</span> Customers
         </a>
 
-    </nav>
+        <div class="nav-heading">BUSINESS</div>
 
-
-    <!-- Mobile Bottom Navigation -->
-
-    <div class="mobile-nav">
-
-        <a href="/" class="mobile-nav-item">
-
-            <span class="nav-icon">＋</span>
-
-            <span class="nav-label">
-                New
-            </span>
-
-        </a>
-
-
-        <a href="/dashboard" class="mobile-nav-item active">
-
-            <span class="nav-icon">⌂</span>
-
-            <span class="nav-label">
-                Dashboard
-            </span>
-
-        </a>
-
-
-        <a href="/invoices" class="mobile-nav-item">
-
-            <span class="nav-icon">▤</span>
-
-            <span class="nav-label">
-                Invoices
-            </span>
-
-        </a>
-
-
-        <a href="/customers" class="mobile-nav-item">
-
-            <span class="nav-icon">♙</span>
-
-            <span class="nav-label">
-                Customers
-            </span>
-
-        </a>
-
-    </div>
-
-
-    <h1>
-    <span class="brand-name">R1 CAR WASH</span> — DASHBOARD
-    </h1>
-
-    <div class="cards">
-
-
-        <div class="card">
-
-            <div class="card-title">
-                Total Invoices
-            </div>
-
-            <div class="card-value">
-                {{ total_invoices }}
-            </div>
-
+        <div class="nav-link">
+            <span class="nav-icon">◷</span> Daily Overview
         </div>
+    </aside>
 
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">R1 CAR WASH / OVERVIEW</div>
+                <h1>Dashboard</h1>
+            </div>
+            <div class="top-note">
+                BUSINESS<br>PERFORMANCE
+            </div>
+        </header>
 
-        <div class="card">
+        <h2 class="section-label">Business summary</h2>
 
-            <div class="card-title">
-                Total Sales
+        <section class="cards">
+            <div class="card">
+                <div class="card-top">
+                    <div class="card-title">Total Invoices</div>
+                    <div class="card-icon">▤</div>
+                </div>
+                <div class="card-value">{{ total_invoices }}</div>
+                <div class="card-caption">Invoices recorded</div>
             </div>
 
-            <div class="card-value">
-                ₹{{ "%.0f"|format(total_sales) }}
+            <div class="card">
+                <div class="card-top">
+                    <div class="card-title">Total Sales</div>
+                    <div class="card-icon">₹</div>
+                </div>
+                <div class="card-value">₹{{ "%.0f"|format(total_sales) }}</div>
+                <div class="card-caption">Recorded invoice sales</div>
             </div>
 
-        </div>
-
-
-        <div class="card">
-
-            <div class="card-title">
-                Amount Received
+            <div class="card">
+                <div class="card-top">
+                    <div class="card-title">Amount Received</div>
+                    <div class="card-icon">✓</div>
+                </div>
+                <div class="card-value">₹{{ "%.0f"|format(total_received) }}</div>
+                <div class="card-caption">Recorded payments</div>
             </div>
 
-            <div class="card-value">
-                ₹{{ "%.0f"|format(total_received) }}
+            <div class="card">
+                <div class="card-top">
+                    <div class="card-title">Pending Amount</div>
+                    <div class="card-icon">◷</div>
+                </div>
+                <div class="card-value">₹{{ "%.0f"|format(total_pending) }}</div>
+                <div class="card-caption">Outstanding invoice balance</div>
             </div>
+        </section>
 
-        </div>
+        <h2 class="section-label" style="margin-top:30px">Quick access</h2>
 
+        <section class="quick-actions">
+            <a href="/" class="action">
+                <span>＋ &nbsp; Create a new invoice</span>
+                <span>→</span>
+            </a>
 
-        <div class="card">
+            <a href="/invoices" class="action">
+                <span>▤ &nbsp; View invoice history</span>
+                <span>→</span>
+            </a>
 
-            <div class="card-title">
-                Pending Amount
-            </div>
+            <a href="/customers" class="action">
+                <span>♙ &nbsp; Manage customers</span>
+                <span>→</span>
+            </a>
 
-            <div class="card-value">
-                ₹{{ "%.0f"|format(total_pending) }}
-            </div>
+            <a href="/invoices" class="action">
+                <span>↗ &nbsp; Review sales records</span>
+                <span>→</span>
+            </a>
+        </section>
 
-        </div>
-
-
-    </div>
-
-
+        <footer class="footer">
+            R1 CAR WASH · PREMIUM CARE, PERFECT FINISH
+        </footer>
+    </main>
 </div>
 
+<nav class="mobile-nav">
+    <a href="/">
+        <span class="nav-icon">＋</span>
+        <span>New</span>
+    </a>
 
+    <a href="/dashboard" class="active">
+        <span class="nav-icon">▦</span>
+        <span>Dashboard</span>
+    </a>
+
+    <a href="/invoices">
+        <span class="nav-icon">▤</span>
+        <span>Invoices</span>
+    </a>
+
+    <a href="/customers">
+        <span class="nav-icon">♙</span>
+        <span>Customers</span>
+    </a>
+</nav>
 </body>
 </html>
