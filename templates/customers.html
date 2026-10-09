@@ -514,31 +514,38 @@ tr:hover {
 
 {% if customers %}
 
-    {% for customer in customers %}
+{% for customer in customers %}
 
-    <tr>
+<tr
+    class="customer-row"
+    onclick="window.location.href=this.dataset.url"
+    onkeydown="if(event.target===this && (event.key==='Enter' || event.key===' ')){event.preventDefault();window.location.href=this.dataset.url;}"
+    data-url="/customer/{{ customer['customer_phone'] }}"
+    tabindex="0"
+    role="link"
+    aria-label="View details for {{ customer['customer_name'] }}">
 
-        <td data-label="Customer">
-            <a href="/customer/{{ customer['customer_phone'] }}">
-                {{ customer["customer_name"] }}
-            </a>
-        </td>
+    <td data-label="Customer">
+        <a href="/customer/{{ customer['customer_phone'] }}">
+            {{ customer["customer_name"] }}
+        </a>
+    </td>
 
-        <td data-label="Phone">
-            {{ customer["customer_phone"] }}
-        </td>
+    <td data-label="Phone">
+        {{ customer["customer_phone"] }}
+    </td>
 
-        <td data-label="Total Visits">
-            {{ customer["total_visits"] }}
-        </td>
+    <td data-label="Total Visits">
+        {{ customer["total_visits"] }}
+    </td>
 
-        <td data-label="Total Spent">
-            ₹{{ customer["total_spent"] }}
-        </td>
+    <td data-label="Total Spent">
+        ₹{{ customer["total_spent"] }}
+    </td>
 
-    </tr>
+</tr>
 
-    {% endfor %}
+{% endfor %}
 
 {% else %}
 
