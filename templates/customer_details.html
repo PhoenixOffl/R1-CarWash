@@ -41,7 +41,7 @@
             display: flex;
             justify-content: center;
             gap: 10px;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
         }
 
         .navbar a {
@@ -238,6 +238,114 @@
         .mobile-nav {
             display: none;
         }
+/* Mobile invoice cards are hidden on desktop */
+.mobile-invoices {
+    display: none;
+}
+
+.invoice-card {
+    color: #111;
+    text-decoration: none;
+}
+
+/* Mobile invoice card styles */
+@media (max-width: 600px) {
+    .mobile-invoices {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .desktop-invoices {
+        display: none;
+    }
+
+    .invoice-card {
+        display: block;
+        padding: 15px;
+        border: 1px solid #e2e2e2;
+        border-top: 4px solid #d71920;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .invoice-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .invoice-number {
+        font-size: 15px;
+        font-weight: 900;
+        overflow-wrap: anywhere;
+    }
+
+    .invoice-status {
+        font-size: 11px;
+        font-weight: 800;
+        padding: 5px 8px;
+        background: #f2f2f2;
+        border-radius: 5px;
+    }
+
+    .invoice-date {
+        margin: 8px 0 14px;
+        color: #777;
+        font-size: 12px;
+    }
+
+    .invoice-detail {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 9px 0;
+        border-top: 1px solid #eee;
+        font-size: 12px;
+    }
+
+    .invoice-detail span,
+    .invoice-total span {
+        color: #777;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .invoice-detail strong {
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .invoice-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 8px;
+        padding-top: 12px;
+        border-top: 1px solid #ddd;
+    }
+
+    .invoice-total strong {
+        color: #d71920;
+        font-size: 19px;
+        font-weight: 900;
+    }
+
+    .invoice-view {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid #eee;
+        text-align: center;
+        color: #d71920;
+        font-size: 12px;
+        font-weight: 800;
+    }
+}
+```
 
         /* Mobile layout */
         @media (max-width: 600px) {
@@ -248,7 +356,7 @@
             }
 
             .navbar {
-                display: none;
+                display: none !important;
             }
 
             .container {
@@ -455,48 +563,98 @@
 
         </div>
 
-        <div class="history">
-            <h2>Invoice History</h2>
+<div class="history">
+    <h2>Invoice History</h2>
 
-            {% if invoices %}
-                <div class="table-wrapper">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Invoice</th>
-                                <th>Date</th>
-                                <th>Vehicle</th>
-                                <th>Service</th>
-                                <th>Total</th>
-                                <th>Payment</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
+    {% if invoices %}
+        <!-- Desktop invoice table -->
+        <div class="table-wrapper desktop-invoices">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Invoice</th>
+                        <th>Date</th>
+                        <th>Vehicle</th>
+                        <th>Service</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
 
-                        <tbody>
-                            {% for invoice in invoices %}
-                                <tr>
-                                    <td>
-                                        <a href="/invoice/{{ invoice['invoice_number'] }}">
-                                            {{ invoice["invoice_number"] }}
-                                        </a>
-                                    </td>
-
-                                    <td>{{ invoice["invoice_date"] }}</td>
-                                    <td>{{ invoice["vehicle_number"] or "-" }}</td>
-                                    <td>{{ invoice["service"] }}</td>
-                                    <td>₹{{ invoice["grand_total"] }}</td>
-                                    <td>{{ invoice["payment_method"] }}</td>
-                                    <td class="status">{{ invoice["payment_status"] }}</td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            {% else %}
-                <p class="empty-message">No invoice history found for this customer.</p>
-            {% endif %}
+                <tbody>
+                    {% for invoice in invoices %}
+                    <tr>
+                        <td>
+                            <a href="/invoice/{{ invoice['invoice_number'] }}">
+                                {{ invoice["invoice_number"] }}
+                            </a>
+                        </td>
+                        <td>{{ invoice["invoice_date"] }}</td>
+                        <td>{{ invoice["vehicle_number"] or "-" }}</td>
+                        <td>{{ invoice["service"] }}</td>
+                        <td>₹{{ invoice["grand_total"] }}</td>
+                        <td>{{ invoice["payment_method"] }}</td>
+                        <td class="status">{{ invoice["payment_status"] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
+
+        <!-- Mobile invoice cards -->
+        <div class="mobile-invoices">
+            {% for invoice in invoices %}
+            <a class="invoice-card"
+               href="/invoice/{{ invoice['invoice_number'] }}">
+
+                <div class="invoice-card-header">
+                    <span class="invoice-number">
+                        {{ invoice["invoice_number"] }}
+                    </span>
+                    <span class="invoice-status">
+                        {{ invoice["payment_status"] or "Unknown" }}
+                    </span>
+                </div>
+
+                <div class="invoice-date">
+                    {{ invoice["invoice_date"] }}
+                </div>
+
+                <div class="invoice-detail">
+                    <span>Vehicle</span>
+                    <strong>{{ invoice["vehicle_number"] or "-" }}</strong>
+                </div>
+
+                <div class="invoice-detail">
+                    <span>Service</span>
+                    <strong>{{ invoice["service"] or "-" }}</strong>
+                </div>
+
+                <div class="invoice-detail">
+                    <span>Payment</span>
+                    <strong>{{ invoice["payment_method"] or "-" }}</strong>
+                </div>
+
+                <div class="invoice-total">
+                    <span>Total</span>
+                    <strong>₹{{ invoice["grand_total"] }}</strong>
+                </div>
+
+                <div class="invoice-view">
+                    View invoice →
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <p class="empty-message">
+            No invoice history found for this customer.
+        </p>
+    {% endif %}
+</div>
+
 
         <div style="text-align: center;">
             <a href="/customers" class="back-button">← Back to Customers</a>
