@@ -41,7 +41,7 @@
             display: flex;
             justify-content: center;
             gap: 10px;
-            flex-wrap: nowrap;
+            flex-wrap: wrap;
         }
 
         .navbar a {
@@ -237,115 +237,106 @@
 
         .mobile-nav {
             display: none;
+        } 
+
+        /* Invoice history: hidden on desktop */
+        .mobile-invoices {
+            display: none;
+            width: 100%;
+            min-width: 0;
         }
-/* Mobile invoice cards are hidden on desktop */
-.mobile-invoices {
-    display: none;
-}
 
-.invoice-card {
-    color: #111;
-    text-decoration: none;
-}
+        .invoice-card {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 15px;
+            color: #111;
+            text-decoration: none;
+            background: #fff;
+            border: 1px solid #e2e2e2;
+            border-top: 4px solid #d71920;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+        
 
-/* Mobile invoice card styles */
-@media (max-width: 600px) {
-    .mobile-invoices {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
+            .invoice-card-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
 
-    .desktop-invoices {
-        display: none;
-    }
+            .invoice-number {
+                font-size: 15px;
+                font-weight: 900;
+            }
 
-    .invoice-card {
-        display: block;
-        padding: 15px;
-        border: 1px solid #e2e2e2;
-        border-top: 4px solid #d71920;
-        border-radius: 10px;
-        background: #fff;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    }
+            .invoice-status {
+                font-size: 11px;
+                font-weight: 800;
+                padding: 5px 8px;
+                background: #f2f2f2;
+                border-radius: 5px;
+            }
 
-    .invoice-card-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
+            .invoice-date {
+                margin: 8px 0 14px;
+                color: #777;
+                font-size: 12px;
+            }
 
-    .invoice-number {
-        font-size: 15px;
-        font-weight: 900;
-        overflow-wrap: anywhere;
-    }
+            .invoice-detail {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 9px 0;
+                border-top: 1px solid #eee;
+                font-size: 12px;
+            }
 
-    .invoice-status {
-        font-size: 11px;
-        font-weight: 800;
-        padding: 5px 8px;
-        background: #f2f2f2;
-        border-radius: 5px;
-    }
+            .invoice-detail span,
+            .invoice-total span {
+                color: #777;
+                font-weight: 600;
+                flex-shrink: 0;
+            }
 
-    .invoice-date {
-        margin: 8px 0 14px;
-        color: #777;
-        font-size: 12px;
-    }
+            .invoice-detail strong {
+                text-align: right;
+                overflow-wrap: anywhere;
+            }
 
-    .invoice-detail {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 9px 0;
-        border-top: 1px solid #eee;
-        font-size: 12px;
-    }
+            .invoice-total {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 8px;
+                padding-top: 12px;
+                border-top: 1px solid #ddd;
+            }
 
-    .invoice-detail span,
-    .invoice-total span {
-        color: #777;
-        font-weight: 600;
-        flex-shrink: 0;
-    }
+            .invoice-total strong {
+                color: #d71920;
+                font-size: 19px;
+                font-weight: 900;
+            }
 
-    .invoice-detail strong {
-        text-align: right;
-        overflow-wrap: anywhere;
-    }
+            .invoice-view {
+                margin-top: 12px;
+                padding-top: 10px;
+                border-top: 1px solid #eee;
+                text-align: center;
+                color: #d71920;
+                font-size: 12px;
+                font-weight: 800;
+            }
 
-    .invoice-total {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 8px;
-        padding-top: 12px;
-        border-top: 1px solid #ddd;
-    }
-
-    .invoice-total strong {
-        color: #d71920;
-        font-size: 19px;
-        font-weight: 900;
-    }
-
-    .invoice-view {
-        margin-top: 12px;
-        padding-top: 10px;
-        border-top: 1px solid #eee;
-        text-align: center;
-        color: #d71920;
-        font-size: 12px;
-        font-weight: 800;
-    }
-}
-```
 
         /* Mobile layout */
         @media (max-width: 600px) {
@@ -356,7 +347,7 @@
             }
 
             .navbar {
-                display: none !important;
+                display: none;
             }
 
             .container {
@@ -433,6 +424,16 @@
                 width: 100%;
                 text-align: center;
                 padding: 14px;
+            } 
+
+            .mobile-invoices {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .desktop-invoices {
+                display: none;
             }
 
             /* Fixed bottom navigation */
@@ -606,7 +607,7 @@
         <div class="mobile-invoices">
             {% for invoice in invoices %}
             <a class="invoice-card"
-               href="/invoice/{{ invoice['invoice_number'] }}">
+            href="/invoice/{{ invoice['invoice_number'] }}">
 
                 <div class="invoice-card-header">
                     <span class="invoice-number">
@@ -644,6 +645,7 @@
                 <div class="invoice-view">
                     View invoice →
                 </div>
+
             </a>
             {% endfor %}
         </div>
