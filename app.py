@@ -1,4 +1,5 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, send_file
+from io import BytesIO
 from database import create_tables, get_connection
 from pricing import CAR_SERVICES, CAR_PACKAGES, BIKE_PACKAGES
 
@@ -287,6 +288,88 @@ def view_invoice(invoice_number):
     )
 
 
+
+@app.route("/invoice/<invoice_number>/pdf")
+def download_invoice_pdf(invoice_number):
+    from playwright.sync_api import sync_playwright
+
+    connection = get_connection()
+
+    invoice = connection.execute(
+        "SELECT * FROM invoices WHERE invoice_number = ?",
+        (invoice_number,)
+    ).fetchone()
+
+    if invoice is None:
+        connection.close()
+        return "Invoice not found", 404
+
+    service_rows = connection.execute(
+        """
+        SELECT service_name, price, quantity
+        FROM invoice_items
+        WHERE invoice_number = ?
+        ORDER BY id
+        """,
+        (invoice_number,)
+    ).fetchall()
+
+    connection.close()
+
+    service_items = [
+        {
+            "service": row["service_name"],
+            "price": row["price"],
+            "quantity": row["quantity"]
+        }
+        for row in service_rows
+    ]
+
+    invoice_data = dict(invoice)
+    subtotal = invoice_data["price"] or 0
+    discount = invoice_data["discount"] or 0
+
+    html = render_template(
+        "bill.html",
+        invoice_number=invoice_data["invoice_number"],
+        invoice_date=invoice_data["invoice_date"],
+        customer_phone=invoice_data["customer_phone"],
+        customer_name=invoice_data["customer_name"],
+        vehicle_number=invoice_data["vehicle_number"],
+        vehicle=invoice_data["vehicle_category"],
+        service=invoice_data["service"],
+        service_items=service_items,
+        payment=invoice_data["payment_method"],
+        price=subtotal,
+        discount=discount,
+        subtotal=subtotal,
+        grand_total=invoice_data["grand_total"],
+        payment_received=invoice_data["payment_received"],
+        balance_due=invoice_data["balance_due"],
+        payment_status=invoice_data["payment_status"]
+    )
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.goto(request.url_root, wait_until="networkidle")
+        page.set_content(html, wait_until="networkidle")
+        pdf_bytes = page.pdf(
+            format="A4",
+            print_background=True
+        )
+        browser.close()
+
+    filename_number = invoice_number.rsplit("-", 1)[-1]
+
+    return send_file(
+        BytesIO(pdf_bytes),
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"R1 Invoice {filename_number}.pdf"
+    )
+
+
 @app.route("/edit-invoice/<invoice_number>", methods=["GET", "POST"])
 def edit_invoice(invoice_number):
 
@@ -456,6 +539,7 @@ def generate_bill():
         return "Invalid discount or payment amount.", 400
 
     if not customer_name:
+
         return "Customer name is required.", 400
 
     if vehicle not in (
