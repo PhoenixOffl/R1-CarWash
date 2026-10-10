@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect
 from database import create_tables, get_connection
+from pricing import CAR_SERVICES, CAR_PACKAGES, BIKE_PACKAGES
 
 app = Flask(__name__)
 
@@ -7,9 +8,16 @@ app = Flask(__name__)
 create_tables()
 
 
+
 @app.route("/")
 def home():
-    return render_template("index.html")
+    return render_template(
+        "index.html",
+        car_services=CAR_SERVICES,
+        car_packages=CAR_PACKAGES,
+        bike_packages=BIKE_PACKAGES
+    )
+
 
 
 @app.route("/dashboard")
@@ -424,84 +432,110 @@ def edit_invoice(invoice_number):
         service_items=service_items
     )
 
+
 @app.route("/generate-bill", methods=["POST"])
 def generate_bill():
+    from datetime import date
 
-    customer_name = request.form.get("customerName")
-    customer_phone = request.form.get("customerPhone")
-    vehicle_number = request.form.get("vehicleNumber")
-    vehicle = request.form.get("vehicle")
+    customer_name = request.form.get("customerName", "").strip()
+    customer_phone = request.form.get("customerPhone", "").strip()
+    vehicle_number = request.form.get("vehicleNumber", "").strip()
+    vehicle = request.form.get("vehicle", "").strip()
+
     services = request.form.getlist("services[]")
-    prices = request.form.getlist("prices[]")
-    payment = request.form.get("payment")
-    discount = float(request.form.get("discount") or 0)
-    payment_received = float(request.form.get("paymentReceived") or 0)
+    submitted_prices = request.form.getlist("prices[]")
 
-    if discount < 0:
-        discount = 0
+    payment = request.form.get("payment", "").strip()
 
-    if payment_received < 0:
-        payment_received = 0
+    try:
+        discount = float(request.form.get("discount") or 0)
+        payment_received = float(
+            request.form.get("paymentReceived") or 0
+        )
+    except (ValueError, TypeError):
+        return "Invalid discount or payment amount.", 400
 
-    rates = {
+    if not customer_name:
+        return "Customer name is required.", 400
 
-        "Hatchback": {
-            "Wash": 550,
-            "Wash & Wax": 1199,
-            "Interior Cleaning": 2499,
-            "Exterior Polish": 4499,
-            "A/C Duct Cleaning": 999
-        },
+    if vehicle not in (
+        "Hatchback", "Sedan/LUV", "SUV/MUV", "Premium Cars", "Bike"
+    ):
+        return "Please select a valid vehicle category.", 400
 
-        "Sedan/LUV": {
-            "Wash": 650,
-            "Wash & Wax": 1499,
-            "Interior Cleaning": 3499,
-            "Exterior Polish": 6499,
-            "A/C Duct Cleaning": 1299
-        },
+    if not payment:
+        return "Please select a payment method.", 400
 
-        "SUV/MUV": {
-            "Wash": 750,
-            "Wash & Wax": 1799,
-            "Interior Cleaning": 4499,
-            "Exterior Polish": 8999,
-            "A/C Duct Cleaning": 1599
-        },
+    if discount < 0 or payment_received < 0:
+        return "Amounts cannot be negative.", 400
 
-        "Premium Cars": {
-            "Wash": 850,
-            "Wash & Wax": 1999,
-            "Interior Cleaning": 6999,
-            "Exterior Polish": 11999,
-            "A/C Duct Cleaning": 1799
-        },
+    # Build the official price lookup for the selected vehicle.
+    official_prices = {}
 
-        "Bike": {
-            "Basic Wash": 150,
-            "Foam Wash": 200,
-            "Standard Wash + Polish": 250,
-            "Premium Wash + Polish + Degreasing + Chain Clean + Chain Lube": 400
-        }
-    }
+    if vehicle in CAR_SERVICES:
+        official_prices.update(CAR_SERVICES[vehicle])
 
-    subtotal = 0
+        # Support the existing name in the invoice form.
+        if "Interior Cleaning" in official_prices:
+            official_prices["Full Interior Cleaning"] = (
+                official_prices["Interior Cleaning"]
+            )
 
-    for price in prices:
-        subtotal += float(price or 0)
+        for package_name, package_data in CAR_PACKAGES[vehicle].items():
+            official_prices[package_name] = package_data["price"]
 
-    price = subtotal
+    elif vehicle == "Bike":
+        for package_name, package_data in BIKE_PACKAGES.items():
+            official_prices[package_name] = package_data["selling_price"]
 
-    service = ", ".join(services)
+    # Prepare invoice items. Manual prices are allowed.
+    service_items = []
+    subtotal = 0.0
 
-    if discount > subtotal:
-        discount = subtotal
+    for index, service_name in enumerate(services):
+        service_name = service_name.strip()
 
-    grand_total = subtotal - discount
-    if payment_received > grand_total:
-        payment_received = grand_total
+        # Ignore unused blank service rows.
+        if not service_name:
+            continue
 
-    balance_due = grand_total - payment_received
+        submitted_price = (
+            submitted_prices[index].strip()
+            if index < len(submitted_prices)
+            else ""
+        )
+
+        if submitted_price:
+            try:
+                item_price = float(submitted_price)
+            except (ValueError, TypeError):
+                return f"Invalid price for {service_name}.", 400
+        else:
+            # Use the official price when available.
+            # An unlisted service with no price defaults to ₹0.
+            item_price = float(official_prices.get(service_name, 0))
+
+        if item_price < 0:
+            return "Service prices cannot be negative.", 400
+
+        service_items.append({
+            "service": service_name,
+            "price": item_price,
+        })
+
+        subtotal += item_price
+
+    if not service_items:
+        return "Please select at least one service or package.", 400
+
+    # Discounts may reduce the invoice to ₹0.
+    discount = min(discount, subtotal)
+    grand_total = round(subtotal - discount, 2)
+
+    # Payment cannot exceed the final invoice total.
+    payment_received = min(payment_received, grand_total)
+    balance_due = round(grand_total - payment_received, 2)
+
     if balance_due <= 0:
         payment_status = "PAID"
     elif payment_received > 0:
@@ -509,115 +543,106 @@ def generate_bill():
     else:
         payment_status = "UNPAID"
 
-        # Save invoice to database
+    service_names = [item["service"] for item in service_items]
+    service = ", ".join(service_names)
+    price = round(subtotal, 2)
+    invoice_date = date.today().isoformat()
 
     connection = get_connection()
 
-    # Save / update customer
-    if customer_phone:
+    try:
+        # Save or update the customer.
+        if customer_phone:
+            connection.execute(
+                """
+                INSERT INTO customers (customer_phone, customer_name)
+                VALUES (?, ?)
+                ON CONFLICT(customer_phone)
+                DO UPDATE SET customer_name = excluded.customer_name
+                """,
+                (customer_phone, customer_name),
+            )
+
+        # Generate the next invoice number.
+        last_invoice = connection.execute(
+            "SELECT id FROM invoices ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+
+        next_number = last_invoice["id"] + 1 if last_invoice else 1
+        invoice_number = f"R1-{next_number:06d}"
+
+        # Save invoice totals.
         connection.execute(
             """
-            INSERT INTO customers (
-                customer_phone,
-                customer_name
-            )
-            VALUES (?, ?)
-            ON CONFLICT(customer_phone)
-            DO UPDATE SET customer_name = excluded.customer_name
-            """,
-            (
-                customer_phone,
-                customer_name
-            )
-        )
-
-    # Generate next invoice number
-    last_invoice = connection.execute(
-        "SELECT id FROM invoices ORDER BY id DESC LIMIT 1"
-    ).fetchone()
-
-    if last_invoice:
-        next_number = last_invoice["id"] + 1
-    else:
-        next_number = 1
-
-    invoice_number = f"R1-{next_number:06d}"
-
-    connection.execute(
-        """
-        INSERT INTO invoices (
-            invoice_number,
-            invoice_date,
-            customer_name,
-            customer_phone,
-            vehicle_number,
-            vehicle_category,
-            service,
-            price,
-            discount,
-            grand_total,
-            payment_received,
-            balance_due,
-            payment_method,
-            payment_status
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            invoice_number,
-            __import__("datetime").date.today().isoformat(),
-            customer_name,
-            customer_phone,
-            vehicle_number,
-            vehicle,
-            service,
-            price,
-            discount,
-            grand_total,
-            payment_received,
-            balance_due,
-            payment,
-            payment_status
-        )
-    )
-
-        # Save individual service items
-    for i in range(len(services)):
-        connection.execute(
-            """
-            INSERT INTO invoice_items (
+            INSERT INTO invoices (
                 invoice_number,
-                service_name,
+                invoice_date,
+                customer_name,
+                customer_phone,
+                vehicle_number,
+                vehicle_category,
+                service,
                 price,
-                quantity
+                discount,
+                grand_total,
+                payment_received,
+                balance_due,
+                payment_method,
+                payment_status
             )
-            VALUES (?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 invoice_number,
-                services[i],
-                float(prices[i] or 0),
-                1
-            )
+                invoice_date,
+                customer_name,
+                customer_phone,
+                vehicle_number,
+                vehicle,
+                service,
+                price,
+                discount,
+                grand_total,
+                payment_received,
+                balance_due,
+                payment,
+                payment_status,
+            ),
         )
 
-    connection.commit()
-    connection.close() 
+        # Save the actual prices charged on this invoice.
+        for item in service_items:
+            connection.execute(
+                """
+                INSERT INTO invoice_items (
+                    invoice_number,
+                    service_name,
+                    price,
+                    quantity
+                )
+                VALUES (?, ?, ?, ?)
+                """,
+                (
+                    invoice_number,
+                    item["service"],
+                    item["price"],
+                    1,
+                ),
+            )
 
-   
-    service_items = []
+        connection.commit()
 
-    for i in range(len(services)):
-        service_items.append({
-            "service": services[i],
-            "price": float(prices[i] or 0)
-        })
+    except Exception:
+        connection.rollback()
+        raise
 
-  
+    finally:
+        connection.close()
+
     return render_template(
         "bill.html",
         invoice_number=invoice_number,
-        invoice_date=__import__("datetime").date.today().isoformat(),
+        invoice_date=invoice_date,
         customer_phone=customer_phone,
         customer_name=customer_name,
         vehicle_number=vehicle_number,
@@ -627,14 +652,12 @@ def generate_bill():
         payment=payment,
         price=price,
         discount=discount,
-        subtotal=subtotal,
+        subtotal=price,
         grand_total=grand_total,
         payment_received=payment_received,
         balance_due=balance_due,
-        payment_status=payment_status
-        
+        payment_status=payment_status,
     )
-
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)

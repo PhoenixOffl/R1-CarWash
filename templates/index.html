@@ -641,216 +641,168 @@ h2::after {
 <script>
 
 
-const rates = {
 
-    "Hatchback": {
-        "Wash": 550,
-        "Wash & Wax": 1200,
-        "Full Interior Cleaning": 2500,
-        "Exterior Polish": 4500,
-        "A/C Duct Cleaning": 1000
-    },
+const carServices = {{ car_services | tojson }};
+const carPackages = {{ car_packages | tojson }};
+const bikePackages = {{ bike_packages | tojson }};
 
-    "Sedan/LUV": {
-        "Wash": 650,
-        "Wash & Wax": 1500,
-        "Full Interior Cleaning": 3500,
-        "Exterior Polish": 6500,
-        "A/C Duct Cleaning": 1300
-    },
+const rates = {};
 
-    "SUV/MUV": {
-        "Wash": 750,
-        "Wash & Wax": 1800,
-        "Full Interior Cleaning": 4500,
-        "Exterior Polish": 9000,
-        "A/C Duct Cleaning": 1600
-    },
+Object.keys(carServices).forEach(category => {
+    rates[category] = { ...carServices[category] };
 
-    "Premium Cars": {
-        "Wash": 850,
-        "Wash & Wax": 2000,
-        "Full Interior Cleaning": 7000,
-        "Exterior Polish": 12000,
-        "A/C Duct Cleaning": 1800
-    },
+    Object.entries(carPackages[category] || {}).forEach(([name, pkg]) => {
+        rates[category][name] = pkg.price;
+    });
+});
 
-    "Bike": {
-        "Basic Wash": 150,
-        "Foam Wash": 200,
-        "Standard Wash + Polish": 250,
-        "Premium Wash + Polish + Degreasing + Chain Clean + Chain Lube": 350
-    }
+rates["Bike"] = {};
 
-};
+Object.entries(bikePackages).forEach(([name, pkg]) => {
+    rates["Bike"][name] = pkg.selling_price;
+});
+
+
 
 function updateServiceOptions() {
-
-    let vehicle =
-        document.getElementById("vehicle").value;
-
-    let serviceSelects =
-        document.querySelectorAll(".serviceName");
-
+    const vehicle = document.getElementById("vehicle").value;
+    const serviceSelects = document.querySelectorAll(".serviceName");
 
     serviceSelects.forEach(function(serviceSelect) {
-
-        /* Remember currently selected service */
-
-        let selectedService =
-            serviceSelect.value;
-
+        const selectedService = serviceSelect.value;
 
         serviceSelect.innerHTML = `
-            <option value="">
-                Select Service
-            </option>
+            <option value="">Select Service</option>
         `;
 
 
-        /* =========================
-           MAIN SERVICES
-           ========================= */
+         // Car Packages
+        if (vehicle && carPackages[vehicle]) {
+            const packageGroup = document.createElement("optgroup");
+            packageGroup.label = "Packages";
 
-        if (vehicle && rates[vehicle]) {
-
-            let mainGroup =
-                document.createElement("optgroup");
-
-            mainGroup.label =
-                "Main Services";
-
-
-            Object.keys(rates[vehicle]).forEach(function(service) {
-
-                let option =
-                    document.createElement("option");
-
-                option.value =
-                    service;
-
-                option.textContent =
-                    service;
-
-                mainGroup.appendChild(option);
-
+            Object.keys(carPackages[vehicle]).forEach(function(packageName) {
+                const option = document.createElement("option");
+                option.value = packageName;
+                option.textContent = packageName;
+                packageGroup.appendChild(option);
             });
 
+            serviceSelect.appendChild(packageGroup);
+        }
+
+
+        // Main Services
+        if (vehicle && carServices[vehicle]) {
+            const mainGroup = document.createElement("optgroup");
+            mainGroup.label = "Main Services";
+
+            Object.keys(carServices[vehicle]).forEach(function(service) {
+                const option = document.createElement("option");
+                option.value = service;
+                option.textContent = service;
+                mainGroup.appendChild(option);
+            });
 
             serviceSelect.appendChild(mainGroup);
-
         }
 
+       
 
-        /* =========================
-           ADDITIONAL SERVICES
-           ========================= */
+        // Bike Packages
+        if (vehicle === "Bike") {
+            const bikeGroup = document.createElement("optgroup");
+            bikeGroup.label = "Bike Packages";
 
-        let additionalGroup =
-            document.createElement("optgroup");
+            const bikePackageOrder = [
+                "Basic Wash",
+                "Standard Wash",
+                "Deep Wash",
+                "Premium Wash"
+            ];
 
-        additionalGroup.label =
-            "Additional Services";
+            bikePackageOrder.forEach(function(packageName) {
+                if (!bikePackages[packageName]) return;
 
+                const option = document.createElement("option");
+                option.value = packageName;
+                option.textContent = packageName;
+                bikeGroup.appendChild(option);
+            });
 
-        let additionalServices = [
-            "Vacuum Cleaning",
-            "Dashboard Polish",
-            "Tyre Polish"
-        ];
+            serviceSelect.appendChild(bikeGroup);
+        }
 
-
-        additionalServices.forEach(function(service) {
-
-            let option =
-                document.createElement("option");
-
-            option.value =
-                service;
-
-            option.textContent =
-                service;
-
-            additionalGroup.appendChild(option);
-
-        });
-
-
-        serviceSelect.appendChild(additionalGroup);
-
-
-        /* Restore previously selected service */
-
+        // Restore selection only if it still exists
         if (selectedService) {
-
-            serviceSelect.value =
-                selectedService;
-
+            serviceSelect.value = selectedService;
         }
 
+        // Refresh price for the selected service
+        if (serviceSelect.value) {
+            setServicePrice(serviceSelect);
+        }
     });
-
-
     updateTotal();
 }
+
+
 function setServicePrice(serviceSelect) {
+    const vehicle = document.getElementById("vehicle").value;
+    const service = serviceSelect.value;
 
-    let vehicle =
-        document.getElementById("vehicle").value;
-
-    let service =
-        serviceSelect.value;
-
-    let row =
-        serviceSelect.parentElement;
-
-    let priceInput =
-        row.querySelector(".servicePrice");
-
+    const row = serviceSelect.parentElement;
+    const priceInput = row.querySelector(".servicePrice");
 
     if (
         vehicle &&
         rates[vehicle] &&
         rates[vehicle][service] !== undefined
     ) {
-
-        priceInput.value =
-            rates[vehicle][service];
-
+        priceInput.value = rates[vehicle][service];
     } else {
-
+        // Keep custom or unpriced services editable
         priceInput.value = "";
-
     }
 
-
     updateTotal();
-
 }
+
 
 
 function updateTotal() {
+    const prices = document.querySelectorAll(".servicePrice");
+    const discountInput = document.getElementById("discount");
+    const paymentReceivedInput = document.getElementById("paymentReceived");
+    const totalDisplay = document.getElementById("total");
 
-    let prices =
-        document.querySelectorAll(".servicePrice");
-
-    let total = 0;
-
+    let subtotal = 0;
 
     prices.forEach(function(priceInput) {
-
-        let price =
-            parseFloat(priceInput.value) || 0;
-
-        total += price;
-
+        const price = parseFloat(priceInput.value) || 0;
+        subtotal += Math.max(0, price);
     });
 
+    let discount = parseFloat(discountInput.value) || 0;
+    discount = Math.max(0, Math.min(discount, subtotal));
 
-    document.getElementById("total").innerText =
-        total;
+    const grandTotal = subtotal - discount;
 
+    totalDisplay.innerText = grandTotal.toFixed(2);
+
+    // Default to full payment unless a partial amount was entered
+    if (
+        paymentReceivedInput &&
+        (
+            paymentReceivedInput.value === "" ||
+            paymentReceivedInput.dataset.autoFilled === "true"
+        )
+    ) {
+        paymentReceivedInput.value = grandTotal.toFixed(2);
+        paymentReceivedInput.dataset.autoFilled = "true";
+    }
 }
+
 
 
 function addService() {
