@@ -534,32 +534,14 @@ h2::after {
                         oninput="updateTotal()">
 
 
-                    <button
-                        type="button"
-                        onclick="removeService(this)">
-
-                        Remove
-
-                    </button>
-
-
                 </div>
 
             </div>
 
 
-            <br>
+            
 
-
-            <button
-                type="button"
-                class="add-service-btn"
-                onclick="addService()">
-
-                + Add Another Service
-
-            </button>
-
+           
         </div>
 
 
@@ -590,40 +572,35 @@ h2::after {
         </div>
 
 
+       
         <div class="form-group">
-
             <label>Discount (₹)</label>
-
             <input
                 type="number"
                 id="discount"
                 name="discount"
-                value=""
+                value="0"
                 min="0"
-                placeholder="Enter discount amount">
-
+                step="0.01"
+                placeholder="Enter discount amount"
+                oninput="updateTotal()">
         </div>
 
-
         <div class="form-group">
-
             <label>Payment Received (₹)</label>
-
             <input
                 type="number"
                 id="paymentReceived"
                 name="paymentReceived"
                 value=""
                 min="0"
-                placeholder="Enter amount received">
-
+                step="0.01"
+                placeholder="Enter amount received"
+                oninput="this.dataset.autoFilled='false'; updateBalance()">
         </div>
 
-
         <div class="price">
-
             Total: ₹<span id="total">0</span>
-
         </div>
 
 
@@ -770,16 +747,17 @@ function setServicePrice(serviceSelect) {
 
 
 
+
+
 function updateTotal() {
     const prices = document.querySelectorAll(".servicePrice");
     const discountInput = document.getElementById("discount");
     const paymentReceivedInput = document.getElementById("paymentReceived");
-    const totalDisplay = document.getElementById("total");
 
     let subtotal = 0;
 
-    prices.forEach(function(priceInput) {
-        const price = parseFloat(priceInput.value) || 0;
+    prices.forEach(function(input) {
+        const price = parseFloat(input.value) || 0;
         subtotal += Math.max(0, price);
     });
 
@@ -788,20 +766,39 @@ function updateTotal() {
 
     const grandTotal = subtotal - discount;
 
-    totalDisplay.innerText = grandTotal.toFixed(2);
+    // Update the displayed total
+    document.getElementById("total").innerText =
+        grandTotal.toFixed(2);
 
-    // Default to full payment unless a partial amount was entered
-    if (
-        paymentReceivedInput &&
-        (
-            paymentReceivedInput.value === "" ||
-            paymentReceivedInput.dataset.autoFilled === "true"
-        )
-    ) {
+    // Keep the discount within the allowed range
+    if (discountInput.value !== "" &&
+        parseFloat(discountInput.value) !== discount) {
+        discountInput.value = discount;
+    }
+
+    // Automatically set payment received to the current total
+    if (paymentReceivedInput) {
         paymentReceivedInput.value = grandTotal.toFixed(2);
         paymentReceivedInput.dataset.autoFilled = "true";
     }
+
+    updateBalance();
 }
+
+function updateBalance() {
+    const grandTotal =
+        parseFloat(document.getElementById("total").innerText) || 0;
+
+    const paymentInput =
+        document.getElementById("paymentReceived");
+
+    let received = parseFloat(paymentInput.value) || 0;
+    received = Math.max(0, Math.min(received, grandTotal));
+
+    document.getElementById("balanceDue").innerText =
+        (grandTotal - received).toFixed(2);
+}
+
 
 
 
