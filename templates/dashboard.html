@@ -137,6 +137,25 @@ h1::after {
             background: #333;
         }
 
+        
+        .logout-form {
+            display: flex;
+            margin: 0;
+        }
+
+        .logout-button {
+            background: #d71920;
+            border: none;
+            font-family: inherit;
+            font-size: inherit;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: #b9151b;
+        }
+
+
 
         /* =========================
            MOBILE BOTTOM NAVIGATION
@@ -166,11 +185,11 @@ h1::after {
 
 
             .container {
-    width: 100%;
-    padding: 16px;
-    box-sizing: border-box;
-    border-radius: 12px;
-            }
+                width: 100%;
+                padding: 16px;
+                box-sizing: border-box;
+                border-radius: 12px;
+                        }
 
 
             /* Hide desktop navigation */
@@ -181,11 +200,11 @@ h1::after {
 
 
             h1 {
-    font-size: 20px;
-    margin: 18px 0 22px;
-    color: #111111;
-    font-weight: 900;
-    letter-spacing: 0.2px;
+                font-size: 20px;
+                margin: 18px 0 22px;
+                color: #111111;
+                font-weight: 900;
+                letter-spacing: 0.2px;
 }
 
 
@@ -196,12 +215,12 @@ h1::after {
 
 
             .card {
-    background: #ffffff;
-    padding: 20px 10px;
-    border-radius: 12px;
-    border: 1px solid #eeeeee;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
-            }
+                background: #ffffff;
+                padding: 20px 10px;
+                border-radius: 12px;
+                border: 1px solid #eeeeee;
+                box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+                        }
 
 
             .card-title {
@@ -328,6 +347,12 @@ h1::after {
         <a href="/customers" class="nav-link">
             Customers
         </a>
+
+        
+        <form action="{{ url_for('auth.logout') }}" method="POST" class="logout-form">
+            <button type="submit" class="nav-link logout-button">Logout</button>
+        </form>
+
 
     </nav>
 
