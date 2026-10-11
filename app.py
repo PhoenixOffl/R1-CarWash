@@ -7,12 +7,26 @@ from auth import auth_bp, login_required
 
 app = Flask(__name__)
 
+app.register_blueprint(auth_bp)
+app = Flask(__name__)
+
+app.secret_key = os.environ.get("SECRET_KEY")
+
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY environment variable is not configured.")
+
+app.config["AUTH_USERNAME"] = os.environ.get("AUTH_USERNAME", "")
+app.config["AUTH_PASSWORD_HASH"] = os.environ.get("AUTH_PASSWORD_HASH", "")
+
+app.register_blueprint(auth_bp)
+
 
 create_tables()
 
 
 
 @app.route("/")
+@login_required
 def home():
     return render_template(
         "index.html",
@@ -24,6 +38,7 @@ def home():
 
 
 @app.route("/dashboard")
+@login_required
 def dashboard():
 
     connection = get_connection()
@@ -68,6 +83,7 @@ def dashboard():
 
 
 @app.route("/invoices")
+@login_required
 def invoices():
 
     connection = get_connection()
@@ -112,6 +128,7 @@ def invoices():
     )
 
 @app.route("/customers")
+@login_required
 def customers():
 
     connection = get_connection()
@@ -140,6 +157,7 @@ def customers():
     )
 
 @app.route("/customer-by-phone/<phone>")
+@login_required
 def customer_by_phone(phone):
 
     connection = get_connection()
@@ -165,6 +183,7 @@ def customer_by_phone(phone):
     }
 
 @app.route("/customer/<phone>")
+@login_required
 def customer_details(phone):
 
     connection = get_connection()
@@ -216,6 +235,7 @@ def customer_details(phone):
 
 
 @app.route("/delete-invoice/<invoice_number>")
+@login_required
 def delete_invoice(invoice_number):
 
     connection = get_connection()
@@ -236,6 +256,7 @@ def delete_invoice(invoice_number):
 
 
 @app.route("/invoice/<invoice_number>")
+@login_required
 def view_invoice(invoice_number):
 
     connection = get_connection()
@@ -290,6 +311,7 @@ def view_invoice(invoice_number):
     )
 
 @app.route("/edit-invoice/<invoice_number>", methods=["GET", "POST"])
+@login_required
 def edit_invoice(invoice_number):
 
     connection = get_connection()
@@ -436,6 +458,7 @@ def edit_invoice(invoice_number):
 
 
 @app.route("/generate-bill", methods=["POST"])
+@login_required
 def generate_bill():
     from datetime import date
 
