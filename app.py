@@ -4,10 +4,10 @@ from flask import Flask, render_template, request, redirect, send_file
 from database import create_tables, get_connection
 from pricing import CAR_SERVICES, CAR_PACKAGES, BIKE_PACKAGES
 from auth import auth_bp, login_required
+from dotenv import load_dotenv
 
-app = Flask(__name__)
+load_dotenv()
 
-app.register_blueprint(auth_bp)
 app = Flask(__name__)
 
 app.secret_key = os.environ.get("SECRET_KEY")
@@ -19,7 +19,6 @@ app.config["AUTH_USERNAME"] = os.environ.get("AUTH_USERNAME", "")
 app.config["AUTH_PASSWORD_HASH"] = os.environ.get("AUTH_PASSWORD_HASH", "")
 
 app.register_blueprint(auth_bp)
-
 
 create_tables()
 
