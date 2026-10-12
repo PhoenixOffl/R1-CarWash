@@ -616,15 +616,18 @@ h2::after {
 
 
         <div class="form-group">
+    <label for="vehicleNumber">Vehicle Number</label>
 
-            <label>Vehicle Number</label>
-
-            <input
-                type="text"
-                id="vehicleNumber"
-                name="vehicleNumber"
-                placeholder="Example: TN 70 AB 1234">
-
+    <input
+        type="text"
+        id="vehicleNumber"
+        name="vehicleNumber"
+        placeholder="Example: TN 70 AB 1234"
+        style="text-transform: uppercase;"
+        oninput="this.value = this.value.toUpperCase()"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false">
         </div>
 
 
