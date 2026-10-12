@@ -937,6 +937,7 @@ function updateTotal() {
     const prices = document.querySelectorAll(".servicePrice");
     const discountInput = document.getElementById("discount");
     const paymentReceivedInput = document.getElementById("paymentReceived");
+    const additionalChargesInput = document.getElementById("additionalCharges");
 
     let subtotal = 0;
 
@@ -944,6 +945,14 @@ function updateTotal() {
         const price = parseFloat(input.value) || 0;
         subtotal += Math.max(0, price);
     });
+
+    // Add additional charges
+    const additionalCharges = Math.max(
+        0,
+        parseFloat(additionalChargesInput?.value) || 0
+    );
+
+    subtotal += additionalCharges;
 
     let discount = parseFloat(discountInput.value) || 0;
     discount = Math.max(0, Math.min(discount, subtotal));
@@ -955,8 +964,10 @@ function updateTotal() {
         grandTotal.toFixed(2);
 
     // Keep the discount within the allowed range
-    if (discountInput.value !== "" &&
-        parseFloat(discountInput.value) !== discount) {
+    if (
+        discountInput.value !== "" &&
+        parseFloat(discountInput.value) !== discount
+    ) {
         discountInput.value = discount;
     }
 
@@ -967,20 +978,6 @@ function updateTotal() {
     }
 
     updateBalance();
-}
-
-function updateBalance() {
-    const grandTotal =
-        parseFloat(document.getElementById("total").innerText) || 0;
-
-    const paymentInput =
-        document.getElementById("paymentReceived");
-
-    let received = parseFloat(paymentInput.value) || 0;
-    received = Math.max(0, Math.min(received, grandTotal));
-
-    document.getElementById("balanceDue").innerText =
-        (grandTotal - received).toFixed(2);
 }
 
 
