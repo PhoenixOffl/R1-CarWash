@@ -50,14 +50,18 @@
         .brand {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 0px;
         }
 
+        .brand-text {
+            min-width: 0;
+        }
+
+        
         .logo-image {
-            width: 78px;
-            height: 78px;
-            object-fit: cover;
-            border-radius: 50%;
+            width: 130px;
+            height: 130px;
+            object-fit: contain;
             flex-shrink: 0;
         }
 
@@ -82,7 +86,7 @@
 
         .company-details {
             margin-top: 13px;
-            margin-left: 94px;
+            margin-left: 0px;
             font-size: 11px;
             line-height: 1.8;
             color: #666666;
@@ -440,12 +444,13 @@
             }
 
             .brand {
-                gap: 14px;
+                gap: 0px;
             }
 
             .logo-image {
-                width: 64px;
-                height: 64px;
+                width: 125px;
+                height: 125px;
+                object-fit: contain; 
             }
 
             .brand-name {
@@ -458,9 +463,10 @@
             }
 
             .company-details {
-                margin-left: 78px;
+                margin-left: 0px;
                 font-size: 10px;
                 margin-top: 8px;
+                line-height: 1.8;
             }
 
             .invoice-title {
@@ -559,53 +565,41 @@
         <div class="header-top">
 
             <div>
-
                 <div class="brand">
 
                     <img
-                        src="{{ url_for('static', filename='r1-logo.png') }}"
+                        src="{{ url_for('static', filename='r1-logo-cropped.png') }}"
                         alt="R1 Car Wash Logo"
                         class="logo-image"
                     >
 
-                    <div>
-
+                    <div class="brand-text">
                         <h1 class="brand-name">
-                            R1 CAR WASH
+                            <span style="color: #d71920;">R</span><span style="color: #171717;">1 CAR WASH</span>
                         </h1>
 
                         <div class="brand-subtitle">
                             PREMIUM CARE, PERFECT FINISH
                         </div>
 
+                        <div class="company-details">
+                            <strong>9500 651 089</strong>
+                            &nbsp; • &nbsp;
+                            @r1carwash_official
+                            &nbsp; • &nbsp;
+                            8:00 AM – 9:00 PM
+                            <br>
+                            Dinnur, Hosur · Tamil Nadu
+                        </div>
                     </div>
 
                 </div>
-
-
-                <div class="company-details">
-
-                    <strong>9500 651 089</strong>
-                    &nbsp; • &nbsp;
-                    @r1carwash_official
-                    &nbsp; • &nbsp;
-                    8:00 AM – 9:00 PM
-
-                    <br>
-
-                    Dinnur, Hosur · Tamil Nadu
-
-                </div>
-
             </div>
 
-
             <div class="invoice-title">
-
                 <h2>INVOICE</h2>
 
                 <div class="invoice-meta">
-
                     <div>
                         <strong>Invoice</strong>
                         {{ invoice_number }}
@@ -615,12 +609,11 @@
                         <strong>Date</strong>
                         {{ invoice_date }}
                     </div>
-
                 </div>
-
             </div>
 
         </div>
+
 
     </div>
 
