@@ -681,13 +681,13 @@ h2::after {
 
 
                     <select
-    class="serviceName"
-    name="services[]"
-    onchange="setServicePrice(this)">
+                    class="serviceName"
+                    name="services[]"
+                    onchange="setServicePrice(this)">
 
-    <option value="">
-        Select Service
-    </option>
+                    <option value="">
+                        Select Service
+                    </option>
 
                     </select>
 
@@ -706,23 +706,6 @@ h2::after {
 
             </div>
 
-            <div class="form-group">
-    <label for="additionalCharges">Additional Charges</label>
-    <input
-        type="number"
-        id="additionalCharges"
-        name="additional_charges"
-        placeholder="Enter amount..."
-        min="0"
-        step="1"
-        oninput="updateTotal()">
-            </div>
-
-
-            
-
-           
-        </div>
 
 
         <div class="form-group">
@@ -933,11 +916,11 @@ function setServicePrice(serviceSelect) {
 
 
 
+
 function updateTotal() {
     const prices = document.querySelectorAll(".servicePrice");
     const discountInput = document.getElementById("discount");
     const paymentReceivedInput = document.getElementById("paymentReceived");
-    const additionalChargesInput = document.getElementById("additionalCharges");
 
     let subtotal = 0;
 
@@ -946,24 +929,14 @@ function updateTotal() {
         subtotal += Math.max(0, price);
     });
 
-    // Add additional charges
-    const additionalCharges = Math.max(
-        0,
-        parseFloat(additionalChargesInput?.value) || 0
-    );
-
-    subtotal += additionalCharges;
-
     let discount = parseFloat(discountInput.value) || 0;
     discount = Math.max(0, Math.min(discount, subtotal));
 
     const grandTotal = subtotal - discount;
 
-    // Update the displayed total
     document.getElementById("total").innerText =
         grandTotal.toFixed(2);
 
-    // Keep the discount within the allowed range
     if (
         discountInput.value !== "" &&
         parseFloat(discountInput.value) !== discount
@@ -971,13 +944,33 @@ function updateTotal() {
         discountInput.value = discount;
     }
 
-    // Automatically set payment received to the current total
     if (paymentReceivedInput) {
         paymentReceivedInput.value = grandTotal.toFixed(2);
         paymentReceivedInput.dataset.autoFilled = "true";
     }
 
     updateBalance();
+}
+
+
+
+function updateBalance() {
+    const totalElement = document.getElementById("total");
+    const paymentInput = document.getElementById("paymentReceived");
+
+    if (!totalElement || !paymentInput) {
+        return;
+    }
+
+    const grandTotal = parseFloat(totalElement.innerText) || 0;
+    const received = parseFloat(paymentInput.value) || 0;
+    const balance = Math.max(0, grandTotal - received);
+
+    const balanceElement = document.getElementById("balanceDue");
+
+    if (balanceElement) {
+        balanceElement.innerText = balance.toFixed(2);
+    }
 }
 
 
