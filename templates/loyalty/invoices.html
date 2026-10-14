@@ -6,15 +6,18 @@
 <title>Loyalty Invoices | R1 Car Wash</title>
 
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
   * { box-sizing: border-box; }
-  body { margin: 0; background: #f7f7f7; color: #171717; font-family: Arial, sans-serif; }
-  .loyalty-page { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  body { margin: 0; padding: 30px; background: #f2f2f2; color: #171717; font-family: "Montserrat", Arial, sans-serif; }
+  .loyalty-page { max-width: 1200px; margin: 0 auto; padding: 30px; background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,.1); }
   .loyalty-page h1 { margin: 24px 0 8px; }
   .subtitle { color: #666; margin-bottom: 22px; }
   .loyalty-subnav { display: flex; flex-wrap: wrap; gap: 8px; background: #111; padding: 12px; border-radius: 10px; margin: 16px 0; }
   .loyalty-subnav a { color: #fff; text-decoration: none; padding: 10px 12px; border-radius: 7px; font-weight: 600; }
   .loyalty-subnav a.active, .loyalty-subnav a:hover { background: #d71920; }
   .loyalty-table-wrap { overflow-x: auto; }
+  .loyalty-search { display:block; width:100%; min-height:48px; padding:12px 15px; margin:0 0 20px; border:1px solid #ccc; border-radius:8px; font:inherit; font-size:16px; }
+  .loyalty-panel h2 { margin-top:0; font-size:20px; }
   .loyalty-table { width: 100%; border-collapse: collapse; margin-top: 14px; background: #fff; }
   .loyalty-table th, .loyalty-table td { padding: 11px; text-align: left; border-bottom: 1px solid #ddd; white-space: nowrap; }
   .loyalty-table th { background: #eee; }
@@ -86,6 +89,27 @@
         display: none !important;
     }
 }
+
+/* Billing-style responsive Loyalty invoice cards */
+@media (max-width: 600px) {
+  body { padding:6px 10px 100px !important; background:#f4f4f4; box-sizing:border-box; }
+  .loyalty-page { width:100%; margin:0 auto; padding:0 16px 16px; box-sizing:border-box; border-radius:12px; }
+  .r1-loyalty-header { margin:0 0 16px; padding:0 2px; }
+  .loyalty-search { min-height:48px; padding:12px 14px; border-radius:10px; margin-bottom:18px; }
+  .loyalty-panel { margin:16px 0; padding:14px; }
+  .loyalty-panel h2 { font-size:17px; line-height:1.4; }
+  .loyalty-table-wrap { overflow:visible; background:transparent; }
+  .loyalty-table { min-width:0; width:100%; border-collapse:separate; border-spacing:0; background:transparent; }
+  .loyalty-table thead { display:none; }
+  .loyalty-table tbody, .loyalty-table tbody tr, .loyalty-table tbody td { display:block; width:100%; box-sizing:border-box; }
+  .loyalty-table tbody tr { margin-bottom:14px; padding:14px; background:#fff; border:1px solid #e2e2e2; border-top:4px solid #d71920; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.07); }
+  .loyalty-table tbody td { padding:8px 0; border:0; white-space:normal; overflow-wrap:anywhere; text-align:right; font-size:13px; }
+  .loyalty-table tbody td::before { content:attr(data-label); float:left; padding-right:8px; color:#777; font-size:12px; font-weight:600; text-align:left; }
+  .loyalty-table tbody td:first-child { margin-bottom:5px; padding-bottom:12px; border-bottom:1px solid #eee; font-size:15px; font-weight:800; }
+  .loyalty-table tbody td:first-child::before { color:#d71920; font-weight:800; }
+  .loyalty-table tbody td.loyalty-empty { text-align:left; }
+  .loyalty-table tbody td.loyalty-empty::before { content:none; }
+}
 </style>
 
 </head>
@@ -94,18 +118,16 @@
 {% set loyalty_header_title = 'LOYALTY INVOICES' %}
 {% include "partials/loyalty_header.html" %}
 
+<input id="loyaltyInvoiceSearch" class="loyalty-search" type="search" placeholder="Search visits, customers, cards, vehicles or invoices..." aria-label="Search loyalty visits and redemptions">
 
-<h1>Loyalty Invoices</h1>
-
-<p class="subtitle">Loyalty visit and redemption records. Historical visits are tracking records only and do not count as billing revenue.</p>
 <section class="loyalty-panel"><h2>Recorded Loyalty Visits</h2><div class="loyalty-table-wrap"><table class="loyalty-table">
 <thead><tr><th>Date</th><th>Card</th><th>Customer</th><th>Phone</th><th>Vehicle</th><th>Type</th><th>Invoice</th><th>Notes</th></tr></thead><tbody>
-{% for visit in visits %}<tr><td>{{ visit.visit_date }}</td><td>{{ visit.card_number }}</td><td>{{ visit.customer_name }}</td><td>{{ visit.customer_phone }}</td><td>{{ visit.vehicle_number }}</td><td>{{ visit.visit_type.replace('_', ' ')|title }}</td><td>{{ visit.invoice_number or 'â€”' }}</td><td>{{ visit.notes or 'â€”' }}</td></tr>
+{% for visit in visits %}<tr><td data-label="Date">{{ visit.visit_date }}</td><td data-label="Card">{{ visit.card_number }}</td><td data-label="Customer">{{ visit.customer_name }}</td><td data-label="Phone">{{ visit.customer_phone }}</td><td data-label="Vehicle">{{ visit.vehicle_number }}</td><td data-label="Type">{{ visit.visit_type.replace('_', ' ')|title }}</td><td data-label="Invoice">{{ visit.invoice_number or '—' }}</td><td data-label="Notes">{{ visit.notes or '—' }}</td></tr>
 {% else %}<tr><td colspan="8" class="loyalty-empty">No loyalty visits have been recorded.</td></tr>{% endfor %}
 </tbody></table></div></section>
 <section class="loyalty-panel"><h2>Reward and Prepaid Redemptions</h2><div class="loyalty-table-wrap"><table class="loyalty-table">
 <thead><tr><th>Date</th><th>Card</th><th>Customer</th><th>Type</th><th>Vehicle</th><th>Service</th><th>Invoice</th></tr></thead><tbody>
-{% for item in redemptions %}<tr><td>{{ item.redemption_date }}</td><td>{{ item.card_number }}</td><td>{{ item.customer_name }}</td><td>{{ item.redemption_type.replace('_', ' ')|title }}</td><td>{{ item.vehicle_number }}</td><td>{{ item.service_name }}</td><td>{{ item.invoice_number }}</td></tr>
+{% for item in redemptions %}<tr><td data-label="Date">{{ item.redemption_date }}</td><td data-label="Card">{{ item.card_number }}</td><td data-label="Customer">{{ item.customer_name }}</td><td data-label="Type">{{ item.redemption_type.replace('_', ' ')|title }}</td><td data-label="Vehicle">{{ item.vehicle_number }}</td><td data-label="Service">{{ item.service_name }}</td><td data-label="Invoice">{{ item.invoice_number }}</td></tr>
 {% else %}<tr><td colspan="7" class="loyalty-empty">No redemptions have been recorded.</td></tr>{% endfor %}
 </tbody></table></div></section>
 
@@ -113,11 +135,24 @@
 
 {% include "partials/loyalty_mobile_nav.html" %}
 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const search = document.getElementById("loyaltyInvoiceSearch");
+    if (!search) return;
+
+    const tables = document.querySelectorAll(".loyalty-table");
+    search.addEventListener("input", function () {
+        const query = search.value.trim().toLowerCase();
+
+        tables.forEach(function (table) {
+            table.querySelectorAll("tbody tr").forEach(function (row) {
+                if (row.querySelector(".loyalty-empty")) return;
+                row.style.display = row.textContent.toLowerCase().includes(query) ? "" : "none";
+            });
+        });
+    });
+});
+</script>
 </body>
 </html>
-
-
-
-
-
 

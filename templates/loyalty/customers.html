@@ -6,15 +6,17 @@
 <title>Loyalty Customers | R1 Car Wash</title>
 
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
   * { box-sizing: border-box; }
-  body { margin: 0; background: #f7f7f7; color: #171717; font-family: Arial, sans-serif; }
-  .loyalty-page { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  body { margin: 0; padding: 30px; background: #f2f2f2; color: #171717; font-family: "Montserrat", Arial, sans-serif; }
+  .loyalty-page { max-width: 1200px; margin: 0 auto; padding: 30px; background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,.1); }
   .loyalty-page h1 { margin: 24px 0 8px; }
   .subtitle { color: #666; margin-bottom: 22px; }
   .loyalty-subnav { display: flex; flex-wrap: wrap; gap: 8px; background: #111; padding: 12px; border-radius: 10px; margin: 16px 0; }
   .loyalty-subnav a { color: #fff; text-decoration: none; padding: 10px 12px; border-radius: 7px; font-weight: 600; }
   .loyalty-subnav a.active, .loyalty-subnav a:hover { background: #d71920; }
   .loyalty-table-wrap { overflow-x: auto; }
+  .loyalty-search { display:block; width:100%; min-height:48px; padding:12px 15px; margin:0 0 20px; border:1px solid #ccc; border-radius:8px; font:inherit; font-size:16px; }
   .loyalty-table { width: 100%; border-collapse: collapse; margin-top: 14px; background: #fff; }
   .loyalty-table th, .loyalty-table td { padding: 11px; text-align: left; border-bottom: 1px solid #ddd; white-space: nowrap; }
   .loyalty-table th { background: #eee; }
@@ -86,6 +88,25 @@
         display: none !important;
     }
 }
+
+/* Billing-style responsive customer cards */
+@media (max-width: 600px) {
+  body { padding:6px 10px 100px !important; background:#f4f4f4; box-sizing:border-box; }
+  .loyalty-page { width:100%; margin:0 auto; padding:0 16px 16px; box-sizing:border-box; border-radius:12px; }
+  .r1-loyalty-header { margin:0 0 16px; padding:0 2px; }
+  .loyalty-search { min-height:48px; padding:12px 14px; border-radius:10px; }
+  .loyalty-table-wrap { overflow:visible; background:transparent; }
+  .loyalty-table { min-width:0; width:100%; border-collapse:separate; border-spacing:0; background:transparent; }
+  .loyalty-table thead { display:none; }
+  .loyalty-table tbody, .loyalty-table tbody tr, .loyalty-table tbody td { display:block; width:100%; box-sizing:border-box; }
+  .loyalty-table tbody tr { margin-bottom:14px; padding:14px 16px; background:#fff; border:1px solid #e2e2e2; border-top:4px solid #d71920; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.07); }
+  .loyalty-table tbody td { padding:8px 0; border:0; white-space:normal; overflow-wrap:anywhere; text-align:right; font-size:13px; }
+  .loyalty-table tbody td::before { content:attr(data-label); float:left; padding-right:10px; color:#777; font-size:12px; font-weight:600; text-align:left; }
+  .loyalty-table tbody td:first-child { margin-bottom:5px; padding-bottom:12px; border-bottom:1px solid #eee; font-size:16px; font-weight:800; }
+  .loyalty-table tbody td:first-child::before { color:#d71920; font-weight:800; }
+  .loyalty-table tbody td.loyalty-empty { text-align:left; }
+  .loyalty-table tbody td.loyalty-empty::before { content:none; }
+}
 </style>
 
 </head>
@@ -94,13 +115,10 @@
 {% set loyalty_header_title = 'LOYALTY CUSTOMERS' %}
 {% include "partials/loyalty_header.html" %}
 
-
-<h1>Loyalty Customers</h1>
-
-<p class="subtitle">Customers with registered loyalty cards.</p>
+<input id="loyaltyCustomerSearch" class="loyalty-search" type="search" placeholder="Search by customer, phone, card, vehicle or plan..." aria-label="Search loyalty customers">
 <div class="loyalty-table-wrap"><table class="loyalty-table">
 <thead><tr><th>Customer</th><th>Phone</th><th>Card</th><th>Vehicle</th><th>Category</th><th>Plan</th><th>Start</th><th>Expiry</th><th>Status</th><th>Prepaid credits</th></tr></thead><tbody>
-{% for card in cards %}<tr><td>{{ card.customer_name }}</td><td>{{ card.customer_phone }}</td><td>{{ card.card_number }}</td><td>{{ card.vehicle_number }}</td><td>{{ card.vehicle_category }}</td><td>{{ card.plan_type.replace('_', ' ')|title }}</td><td>{{ card.start_date }}</td><td>{{ card.expiry_date }}</td><td>{{ card.status|title }}</td><td>{{ card.prepaid_credits_remaining if card.plan_type == 'prepaid' else 'â€”' }}</td></tr>
+{% for card in cards %}<tr><td data-label="Customer">{{ card.customer_name }}</td><td data-label="Phone">{{ card.customer_phone }}</td><td data-label="Card">{{ card.card_number }}</td><td data-label="Vehicle">{{ card.vehicle_number }}</td><td data-label="Category">{{ card.vehicle_category }}</td><td data-label="Plan">{{ card.plan_type.replace('_', ' ')|title }}</td><td data-label="Start">{{ card.start_date }}</td><td data-label="Expiry">{{ card.expiry_date }}</td><td data-label="Status">{{ card.status|title }}</td><td data-label="Prepaid credits">{{ card.prepaid_credits_remaining if card.plan_type == 'prepaid' else 'â€”' }}</td></tr>
 {% else %}<tr><td colspan="10" class="loyalty-empty">No loyalty customers registered yet.</td></tr>{% endfor %}
 </tbody></table></div>
 
@@ -108,11 +126,21 @@
 
 {% include "partials/loyalty_mobile_nav.html" %}
 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const search = document.getElementById("loyaltyCustomerSearch");
+    const rows = document.querySelectorAll(".loyalty-table tbody tr");
+    if (!search) return;
+
+    search.addEventListener("input", function () {
+        const query = search.value.trim().toLowerCase();
+        rows.forEach(function (row) {
+            if (row.querySelector(".loyalty-empty")) return;
+            row.style.display = row.textContent.toLowerCase().includes(query) ? "" : "none";
+        });
+    });
+});
+</script>
 </body>
 </html>
-
-
-
-
-
 

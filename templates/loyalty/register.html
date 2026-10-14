@@ -21,12 +21,14 @@
         }
 
         .container {
-            max-width: 1200px;
-            margin: auto;
+            width: 100%;
+            max-width: 900px;
+            box-sizing: border-box;
+            margin: 0 auto;
             background: #fff;
-            padding: 30px;
+            padding: 24px;
             border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
         }
 
         .navbar {
@@ -76,6 +78,7 @@
             border: 1px solid #eee;
             border-radius: 12px;
             padding: 25px;
+            margin-top: 0;
             margin-bottom: 25px;
         }
 
@@ -212,11 +215,11 @@
 
         @media (max-width: 700px) {
             body {
-                padding: 12px;
+                padding: 10px;
             }
 
             .container {
-                padding: 16px;
+                padding: 0 16px 16px;
             }
 
             .form-grid, .plan-options {
@@ -233,6 +236,18 @@
             }
         }
     {% include "partials/loyalty_mobile_nav.css" %}
+/* Register page: align header and form spacing with other Loyalty pages */
+@media (max-width: 600px) {
+    .container > .r1-loyalty-header {
+        margin-top: 0 !important;
+        margin-bottom: 10px !important;
+        padding-top: 0 !important;
+    }
+
+    .container > .section:first-of-type {
+        margin-top: 0 !important;
+    }
+}
 /* LOYALTY MOBILE LAYOUT FIX */
 @media (max-width: 600px) {
     body {
@@ -295,19 +310,26 @@
         display: none !important;
     }
 }
+
+@media (max-width: 600px) {
+    .register-form-section {
+        margin-top: 0 !important;
+        padding-top: 16px !important;
+    }
+}
+@media (max-width: 600px) {
+    body > .container > .section {
+        margin-top: 0 !important;
+    }
+}
 </style>
 </head>
 
 <body>
-<div class="container">
+<div class="container" style="margin-top:0;">
 {% set loyalty_header_title = 'LOYALTY CARDS' %}
 {% include "partials/loyalty_header.html" %}
 
-
-    <h1>Loyalty Cards</h1>
-    <p class="subtitle">
-        Register physical cards, track visits and manage wash rewards.
-    </p>
 
     <section class="section">
         <h2>Register a Loyalty Card</h2>
@@ -527,10 +549,5 @@
 {% include "partials/loyalty_mobile_nav.html" %}
 </body>
 </html>
-
-
-
-
-
 
 
