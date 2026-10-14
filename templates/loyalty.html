@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loyalty Cards - R1 Car Wash</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Montserrat", Arial, sans-serif;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 30px;
+            color: #111;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.1);
+        }
+
+        .navbar {
+            background: #111;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .navbar a {
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .navbar a:hover {
+            background: #333;
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 900;
+            margin: 10px 0 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        h2 {
+            font-size: 19px;
+            margin-top: 0;
+        }
+
+        .section {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font: inherit;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid #f5b8bb;
+            border-color: #d71920;
+        }
+
+        .help {
+            color: #777;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .plan-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .plan-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .plan-card strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .plan-card p {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 0;
+        }
+
+        .plan-card input {
+            width: auto;
+            margin-right: 7px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 22px;
+            border: 0;
+            border-radius: 7px;
+            background: #d71920;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .button:hover {
+            background: #b9151b;
+        }
+
+        .secondary {
+            background: #111;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f8f8f8;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #e7f6e9;
+            color: #216b2b;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 16px;
+            }
+
+            .form-grid, .plan-options {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 16px;
+            }
+
+            .navbar a {
+                padding: 9px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <nav class="navbar">
+        <a href="/">New Invoice</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/invoices">Invoice History</a>
+        <a href="/customers">Customers</a>
+        <a href="/loyalty">Loyalty Cards</a>
+    </nav>
+
+    <h1>Loyalty Cards</h1>
+    <p class="subtitle">
+        Register physical cards, track visits and manage wash rewards.
+    </p>
+
+    <section class="section">
+        <h2>Register a Loyalty Card</h2>
+
+        <form method="POST" action="/loyalty/register">
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="customer_name">Customer Name *</label>
+                    <input id="customer_name" name="customer_name"
+                           required maxlength="100">
+                </div>
+
+                <div class="field">
+                    <label for="customer_phone">Mobile Number *</label>
+                    <input id="customer_phone" name="customer_phone"
+                           type="tel" required maxlength="20">
+                </div>
+
+                <div class="field">
+                    <label for="card_number">Physical Card Number *</label>
+                    <input id="card_number" name="card_number"
+                           required maxlength="50">
+                </div>
+
+                <div class="field">
+                    <label for="vehicle_number">Vehicle Number *</label>
+                    <input id="vehicle_number" name="vehicle_number"
+                           required maxlength="30">
+                </div>
+
+                <div class="field">
+                    <label for="vehicle_category">Vehicle Category *</label>
+                    <select id="vehicle_category" name="vehicle_category" required>
+                        <option value="">Select category</option>
+                        <option value="Hatchback">Hatchback</option>
+                        <option value="Sedan/LUV">Sedan/LUV</option>
+                        <option value="SUV/MUV">SUV/MUV</option>
+                        <option value="Premium Cars">Premium Cars</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="registration_type">Registration Type *</label>
+                    <select id="registration_type" name="registration_type" required>
+                        <option value="new">New physical card</option>
+                        <option value="existing">Existing physical card</option>
+                    </select>
+                    <span class="help">
+                        Existing cards can retain verified prior progress.
+                    </span>
+                </div>
+
+                <div class="field full">
+                    <label>Choose Loyalty Plan *</label>
+                    <div class="plan-options">
+
+                        <label class="plan-card">
+                            <input type="radio" name="plan_type"
+                                   value="pay_per_wash" required>
+                            <strong>Pay Per Wash</strong>
+                            <p>
+                                Pay for five eligible regular washes separately.
+                                The sixth eligible wash is free.
+                            </p>
+                        </label>
+
+                        <label class="plan-card">
+                            <input type="radio" name="plan_type"
+                                   value="prepaid" required>
+                            <strong>Prepaid — Five Washes</strong>
+                            <p>
+                                Pay upfront for five washes and receive a
+                                ₹250 discount. No additional free sixth wash.
+                            </p>
+                        </label>
+
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="start_date">Start Date *</label>
+                    <input id="start_date" name="start_date"
+                           type="date" required>
+                </div>
+
+                <div class="field">
+                    <label for="expiry_date">Expiry Date *</label>
+                    <input id="expiry_date" name="expiry_date"
+                           type="date" required>
+                    <span class="help">Both plans are valid for six months.</span>
+                </div>
+
+                                
+                <div class="field full">
+                    <label for="previous_visit_dates">
+                        Previous Paid Wash Dates
+                    </label>
+                    <textarea
+                        id="previous_visit_dates"
+                        name="previous_visit_dates"
+                        rows="4"
+                        placeholder="For example:&#10;2026-08-10&#10;2026-08-25&#10;2026-09-12"
+                    ></textarea>
+                    <span class="help">
+                        Existing cards only. Enter one verified wash date per line.
+                        Leave blank for a new card.
+                    </span>
+                </div>
+
+                <div class="field full">
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="historical_reward_redeemed"
+                            value="yes"
+                            style="width:auto;"
+                        >
+                        The free sixth wash has already been redeemed
+                    </label>
+                    <span class="help">
+                        For pay-per-wash cards only. Verify this against the physical
+                        card or available records before selecting it.
+                    </span>
+                </div>
+
+
+                <div class="field">
+                    <label for="prepaid_credits_remaining">
+                        Remaining Prepaid Washes
+                    </label>
+                    <input id="prepaid_credits_remaining"
+                           name="prepaid_credits_remaining"
+                           type="number" min="0" max="5" value="5">
+                    <span class="help">
+                        For prepaid cards. Enter the verified remaining balance.
+                    </span>
+                </div>
+
+                <div class="field full">
+                    <label for="history_notes">
+                        Existing Card History / Notes
+                    </label>
+                    <textarea id="history_notes" name="history_notes"
+                              rows="3"
+                              placeholder="Record verified previous visits, reward usage, or package details."></textarea>
+                </div>
+
+                <div class="field full">
+                    <button class="button" type="submit">
+                        Register Loyalty Card
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </section>
+
+
+    <section class="section">
+        <h2>Registered Loyalty Cards</h2>
+
+        {% if cards %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Card Number</th>
+                        <th>Customer</th>
+                        <th>Mobile</th>
+                        <th>Vehicle</th>
+                        <th>Plan</th>
+                        <th>Progress</th>
+                        <th>Expiry</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for card in cards %}
+                    <tr>
+                        <td>{{ card.card_number }}</td>
+                        <td>{{ card.customer_name }}</td>
+                        <td>{{ card.customer_phone }}</td>
+                        <td>{{ card.vehicle_number }}</td>
+                        <td>
+                            {% if card.plan_type == 'pay_per_wash' %}
+                                Pay per wash
+                            {% else %}
+                                Prepaid
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if card.plan_type == 'pay_per_wash' %}
+                                {{ card.previous_paid_visits }} previous paid
+                            {% else %}
+                                {{ card.prepaid_credits_remaining }} credits left
+                            {% endif %}
+                        </td>
+                        <td>{{ card.expiry_date }}</td>
+                        <td>
+                            <span class="status">{{ card.status }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            No loyalty cards registered yet.
+        </div>
+        {% endif %}
+    </section>
+
+
+</div>
+</body>
+</html>

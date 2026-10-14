@@ -87,7 +87,7 @@ def create_tables():
             )
         """)
 
-                # Loyalty cards registered for customers
+        # Loyalty cards registered for customers
         connection.execute("""
             CREATE TABLE IF NOT EXISTS loyalty_cards (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -104,6 +104,7 @@ def create_tables():
                     CHECK (status IN ('active', 'expired', 'cancelled')),
                 previous_paid_visits INTEGER NOT NULL DEFAULT 0,
                 prepaid_credits_remaining INTEGER NOT NULL DEFAULT 0,
+                history_notes TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
         """)
@@ -160,6 +161,20 @@ def create_tables():
                     REFERENCES loyalty_cards(id)
             )
         """)
+
+                # Safely add history_notes to existing loyalty databases
+        loyalty_columns = {
+            row["name"]
+            for row in connection.execute(
+                "PRAGMA table_info(loyalty_cards)"
+            ).fetchall()
+        }
+
+        if "history_notes" not in loyalty_columns:
+            connection.execute("""
+                ALTER TABLE loyalty_cards
+                ADD COLUMN history_notes TEXT NOT NULL DEFAULT ''
+            """)
 
         connection.commit()
 

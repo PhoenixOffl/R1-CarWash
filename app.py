@@ -206,7 +206,7 @@ def customer_details(phone):
         ORDER BY vehicle_number
         """,
         (phone,)
-    ).fetchall() 
+    ).fetchall()
 
     if customer is None:
         connection.close()
@@ -683,6 +683,252 @@ def generate_bill():
         balance_due=balance_due,
         payment_status=payment_status,
     )
+
+@app.route("/loyalty")
+@login_required
+def loyalty():
+    connection = get_connection()
+
+    try:
+        cards = connection.execute("""
+            SELECT *
+            FROM loyalty_cards
+            ORDER BY id DESC
+        """).fetchall()
+
+        return render_template(
+            "loyalty.html",
+            cards=cards
+        )
+    finally:
+        connection.close()
+
+
+@app.route("/loyalty/register", methods=["POST"])
+@login_required
+def register_loyalty_card():
+    from datetime import date
+    from calendar import monthrange
+
+    customer_name = request.form.get("customer_name", "").strip()
+    customer_phone = request.form.get("customer_phone", "").strip()
+    card_number = request.form.get("card_number", "").strip()
+    vehicle_number = request.form.get("vehicle_number", "").strip().upper()
+    vehicle_category = request.form.get("vehicle_category", "").strip()
+    plan_type = request.form.get("plan_type", "").strip()
+    registration_type = request.form.get("registration_type", "new").strip()
+    start_date = request.form.get("start_date", "").strip()
+    expiry_date = request.form.get("expiry_date", "").strip()
+    history_notes = request.form.get("history_notes", "").strip()
+
+    previous_visit_dates_raw = request.form.get(
+        "previous_visit_dates", ""
+    ).strip()
+
+    historical_reward_redeemed = (
+        request.form.get("historical_reward_redeemed") == "yes"
+    )
+
+    try:
+        prepaid_credits_remaining = int(
+            request.form.get("prepaid_credits_remaining", "5")
+        )
+    except ValueError:
+        return "Remaining prepaid washes must be a whole number.", 400
+
+    if not all([
+        customer_name, customer_phone, card_number, vehicle_number,
+        vehicle_category, plan_type, start_date, expiry_date
+    ]):
+        return "Please complete all required fields.", 400
+
+    allowed_categories = {
+        "Hatchback", "Sedan/LUV", "SUV/MUV", "Premium Cars"
+    }
+
+    if vehicle_category not in allowed_categories:
+        return "Invalid vehicle category.", 400
+
+    if plan_type not in {"pay_per_wash", "prepaid"}:
+        return "Invalid loyalty plan.", 400
+
+    if registration_type not in {"new", "existing"}:
+        return "Invalid registration type.", 400
+
+    if not customer_phone.isdigit() or len(customer_phone) != 10:
+        return "Enter a valid 10-digit mobile number.", 400
+
+    if not 0 <= prepaid_credits_remaining <= 5:
+        return "Remaining prepaid washes must be between 0 and 5.", 400
+
+    try:
+        start = date.fromisoformat(start_date)
+        expiry = date.fromisoformat(expiry_date)
+    except ValueError:
+        return "Enter valid start and expiry dates.", 400
+
+    if expiry <= start:
+        return "Expiry date must be after the start date.", 400
+
+    # Read and validate previous paid-wash dates.
+    previous_visit_dates = [
+        item.strip()
+        for item in previous_visit_dates_raw.splitlines()
+        if item.strip()
+    ]
+
+    if len(previous_visit_dates) > 5:
+        return "Enter no more than five previous paid-wash dates.", 400
+
+    try:
+        previous_visit_dates = [
+            date.fromisoformat(item)
+            for item in previous_visit_dates
+        ]
+    except ValueError:
+        return "Use YYYY-MM-DD for every previous paid-wash date.", 400
+
+    if len(set(previous_visit_dates)) != len(previous_visit_dates):
+        return "Duplicate previous wash dates are not allowed.", 400
+
+    if previous_visit_dates != sorted(previous_visit_dates):
+        return "Enter previous wash dates in chronological order.", 400
+
+    if any(
+        visit_date > date.today()
+        or visit_date < start
+        or visit_date > expiry
+        for visit_date in previous_visit_dates
+    ):
+        return "Previous wash dates must fall within the card's valid dates and cannot be in the future.", 400
+
+    if plan_type == "prepaid" and (
+        previous_visit_dates or historical_reward_redeemed
+    ):
+        return "Previous paid-wash dates and the sixth-wash reward apply only to pay-per-wash cards.", 400
+
+    if plan_type == "pay_per_wash" and prepaid_credits_remaining != 5:
+        return "Prepaid credits apply only to the prepaid plan.", 400
+
+    if historical_reward_redeemed and len(previous_visit_dates) != 5:
+        return "Record five previous paid washes before marking the sixth-wash reward as redeemed.", 400
+
+    if registration_type == "new":
+        if start != date.today():
+            return "For a new card, the start date must be today.", 400
+
+        target_month = start.month + 6
+        target_year = start.year + (target_month - 1) // 12
+        target_month = (target_month - 1) % 12 + 1
+
+        expected_expiry = date(
+            target_year,
+            target_month,
+            min(start.day, monthrange(target_year, target_month)[1])
+        )
+
+        if expiry != expected_expiry:
+            return "New loyalty cards must expire six months after their start date.", 400
+
+        if previous_visit_dates or historical_reward_redeemed:
+            return "New cards cannot have previous washes or a redeemed reward.", 400
+
+        if plan_type == "prepaid" and prepaid_credits_remaining != 5:
+            return "New prepaid cards must start with five credits.", 400
+
+    # Store the current paid-wash progress.
+    # If the sixth-wash reward was already redeemed, the next cycle starts at zero.
+    if plan_type == "pay_per_wash":
+        previous_paid_visits = (
+            0 if historical_reward_redeemed else len(previous_visit_dates)
+        )
+    else:
+        previous_paid_visits = 0
+
+    connection = get_connection()
+
+    try:
+        existing_card = connection.execute(
+            "SELECT id FROM loyalty_cards WHERE card_number = ?",
+            (card_number,)
+        ).fetchone()
+
+        if existing_card:
+            return "That loyalty card number is already registered.", 409
+
+        connection.execute("""
+            INSERT INTO customers (customer_phone, customer_name)
+            VALUES (?, ?)
+            ON CONFLICT(customer_phone)
+            DO UPDATE SET customer_name = excluded.customer_name
+        """, (customer_phone, customer_name))
+
+        cursor = connection.execute("""
+            INSERT INTO loyalty_cards (
+                card_number, customer_name, customer_phone,
+                vehicle_number, vehicle_category, plan_type,
+                start_date, expiry_date, status,
+                previous_paid_visits, prepaid_credits_remaining,
+                history_notes
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            card_number,
+            customer_name,
+            customer_phone,
+            vehicle_number,
+            vehicle_category,
+            plan_type,
+            start_date,
+            expiry_date,
+            "active" if expiry >= date.today() else "expired",
+            previous_paid_visits,
+            prepaid_credits_remaining,
+            history_notes
+        ))
+
+        card_id = cursor.lastrowid
+
+        # Record each verified historical paid wash separately.
+        for visit_date in previous_visit_dates:
+            connection.execute("""
+                INSERT INTO loyalty_visits (
+                    loyalty_card_id, invoice_number, visit_date,
+                    visit_type, notes
+                )
+                VALUES (?, NULL, ?, 'historical_paid', ?)
+            """, (
+                card_id,
+                visit_date.isoformat(),
+                "Verified historical paid wash."
+            ))
+
+        # Preserve the reward-redemption information without inventing
+        # a redemption date when the historical date is unknown.
+        if historical_reward_redeemed:
+            reward_note = (
+                "Historical sixth-wash reward was already redeemed; "
+                "redemption date not provided."
+            )
+            history_notes = (
+                f"{history_notes}\n{reward_note}".strip()
+            )
+
+            connection.execute("""
+                UPDATE loyalty_cards
+                SET history_notes = ?
+                WHERE id = ?
+            """, (history_notes, card_id))
+
+        connection.commit()
+        return redirect("/loyalty")
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
