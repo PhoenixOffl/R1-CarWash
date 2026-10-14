@@ -91,14 +91,9 @@
 </head>
 <body>
 <div class="loyalty-page">
+{% set loyalty_header_title = 'LOYALTY CUSTOMERS' %}
+{% include "partials/loyalty_header.html" %}
 
-{% include "partials/main_nav.html" %}
-<nav class="loyalty-subnav" aria-label="Loyalty navigation">
-  <a href="/loyalty">Loyalty Register</a>
-  <a href="/loyalty/dashboard">Loyalty Dashboard</a>
-  <a href="/loyalty/invoices">Loyalty Invoices</a>
-  <a href="/loyalty/customers" class="active">Loyalty Customers</a>
-</nav>
 
 <h1>Loyalty Customers</h1>
 
@@ -115,6 +110,7 @@
 
 </body>
 </html>
+
 
 
 
