@@ -87,6 +87,80 @@ def create_tables():
             )
         """)
 
+                # Loyalty cards registered for customers
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS loyalty_cards (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                card_number TEXT UNIQUE NOT NULL,
+                customer_name TEXT NOT NULL,
+                customer_phone TEXT NOT NULL,
+                vehicle_number TEXT NOT NULL,
+                vehicle_category TEXT NOT NULL,
+                plan_type TEXT NOT NULL
+                    CHECK (plan_type IN ('pay_per_wash', 'prepaid')),
+                start_date TEXT NOT NULL,
+                expiry_date TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'active'
+                    CHECK (status IN ('active', 'expired', 'cancelled')),
+                previous_paid_visits INTEGER NOT NULL DEFAULT 0,
+                prepaid_credits_remaining INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+
+        # Record every loyalty visit, including verified historical visits
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS loyalty_visits (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                loyalty_card_id INTEGER NOT NULL,
+                invoice_number TEXT UNIQUE,
+                visit_date TEXT NOT NULL,
+                visit_type TEXT NOT NULL
+                    CHECK (visit_type IN (
+                        'historical_paid',
+                        'paid',
+                        'prepaid',
+                        'free_reward'
+                    )),
+                notes TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (loyalty_card_id)
+                    REFERENCES loyalty_cards(id)
+            )
+        """)
+
+        # Track prepaid package purchases and their payments
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS loyalty_packages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                loyalty_card_id INTEGER NOT NULL,
+                invoice_number TEXT UNIQUE,
+                purchase_date TEXT NOT NULL,
+                washes_purchased INTEGER NOT NULL DEFAULT 5,
+                amount_paid REAL NOT NULL,
+                discount_amount REAL NOT NULL DEFAULT 250,
+                credits_remaining INTEGER NOT NULL DEFAULT 5,
+                FOREIGN KEY (loyalty_card_id)
+                    REFERENCES loyalty_cards(id)
+            )
+        """)
+
+        # Track each reward or prepaid wash redemption
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS loyalty_redemptions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                loyalty_card_id INTEGER NOT NULL,
+                invoice_number TEXT UNIQUE NOT NULL,
+                redemption_type TEXT NOT NULL
+                    CHECK (redemption_type IN ('free_reward', 'prepaid')),
+                redemption_date TEXT NOT NULL,
+                vehicle_number TEXT NOT NULL,
+                service_name TEXT NOT NULL,
+                FOREIGN KEY (loyalty_card_id)
+                    REFERENCES loyalty_cards(id)
+            )
+        """)
+
         connection.commit()
 
     except Exception:
