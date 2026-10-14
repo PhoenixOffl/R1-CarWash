@@ -232,7 +232,63 @@
                 font-size: 12px;
             }
         }
-    </style>
+    {% include "partials/loyalty_mobile_nav.css" %}
+/* LOYALTY MOBILE LAYOUT FIX */
+@media (max-width: 600px) {
+    body {
+        box-sizing: border-box;
+        padding-bottom: 100px !important;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] {
+        display: flex;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        gap: 8px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"]::-webkit-scrollbar {
+        display: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .loyalty-mobile-nav {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+/* Loyalty submenu mobile layout */
+@media (max-width: 600px) {
+    .navbar[aria-label="Loyalty navigation"] {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        gap: 8px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .navbar[aria-label="Loyalty navigation"]::-webkit-scrollbar {
+        display: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -467,5 +523,10 @@
 
 
 </div>
+{% include "partials/loyalty_mobile_nav.html" %}
 </body>
 </html>
+
+
+
+

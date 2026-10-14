@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -23,6 +23,65 @@
   .loyalty-stat strong { display: block; font-size: 25px; margin-top: 8px; }
   .loyalty-panel { margin: 18px 0; }
   .loyalty-empty { color: #666; padding: 16px 0; }
+
+
+}
+{% include "partials/loyalty_mobile_nav.css" %}
+/* LOYALTY MOBILE LAYOUT FIX */
+@media (max-width: 600px) {
+    body {
+        box-sizing: border-box;
+        padding-bottom: 100px !important;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] {
+        display: flex;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        gap: 8px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"]::-webkit-scrollbar {
+        display: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .loyalty-mobile-nav {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+/* Loyalty submenu mobile layout */
+@media (max-width: 600px) {
+    .navbar[aria-label="Loyalty navigation"] {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        gap: 8px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .navbar[aria-label="Loyalty navigation"]::-webkit-scrollbar {
+        display: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+}
 </style>
 
 </head>
@@ -50,10 +109,15 @@
 <section class="loyalty-panel">
 <h2>Recent Loyalty Visits</h2><div class="loyalty-table-wrap"><table class="loyalty-table">
 <thead><tr><th>Date</th><th>Card</th><th>Customer</th><th>Vehicle</th><th>Visit type</th><th>Invoice</th></tr></thead><tbody>
-{% for visit in recent_visits %}<tr><td>{{ visit.visit_date }}</td><td>{{ visit.card_number }}</td><td>{{ visit.customer_name }}</td><td>{{ visit.vehicle_number }}</td><td>{{ visit.visit_type.replace('_', ' ')|title }}</td><td>{{ visit.invoice_number or '—' }}</td></tr>
+{% for visit in recent_visits %}<tr><td>{{ visit.visit_date }}</td><td>{{ visit.card_number }}</td><td>{{ visit.customer_name }}</td><td>{{ visit.vehicle_number }}</td><td>{{ visit.visit_type.replace('_', ' ')|title }}</td><td>{{ visit.invoice_number or 'â€”' }}</td></tr>
 {% else %}<tr><td colspan="6" class="loyalty-empty">No loyalty visits have been recorded.</td></tr>{% endfor %}
 </tbody></table></div></section>
 
 </div>
+{% include "partials/loyalty_mobile_nav.html" %}
 </body>
 </html>
+
+
+
+

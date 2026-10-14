@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -23,6 +23,62 @@
   .loyalty-stat strong { display: block; font-size: 25px; margin-top: 8px; }
   .loyalty-panel { margin: 18px 0; }
   .loyalty-empty { color: #666; padding: 16px 0; }
+{% include "partials/loyalty_mobile_nav.css" %}
+/* LOYALTY MOBILE LAYOUT FIX */
+@media (max-width: 600px) {
+    body {
+        box-sizing: border-box;
+        padding-bottom: 100px !important;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] {
+        display: flex;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        gap: 8px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"]::-webkit-scrollbar {
+        display: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .loyalty-mobile-nav {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+/* Loyalty submenu mobile layout */
+@media (max-width: 600px) {
+    .navbar[aria-label="Loyalty navigation"] {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        gap: 8px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .navbar[aria-label="Loyalty navigation"]::-webkit-scrollbar {
+        display: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+}
 </style>
 
 </head>
@@ -42,10 +98,16 @@
 <p class="subtitle">Customers with registered loyalty cards.</p>
 <div class="loyalty-table-wrap"><table class="loyalty-table">
 <thead><tr><th>Customer</th><th>Phone</th><th>Card</th><th>Vehicle</th><th>Category</th><th>Plan</th><th>Start</th><th>Expiry</th><th>Status</th><th>Prepaid credits</th></tr></thead><tbody>
-{% for card in cards %}<tr><td>{{ card.customer_name }}</td><td>{{ card.customer_phone }}</td><td>{{ card.card_number }}</td><td>{{ card.vehicle_number }}</td><td>{{ card.vehicle_category }}</td><td>{{ card.plan_type.replace('_', ' ')|title }}</td><td>{{ card.start_date }}</td><td>{{ card.expiry_date }}</td><td>{{ card.status|title }}</td><td>{{ card.prepaid_credits_remaining if card.plan_type == 'prepaid' else '—' }}</td></tr>
+{% for card in cards %}<tr><td>{{ card.customer_name }}</td><td>{{ card.customer_phone }}</td><td>{{ card.card_number }}</td><td>{{ card.vehicle_number }}</td><td>{{ card.vehicle_category }}</td><td>{{ card.plan_type.replace('_', ' ')|title }}</td><td>{{ card.start_date }}</td><td>{{ card.expiry_date }}</td><td>{{ card.status|title }}</td><td>{{ card.prepaid_credits_remaining if card.plan_type == 'prepaid' else 'â€”' }}</td></tr>
 {% else %}<tr><td colspan="10" class="loyalty-empty">No loyalty customers registered yet.</td></tr>{% endfor %}
 </tbody></table></div>
 
 </div>
+
+{% include "partials/loyalty_mobile_nav.html" %}
+
 </body>
 </html>
+
+
+
