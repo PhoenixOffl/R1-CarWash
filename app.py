@@ -697,7 +697,7 @@ def loyalty():
         """).fetchall()
 
         return render_template(
-            "loyalty.html",
+            "loyalty/register.html",
             cards=cards
         )
     finally:
