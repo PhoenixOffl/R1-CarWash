@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -238,12 +238,13 @@
 <body>
 <div class="container">
 
-    <nav class="navbar">
-        <a href="/">New Invoice</a>
-        <a href="/dashboard">Dashboard</a>
-        <a href="/invoices">Invoice History</a>
-        <a href="/customers">Customers</a>
-        <a href="/loyalty">Loyalty Cards</a>
+    {% include "partials/main_nav.html" %}
+
+    <nav class="navbar" aria-label="Loyalty navigation">
+        <a href="/loyalty">Loyalty Register</a>
+        <a href="/loyalty/dashboard">Loyalty Dashboard</a>
+        <a href="/loyalty/invoices">Loyalty Invoices</a>
+        <a href="/loyalty/customers">Loyalty Customers</a>
     </nav>
 
     <h1>Loyalty Cards</h1>
@@ -320,10 +321,10 @@
                         <label class="plan-card">
                             <input type="radio" name="plan_type"
                                    value="prepaid" required>
-                            <strong>Prepaid — Five Washes</strong>
+                            <strong>Prepaid â€” Five Washes</strong>
                             <p>
                                 Pay upfront for five washes and receive a
-                                ₹250 discount. No additional free sixth wash.
+                                â‚¹250 discount. No additional free sixth wash.
                             </p>
                         </label>
 

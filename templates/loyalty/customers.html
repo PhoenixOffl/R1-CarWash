@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loyalty Customers | R1 Car Wash</title>
+
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f7f7f7; color: #171717; font-family: Arial, sans-serif; }
+  .loyalty-page { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  .loyalty-page h1 { margin: 24px 0 8px; }
+  .subtitle { color: #666; margin-bottom: 22px; }
+  .loyalty-subnav { display: flex; flex-wrap: wrap; gap: 8px; background: #111; padding: 12px; border-radius: 10px; margin: 16px 0; }
+  .loyalty-subnav a { color: #fff; text-decoration: none; padding: 10px 12px; border-radius: 7px; font-weight: 600; }
+  .loyalty-subnav a.active, .loyalty-subnav a:hover { background: #d71920; }
+  .loyalty-table-wrap { overflow-x: auto; }
+  .loyalty-table { width: 100%; border-collapse: collapse; margin-top: 14px; background: #fff; }
+  .loyalty-table th, .loyalty-table td { padding: 11px; text-align: left; border-bottom: 1px solid #ddd; white-space: nowrap; }
+  .loyalty-table th { background: #eee; }
+  .loyalty-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .loyalty-stat, .loyalty-panel { border: 1px solid #e4e4e4; border-radius: 10px; padding: 16px; background: #fff; }
+  .loyalty-stat strong { display: block; font-size: 25px; margin-top: 8px; }
+  .loyalty-panel { margin: 18px 0; }
+  .loyalty-empty { color: #666; padding: 16px 0; }
+</style>
+
+</head>
+<body>
+<div class="loyalty-page">
+
+{% include "partials/main_nav.html" %}
+<nav class="loyalty-subnav" aria-label="Loyalty navigation">
+  <a href="/loyalty">Loyalty Register</a>
+  <a href="/loyalty/dashboard">Loyalty Dashboard</a>
+  <a href="/loyalty/invoices">Loyalty Invoices</a>
+  <a href="/loyalty/customers" class="active">Loyalty Customers</a>
+</nav>
+
+<h1>Loyalty Customers</h1>
+
+<p class="subtitle">Customers with registered loyalty cards.</p>
+<div class="loyalty-table-wrap"><table class="loyalty-table">
+<thead><tr><th>Customer</th><th>Phone</th><th>Card</th><th>Vehicle</th><th>Category</th><th>Plan</th><th>Start</th><th>Expiry</th><th>Status</th><th>Prepaid credits</th></tr></thead><tbody>
+{% for card in cards %}<tr><td>{{ card.customer_name }}</td><td>{{ card.customer_phone }}</td><td>{{ card.card_number }}</td><td>{{ card.vehicle_number }}</td><td>{{ card.vehicle_category }}</td><td>{{ card.plan_type.replace('_', ' ')|title }}</td><td>{{ card.start_date }}</td><td>{{ card.expiry_date }}</td><td>{{ card.status|title }}</td><td>{{ card.prepaid_credits_remaining if card.plan_type == 'prepaid' else '—' }}</td></tr>
+{% else %}<tr><td colspan="10" class="loyalty-empty">No loyalty customers registered yet.</td></tr>{% endfor %}
+</tbody></table></div>
+
+</div>
+</body>
+</html>

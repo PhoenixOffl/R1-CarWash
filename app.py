@@ -704,6 +704,100 @@ def loyalty():
         connection.close()
 
 
+
+
+@app.route("/loyalty/dashboard")
+@login_required
+def loyalty_dashboard():
+    connection = get_connection()
+    try:
+        today = __import__("datetime").date.today().isoformat()
+        stats = {
+            "total": connection.execute(
+                "SELECT COUNT(*) FROM loyalty_cards"
+            ).fetchone()[0],
+            "active": connection.execute(
+                "SELECT COUNT(*) FROM loyalty_cards WHERE status = 'active' AND expiry_date >= ?",
+                (today,)
+            ).fetchone()[0],
+            "expired": connection.execute(
+                "SELECT COUNT(*) FROM loyalty_cards WHERE status = 'expired' OR expiry_date < ?",
+                (today,)
+            ).fetchone()[0],
+            "pay_per_wash": connection.execute(
+                "SELECT COUNT(*) FROM loyalty_cards WHERE plan_type = 'pay_per_wash'"
+            ).fetchone()[0],
+            "prepaid": connection.execute(
+                "SELECT COUNT(*) FROM loyalty_cards WHERE plan_type = 'prepaid'"
+            ).fetchone()[0],
+        }
+        recent_visits = connection.execute("""
+            SELECT v.visit_date, v.visit_type, v.invoice_number,
+                   c.card_number, c.customer_name, c.vehicle_number
+            FROM loyalty_visits v
+            JOIN loyalty_cards c ON c.id = v.loyalty_card_id
+            ORDER BY v.visit_date DESC, v.id DESC
+            LIMIT 10
+        """).fetchall()
+        return render_template(
+            "loyalty/dashboard.html",
+            stats=stats,
+            recent_visits=recent_visits,
+            active_page="dashboard"
+        )
+    finally:
+        connection.close()
+
+
+@app.route("/loyalty/invoices")
+@login_required
+def loyalty_invoices():
+    connection = get_connection()
+    try:
+        visits = connection.execute("""
+            SELECT v.visit_date, v.visit_type, v.invoice_number, v.notes,
+                   c.card_number, c.customer_name, c.customer_phone,
+                   c.vehicle_number
+            FROM loyalty_visits v
+            JOIN loyalty_cards c ON c.id = v.loyalty_card_id
+            ORDER BY v.visit_date DESC, v.id DESC
+        """).fetchall()
+        redemptions = connection.execute("""
+            SELECT r.redemption_date, r.redemption_type, r.invoice_number,
+                   r.vehicle_number, r.service_name,
+                   c.card_number, c.customer_name
+            FROM loyalty_redemptions r
+            JOIN loyalty_cards c ON c.id = r.loyalty_card_id
+            ORDER BY r.redemption_date DESC, r.id DESC
+        """).fetchall()
+        return render_template(
+            "loyalty/invoices.html",
+            visits=visits,
+            redemptions=redemptions,
+            active_page="invoices"
+        )
+    finally:
+        connection.close()
+
+
+@app.route("/loyalty/customers")
+@login_required
+def loyalty_customers():
+    connection = get_connection()
+    try:
+        cards = connection.execute("""
+            SELECT * FROM loyalty_cards
+            ORDER BY customer_name COLLATE NOCASE, id DESC
+        """).fetchall()
+        return render_template(
+            "loyalty/customers.html",
+            cards=cards,
+            active_page="customers"
+        )
+    finally:
+        connection.close()
+
+
 @app.route("/loyalty/register", methods=["POST"])
 @login_required
 def register_loyalty_card():
