@@ -524,8 +524,156 @@ tr:hover {
 
 }
 
-    </style>
-        
+
+
+/* Premium Billing hamburger menu */
+.billing-menu-header {
+    position: relative;
+    z-index: 10001;
+}
+.billing-menu-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+.billing-menu-button {
+    display: flex;
+    width: 48px;
+    height: 48px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid #303030;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #202020, #090909);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,.16);
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.billing-menu-button:hover {
+    background: #292929;
+    box-shadow: 0 6px 14px rgba(0,0,0,.2);
+}
+.billing-menu-button:active {
+    transform: scale(.96);
+}
+.billing-menu-button:focus-visible {
+    outline: 3px solid rgba(237,28,36,.35);
+    outline-offset: 3px;
+}
+.billing-menu-button .menu-line {
+    display: block;
+    width: 21px;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
+    transition: transform .2s ease, width .2s ease;
+}
+.billing-menu-button[aria-expanded="true"] .menu-line:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+.billing-menu-button[aria-expanded="true"] .menu-line:nth-child(2) {
+    opacity: 0;
+}
+.billing-menu-button[aria-expanded="true"] .menu-line:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+.billing-menu-dropdown {
+    display: none;
+    position: absolute;
+    top: 56px;
+    right: 0;
+    min-width: 200px;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid #ededed;
+    border-radius: 14px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.16);
+    overflow: hidden;
+    z-index: 10002;
+}
+.billing-menu-dropdown.open {
+    display: block;
+    animation: billingMenuEnter .16s ease-out;
+}
+@keyframes billingMenuEnter {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.billing-menu-dropdown a,
+.billing-menu-dropdown button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px;
+    border: 0;
+    border-radius: 9px;
+    background: #fff;
+    color: #202020;
+    text-align: left;
+    text-decoration: none;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+.billing-menu-dropdown a:hover,
+.billing-menu-dropdown button:hover {
+    background: #f5f5f5;
+}
+.billing-menu-dropdown .menu-item-icon {
+    display: inline-flex;
+    width: 20px;
+    justify-content: center;
+    color: #555;
+    font-size: 17px;
+}
+.billing-menu-divider {
+    height: 1px;
+    margin: 5px 8px;
+    background: #eeeeee;
+}
+.billing-menu-dropdown .billing-logout-option {
+    margin-top: 2px;
+    color: #d71920;
+}
+.billing-menu-dropdown .billing-logout-option:hover,
+.billing-menu-dropdown .billing-logout-option:active {
+    background: #ed1c24;
+    color: #ffffff;
+}
+.billing-menu-dropdown .billing-logout-option:hover .menu-item-icon,
+.billing-menu-dropdown .billing-logout-option:active .menu-item-icon {
+    color: #ffffff;
+}
+.billing-menu-dropdown .billing-logout-option:focus-visible {
+    outline: 2px solid #d71920;
+    outline-offset: -2px;
+}
+.billing-menu-dropdown .billing-logout-option {
+    color: #d71920;
+}
+.billing-menu-dropdown .billing-logout-option .menu-item-icon {
+    color: #d71920;
+}
+@media (max-width: 600px) {
+    .billing-menu-button {
+        width: 46px;
+        height: 46px;
+    }
+    .billing-menu-dropdown {
+        min-width: 190px;
+        top: 54px;
+    }
+}
+</style>
+
 </head>
 
 <body>
@@ -569,22 +717,41 @@ tr:hover {
     <div class="container">
 
 
-    <div class="page-header">
-    
+    <div class="page-header billing-menu-header">
     <div class="page-brand">
         <h1>
-          
             <span class="brand-r">R</span><span class="brand-one">1</span>
             <span class="brand-name">CAR WASH</span> — CUSTOMERS
-
         </h1>
     </div>
-
-    <form action="{{ url_for('auth.logout') }}" method="POST">
-        <button type="submit" class="logout-button">Logout</button>
-    </form>
-
+    <div class="billing-menu-wrap">
+        <button type="button" class="billing-menu-button"
+                aria-label="Open navigation menu" aria-expanded="false"
+                aria-controls="billingDropdownMenu"
+                onclick="(function(b){var m=document.getElementById('billingDropdownMenu');var o=m.classList.toggle('open');b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Close navigation menu':'Open navigation menu');})(this)">
+            <span class="menu-line"></span>
+            <span class="menu-line"></span>
+            <span class="menu-line"></span>
+        </button>
+        <div class="billing-menu-dropdown" id="billingDropdownMenu">
+            <a href="/">
+                <span class="menu-item-icon" aria-hidden="true">&#128203;</span>
+                <span>Billing</span>
+            </a>
+            <a href="/loyalty">
+                <span class="menu-item-icon" aria-hidden="true">&#128101;</span>
+                <span>Loyalty</span>
+            </a>
+            <div class="billing-menu-divider"></div>
+            <button type="button" class="billing-logout-option"
+                    onclick="document.getElementById('customersLogoutForm').requestSubmit()">
+                <span class="menu-item-icon" aria-hidden="true">&#10140;</span>
+                <span>Logout</span>
+            </button>
+        </div>
+    </div>
 </div>
+<form id="customersLogoutForm" action="{{ url_for('auth.logout') }}" method="POST" style="display:none;"></form>
 
 
     <input
@@ -593,7 +760,7 @@ tr:hover {
         class="search-box"
         placeholder="Search customer name or phone..."
     >
-        
+
 
     <div class="table-wrapper">
 
