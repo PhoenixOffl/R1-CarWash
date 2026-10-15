@@ -313,6 +313,17 @@
     }
 }
 
+/* Mobile form width: align fields with Billing */
+@media (max-width: 600px) {
+    .container {
+        padding: 0 8px 16px;
+    }
+    .container > .section {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+}
+
 /* Registration Type: standard Billing-style dropdown */
 #registration_type {
     appearance: auto;
@@ -504,25 +515,33 @@ table th {
                 <div class="field">
                     <label for="customer_name">Customer Name *</label>
                     <input id="customer_name" name="customer_name"
-                           required maxlength="100">
+                           type="text" placeholder="Enter customer name"
+                           autocomplete="name" required maxlength="100">
                 </div>
 
                 <div class="field">
                     <label for="customer_phone">Mobile Number *</label>
                     <input id="customer_phone" name="customer_phone"
-                           type="tel" required maxlength="20">
+                           type="tel" placeholder="Enter mobile number"
+                           inputmode="numeric" autocomplete="tel"
+                           required maxlength="20">
                 </div>
 
                 <div class="field">
                     <label for="card_number">Physical Card Number *</label>
                     <input id="card_number" name="card_number"
-                           required maxlength="50">
+                           type="text" placeholder="Enter physical card number"
+                           autocomplete="off" required maxlength="50">
                 </div>
 
                 <div class="field">
                     <label for="vehicle_number">Vehicle Number *</label>
                     <input id="vehicle_number" name="vehicle_number"
-                           required maxlength="30">
+                           type="text" placeholder="Example: TN 70 AB 1234"
+                           style="text-transform: uppercase;"
+                           oninput="this.value = this.value.toUpperCase()"
+                           autocomplete="off" autocapitalize="characters"
+                           spellcheck="false" required maxlength="30">
                 </div>
 
                 <div class="field">
