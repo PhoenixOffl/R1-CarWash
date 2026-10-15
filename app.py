@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, render_template, request, redirect, send_file
+from flask import Flask, render_template, request, redirect, send_file, url_for
 from database import create_tables, get_connection
 from pricing import CAR_SERVICES, CAR_PACKAGES, BIKE_PACKAGES
 from auth import auth_bp, login_required
@@ -115,6 +115,31 @@ def invoices():
 
         invoice_data["service"] = ", ".join(service_names)
 
+        # Mark only invoices explicitly linked to a loyalty wash.
+        loyalty_visit = connection.execute(
+            """
+            SELECT 1
+            FROM loyalty_visits
+            WHERE invoice_number = ?
+            LIMIT 1
+            """,
+            (invoice["invoice_number"],)
+        ).fetchone()
+
+        loyalty_redemption = connection.execute(
+            """
+            SELECT 1
+            FROM loyalty_redemptions
+            WHERE invoice_number = ?
+            LIMIT 1
+            """,
+            (invoice["invoice_number"],)
+        ).fetchone()
+
+        invoice_data["is_loyalty_invoice"] = bool(
+            loyalty_visit or loyalty_redemption
+        )
+
         invoices.append(invoice_data)
 
     print("INVOICE HISTORY:", [(i["invoice_number"], i["service"]) for i in invoices])
@@ -184,53 +209,77 @@ def customer_by_phone(phone):
 @app.route("/customer/<phone>")
 @login_required
 def customer_details(phone):
-
     connection = get_connection()
 
-    customer = connection.execute(
-        """
-        SELECT *
-        FROM customers
-        WHERE customer_phone = ?
-        """,
-        (phone,)
-    ).fetchone()
+    try:
+        customer = connection.execute(
+            """
+            SELECT *
+            FROM customers
+            WHERE customer_phone = ?
+            """,
+            (phone,)
+        ).fetchone()
 
-    vehicles = connection.execute(
-        """
-        SELECT DISTINCT vehicle_number
-        FROM invoices
-        WHERE customer_phone = ?
-          AND payment_status != 'CANCELLED'
-          AND vehicle_number != ''
-        ORDER BY vehicle_number
-        """,
-        (phone,)
-    ).fetchall()
+        if customer is None:
+            return "Customer not found", 404
 
-    if customer is None:
+        vehicles = connection.execute(
+            """
+            SELECT DISTINCT vehicle_number
+            FROM invoices
+            WHERE customer_phone = ?
+              AND payment_status != 'CANCELLED'
+              AND vehicle_number != ''
+            ORDER BY vehicle_number
+            """,
+            (phone,)
+        ).fetchall()
+
+        invoices = connection.execute(
+            """
+            SELECT *
+            FROM invoices
+            WHERE customer_phone = ?
+              AND payment_status != 'CANCELLED'
+            ORDER BY id DESC
+            """,
+            (phone,)
+        ).fetchall()
+
+        loyalty_cards = connection.execute(
+            """
+            SELECT *
+            FROM loyalty_cards
+            WHERE customer_phone = ?
+            ORDER BY id DESC
+            """,
+            (phone,)
+        ).fetchall()
+
+        loyalty_visits = {}
+        for card in loyalty_cards:
+            loyalty_visits[card["id"]] = connection.execute(
+                """
+                SELECT visit_date, visit_type, invoice_number, notes
+                FROM loyalty_visits
+                WHERE loyalty_card_id = ?
+                ORDER BY visit_date DESC, id DESC
+                """,
+                (card["id"],)
+            ).fetchall()
+
+        return render_template(
+            "customer_details.html",
+            customer=customer,
+            invoices=invoices,
+            vehicles=vehicles,
+            loyalty_cards=loyalty_cards,
+            loyalty_visits=loyalty_visits
+        )
+
+    finally:
         connection.close()
-        return "Customer not found", 404
-
-    invoices = connection.execute(
-        """
-        SELECT *
-        FROM invoices
-        WHERE customer_phone = ?
-        AND payment_status != 'CANCELLED'
-        ORDER BY id DESC
-        """,
-        (phone,)
-    ).fetchall()
-
-    connection.close()
-
-    return render_template(
-        "customer_details.html",
-        customer=customer,
-        invoices=invoices,
-        vehicles=vehicles
-    )
 
 
 @app.route("/delete-invoice/<invoice_number>")
@@ -1009,7 +1058,7 @@ def register_loyalty_card():
             """, (history_notes, card_id))
 
         connection.commit()
-        return redirect("/loyalty")
+        return redirect(url_for("customer_details", phone=customer_phone))
 
     except Exception:
         connection.rollback()
