@@ -1,12 +1,12 @@
-<style>
-
+﻿<style>
 .r1-loyalty-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin: 0 0 25px;
-    padding: 0 2px;
+    margin: 0 0 26px;
+    padding: 0 0 16px;
+    border-bottom: 1px solid #eeeeee;
     position: relative;
     z-index: 10001;
 }
@@ -17,17 +17,23 @@
     margin: 0 !important;
     text-align: left;
     font-family: "Montserrat", Arial, sans-serif;
-    font-size: clamp(14px, 4vw, 22px);
+    font-size: 22px;
     font-weight: 900;
     letter-spacing: 0.3px;
     line-height: 1.3;
 }
 
+.r1-loyalty-brand .brand-r {
+    color: #ed1c24;
+    font-size: 1.08em;
+    font-style: italic;
+    font-weight: 900;
+}
 
-
-.r1-loyalty-brand .brand-r { color: #ed1c24; font-style: italic; }
-
-.r1-loyalty-menu-wrap { position: relative; flex-shrink: 0; }
+.r1-loyalty-menu-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
 
 .r1-loyalty-menu-button {
     display: flex;
@@ -37,6 +43,7 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
+    padding: 0;
     border: 1px solid #303030;
     border-radius: 12px;
     background: linear-gradient(145deg, #202020, #090909);
@@ -46,15 +53,21 @@
     transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
     -webkit-tap-highlight-color: transparent;
 }
+
 .r1-loyalty-menu-button:hover {
     background: #292929;
     box-shadow: 0 6px 14px rgba(0,0,0,.2);
 }
-.r1-loyalty-menu-button:active { transform: scale(.96); }
+
+.r1-loyalty-menu-button:active {
+    transform: scale(.96);
+}
+
 .r1-loyalty-menu-button:focus-visible {
     outline: 3px solid rgba(237,28,36,.35);
     outline-offset: 3px;
 }
+
 .r1-loyalty-menu-button .menu-line {
     display: block;
     width: 21px;
@@ -63,12 +76,15 @@
     background: #fff;
     transition: transform .2s ease, opacity .2s ease;
 }
+
 .r1-loyalty-menu-button[aria-expanded="true"] .menu-line:nth-child(1) {
     transform: translateY(7px) rotate(45deg);
 }
+
 .r1-loyalty-menu-button[aria-expanded="true"] .menu-line:nth-child(2) {
     opacity: 0;
 }
+
 .r1-loyalty-menu-button[aria-expanded="true"] .menu-line:nth-child(3) {
     transform: translateY(-7px) rotate(-45deg);
 }
@@ -87,14 +103,17 @@
     overflow: hidden;
     z-index: 10002;
 }
+
 .r1-loyalty-menu.open {
     display: block;
     animation: r1LoyaltyMenuEnter .16s ease-out;
 }
+
 @keyframes r1LoyaltyMenuEnter {
     from { opacity: 0; transform: translateY(-5px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
 .r1-loyalty-menu a,
 .r1-loyalty-menu button {
     display: flex;
@@ -110,14 +129,18 @@
     color: #202020;
     text-align: left;
     text-decoration: none;
-    font: inherit;
+    font-family: "Montserrat", Arial, sans-serif;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     transition: background .15s ease, color .15s ease;
 }
+
 .r1-loyalty-menu a:hover,
-.r1-loyalty-menu button:hover { background: #f5f5f5; }
+.r1-loyalty-menu button:hover {
+    background: #f5f5f5;
+}
+
 .r1-loyalty-menu .menu-item-icon {
     display: inline-flex;
     flex-shrink: 0;
@@ -126,23 +149,28 @@
     color: #555;
     font-size: 17px;
 }
+
 .r1-loyalty-menu .logout-option {
     margin-top: 2px;
     color: #b85c62;
 }
+
 .r1-loyalty-menu .logout-option:hover,
 .r1-loyalty-menu .logout-option:active {
     background: #ed1c24;
     color: #fff;
 }
+
 .r1-loyalty-menu .logout-option:hover .menu-item-icon,
 .r1-loyalty-menu .logout-option:active .menu-item-icon {
     color: #fff;
 }
+
 .r1-loyalty-menu .logout-option:focus-visible {
     outline: 2px solid #d71920;
     outline-offset: -2px;
 }
+
 .r1-loyalty-menu-divider {
     height: 1px;
     margin: 5px 8px;
@@ -151,18 +179,29 @@
 
 @media (max-width: 600px) {
     .r1-loyalty-header {
-        margin-bottom: 12px;
-        padding: 0;
-        align-items: center;
+        gap: 8px;
+        margin-bottom: 22px;
+        padding: 0px;
     }
+
     .r1-loyalty-brand {
-    font-size: 15px;
-    letter-spacing: -0.4px;
-    line-height: 1.3;
+        font-size: 15px;
+        white-space: nowrap;
+        letter-spacing: 0.3px;
+        line-height: 1.3;
     }
-    .r1-loyalty-menu-button { width: 46px; height: 46px; }
-    .r1-loyalty-menu { min-width: 190px; top: 54px; }
+
+    .r1-loyalty-menu-button {
+        width: 46px;
+        height: 46px;
+    }
+
+    .r1-loyalty-menu {
+        min-width: 190px;
+        top: 54px;
+    }
 }
+
 @media (prefers-reduced-motion: reduce) {
     .r1-loyalty-menu-button,
     .r1-loyalty-menu-button .menu-line,
@@ -170,15 +209,17 @@
     .r1-loyalty-menu button {
         transition: none;
     }
-    .r1-loyalty-menu.open { animation: none; }
+
+    .r1-loyalty-menu.open {
+        animation: none;
+    }
 }
-    
 </style>
 
 <header class="r1-loyalty-header">
-    <h2 class="r1-loyalty-brand">
+    <h1 class="r1-loyalty-brand">
         <span class="brand-r">R1</span> CAR WASH — {{ loyalty_header_title }}
-    </h2>
+    </h1>
 
     <div class="r1-loyalty-menu-wrap">
         <button type="button"
