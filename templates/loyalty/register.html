@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -357,7 +357,7 @@
 .plan-card strong {
     display: inline;
     margin: 0;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
 }
 .plan-card input[type="radio"] {
@@ -399,7 +399,7 @@
 .field label {
     display: block;
     color: #171717;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
     line-height: 1.5;
 }
@@ -482,7 +482,7 @@ table th {
     }
     .form-grid { gap: 16px; }
     .field { gap: 7px; }
-    .field label { font-size: 14px; }
+    .field label { font-size: 15px; }
     .field input:not([type="checkbox"]):not([type="radio"]),
     .field select,
     .field textarea {
@@ -513,14 +513,14 @@ table th {
             <div class="form-grid">
 
                 <div class="field">
-                    <label for="customer_name">Customer Name *</label>
+                    <label for="customer_name">Customer Name</label>
                     <input id="customer_name" name="customer_name"
                            type="text" placeholder="Enter customer name"
                            autocomplete="name" required maxlength="100">
                 </div>
 
                 <div class="field">
-                    <label for="customer_phone">Mobile Number *</label>
+                    <label for="customer_phone">Mobile Number</label>
                     <input id="customer_phone" name="customer_phone"
                            type="tel" placeholder="Enter mobile number"
                            inputmode="numeric" autocomplete="tel"
@@ -528,14 +528,14 @@ table th {
                 </div>
 
                 <div class="field">
-                    <label for="card_number">Physical Card Number *</label>
+                    <label for="card_number">Physical Card Number</label>
                     <input id="card_number" name="card_number"
                            type="text" placeholder="Enter physical card number"
                            autocomplete="off" required maxlength="50">
                 </div>
 
                 <div class="field">
-                    <label for="vehicle_number">Vehicle Number *</label>
+                    <label for="vehicle_number">Vehicle Number</label>
                     <input id="vehicle_number" name="vehicle_number"
                            type="text" placeholder="Example: TN 70 AB 1234"
                            style="text-transform: uppercase;"
@@ -545,7 +545,7 @@ table th {
                 </div>
 
                 <div class="field">
-                    <label for="vehicle_category">Vehicle Category *</label>
+                    <label for="vehicle_category">Vehicle Category</label>
                     <select id="vehicle_category" name="vehicle_category" required>
                         <option value="">Select category</option>
                         <option value="Hatchback">Hatchback</option>
@@ -556,7 +556,7 @@ table th {
                 </div>
 
                 <div class="field">
-                    <label for="registration_type">Registration Type *</label>
+                    <label for="registration_type">Registration Type</label>
                     <select id="registration_type" name="registration_type" required>
                         <option value="new">New physical card</option>
                         <option value="existing">Existing physical card</option>
@@ -567,7 +567,7 @@ table th {
                 </div>
 
                 <div class="field full">
-                    <label>Choose Loyalty Plan *</label>
+                    <label>Choose Loyalty Plan</label>
                     <div class="plan-options">
 
                         <label class="plan-card">
@@ -586,13 +586,13 @@ table th {
                 </div>
 
                 <div class="field">
-                    <label for="start_date">Start Date *</label>
+                    <label for="start_date">Start Date</label>
                     <input id="start_date" name="start_date"
                            type="date" required>
                 </div>
 
                 <div class="field">
-                    <label for="expiry_date">Expiry Date *</label>
+                    <label for="expiry_date">Expiry Date</label>
                     <input id="expiry_date" name="expiry_date"
                            type="date" required>
                     <span class="help">Both plans are valid for six months.</span>
@@ -603,15 +603,23 @@ table th {
                     <label for="previous_visit_dates">
                         Previous Paid Wash Dates
                     </label>
-                    <textarea
-                        id="previous_visit_dates"
-                        name="previous_visit_dates"
-                        rows="4"
-                        placeholder="For example:&#10;2026-08-10&#10;2026-08-25&#10;2026-09-12"
-                    ></textarea>
+                    <div id="previous_visit_date_inputs" class="date-entry-list">
+                        <input type="date" class="previous-wash-date"
+                               aria-label="Previous wash date">
+                    </div>
+                    <button type="button" id="add_previous_wash_date"
+                            class="button secondary">
+                        + Add Wash Date
+                    </button>
+                    <textarea id="previous_visit_dates"
+                              name="previous_visit_dates"
+                              hidden></textarea>
+                    <span id="previous_wash_count" class="help" aria-live="polite">
+                        Total previous paid washes: 0
+                    </span>
                     <span class="help">
                         Existing cards only. Enter one verified wash date per line.
-                        Leave blank for a new card.
+                        Applies to both Pay Per Wash and Prepaid cards.
                     </span>
                 </div>
 
@@ -626,8 +634,8 @@ table th {
                         The free sixth wash has already been redeemed
                     </label>
                     <span class="help">
-                        For pay-per-wash cards only. Verify this against the physical
-                        card or available records before selecting it.
+                        For existing cards with five previous paid washes. Applies to
+                        both plans. Verify against the physical card or available records.
                     </span>
                 </div>
 
@@ -642,15 +650,6 @@ table th {
                     <span class="help">
                         For prepaid cards. Enter the verified remaining balance.
                     </span>
-                </div>
-
-                <div class="field full" data-loyalty-field="history-notes">
-                    <label for="history_notes">
-                        Existing Card History / Notes
-                    </label>
-                    <textarea id="history_notes" name="history_notes"
-                              rows="3"
-                              placeholder="Record verified previous visits, reward usage, or package details."></textarea>
                 </div>
 
                 <div class="field full">
@@ -678,10 +677,9 @@ table th {
     if (!registration || !planInputs.length) return;
 
     const rules = [
-        ["previous-dates", "existing-pay"],
-        ["historical-reward", "existing-pay"],
+        ["previous-dates", "existing"],
+        ["historical-reward", "existing-reward"],
         ["prepaid-credits", "existing-prepaid"],
-        ["history-notes", "existing"]
     ];
 
     function updateConditionalFields() {
@@ -694,9 +692,22 @@ table th {
         const prepaid = selectedPlan &&
             selectedPlan.value === "prepaid";
 
+        const previousDates = document.getElementById("previous_visit_dates");
+        const paidWashCount = previousDates
+            ? previousDates.value.split(/\r?\n/).filter(function (date) {
+                return date.trim() !== "";
+            }).length
+            : 0;
+
+        const countDisplay = document.getElementById("previous_wash_count");
+        if (countDisplay) {
+            countDisplay.textContent =
+                "Total previous paid washes: " + paidWashCount;
+        }
+
         const visible = {
             "existing": existing,
-            "existing-pay": existing && payPerWash,
+            "existing-reward": existing && paidWashCount >= 5,
             "existing-prepaid": existing && prepaid
         };
 
@@ -729,10 +740,79 @@ table th {
         radio.addEventListener("change", updateConditionalFields);
     });
 
+    const previousDatesInput = document.getElementById("previous_visit_dates");
+    if (previousDatesInput) {
+        previousDatesInput.addEventListener("input", updateConditionalFields);
+    }
+
     updateConditionalFields();
 })();
 </script>
 
+
+<script>
+(function () {
+    const list = document.getElementById("previous_visit_date_inputs");
+    const addButton = document.getElementById("add_previous_wash_date");
+    const hiddenDates = document.getElementById("previous_visit_dates");
+
+    if (!list || !addButton || !hiddenDates) return;
+
+    function syncDates() {
+        const dates = Array.from(
+            list.querySelectorAll(".previous-wash-date")
+        ).map(function (input) {
+            return input.value;
+        }).filter(Boolean);
+
+        hiddenDates.value = dates.join("\n");
+        hiddenDates.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    function addDateField(value) {
+        const row = document.createElement("div");
+        row.className = "previous-wash-date-row";
+        row.style.display = "flex";
+        row.style.gap = "8px";
+        row.style.marginBottom = "8px";
+
+        const input = document.createElement("input");
+        input.type = "date";
+        input.className = "previous-wash-date";
+        input.setAttribute("aria-label", "Previous wash date");
+        input.style.flex = "1";
+        if (value) input.value = value;
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "button secondary";
+        remove.textContent = "Remove";
+        remove.style.width = "auto";
+        remove.style.minHeight = "0";
+        remove.style.padding = "8px 12px";
+        remove.setAttribute("aria-label", "Remove wash date");
+
+        input.addEventListener("change", syncDates);
+        input.addEventListener("input", syncDates);
+        remove.addEventListener("click", function () {
+            row.remove();
+            syncDates();
+        });
+
+        row.appendChild(input);
+        row.appendChild(remove);
+        list.appendChild(row);
+    }
+
+    addButton.addEventListener("click", function () {
+        addDateField("");
+    });
+
+    list.innerHTML = "";
+    addDateField("");
+    syncDates();
+})();
+</script>
 
 <script>
 (function () {

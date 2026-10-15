@@ -896,10 +896,7 @@ def register_loyalty_card():
     ):
         return "Previous wash dates must fall within the card's valid dates and cannot be in the future.", 400
 
-    if plan_type == "prepaid" and (
-        previous_visit_dates or historical_reward_redeemed
-    ):
-        return "Previous paid-wash dates and the sixth-wash reward apply only to pay-per-wash cards.", 400
+    # Previous paid-wash dates and reward history apply to both plans.
 
     if plan_type == "pay_per_wash" and prepaid_credits_remaining != 5:
         return "Prepaid credits apply only to the prepaid plan.", 400
@@ -930,14 +927,11 @@ def register_loyalty_card():
         if plan_type == "prepaid" and prepaid_credits_remaining != 5:
             return "New prepaid cards must start with five credits.", 400
 
-    # Store the current paid-wash progress.
-    # If the sixth-wash reward was already redeemed, the next cycle starts at zero.
-    if plan_type == "pay_per_wash":
-        previous_paid_visits = (
-            0 if historical_reward_redeemed else len(previous_visit_dates)
-        )
-    else:
-        previous_paid_visits = 0
+    # Store paid-wash progress for both loyalty plans.
+    # A redeemed sixth-wash reward starts the next cycle at zero.
+    previous_paid_visits = (
+        0 if historical_reward_redeemed else len(previous_visit_dates)
+    )
 
     connection = get_connection()
 
