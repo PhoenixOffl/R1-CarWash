@@ -328,6 +328,40 @@
     box-shadow: none;
 }
 
+/* Loyalty plan selector: consistent form styling */
+.plan-options {
+    gap: 10px;
+}
+.plan-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 14px 16px;
+    border: 1px solid #d0d0d0;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: none;
+}
+.plan-card strong {
+    display: inline;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+}
+.plan-card input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    margin: 0;
+    accent-color: #d71920;
+}
+.plan-card.is-selected {
+    border-color: #ed1c24;
+    background: #fffafa;
+    box-shadow: 0 0 0 1px rgba(237, 28, 36, .12);
+}
+
 /* Premium registration styling */
 .section {
     border: 1px solid #ededed;
