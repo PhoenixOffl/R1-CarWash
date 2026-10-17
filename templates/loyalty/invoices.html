@@ -121,9 +121,21 @@
 <input id="loyaltyInvoiceSearch" class="loyalty-search" type="search" placeholder="Search visits, customers, cards, vehicles or invoices..." aria-label="Search loyalty visits and redemptions">
 
 <section class="loyalty-panel"><h2>Recorded Loyalty Visits</h2><div class="loyalty-table-wrap"><table class="loyalty-table">
-<thead><tr><th>Date</th><th>Card</th><th>Customer</th><th>Phone</th><th>Vehicle</th><th>Type</th><th>Invoice</th><th>Notes</th></tr></thead><tbody>
-{% for visit in visits %}<tr><td data-label="Date">{{ visit.visit_date }}</td><td data-label="Card">{{ visit.card_number }}</td><td data-label="Customer">{{ visit.customer_name }}</td><td data-label="Phone">{{ visit.customer_phone }}</td><td data-label="Vehicle">{{ visit.vehicle_number }}</td><td data-label="Type">{{ visit.visit_type.replace('_', ' ')|title }}</td><td data-label="Invoice">{{ visit.invoice_number or '—' }}</td><td data-label="Notes">{{ visit.notes or '—' }}</td></tr>
-{% else %}<tr><td colspan="8" class="loyalty-empty">No loyalty visits have been recorded.</td></tr>{% endfor %}
+<thead><tr><th>Date</th><th>Card</th><th>Customer</th><th>Phone</th><th>Vehicle</th><th>Type</th><th>Service / Package</th><th>Invoice</th><th>Amount</th><th>Notes</th></tr></thead><tbody>
+{% for visit in visits %}
+<tr>
+<td data-label="Date">{{ visit.visit_date }}</td>
+<td data-label="Card">{{ visit.card_number }}</td>
+<td data-label="Customer">{{ visit.customer_name }}</td>
+<td data-label="Phone">{{ visit.customer_phone }}</td>
+<td data-label="Vehicle">{{ visit.vehicle_number or '?' }}</td>
+<td data-label="Type">{{ visit.visit_type.replace('_', ' ')|title }}</td>
+<td data-label="Service / Package">{{ visit.service_name or 'Not recorded' }}</td>
+<td data-label="Invoice">{% if visit.invoice_number %}{{ visit.invoice_number }}{% if visit.invoice_status == 'CANCELLED' %} (Cancelled){% endif %}{% else %}?{% endif %}</td>
+<td data-label="Amount">{% if visit.invoice_amount is not none and visit.invoice_status != 'CANCELLED' %}?{{ '%.2f'|format(visit.invoice_amount) }}{% else %}Not recorded{% endif %}</td>
+<td data-label="Notes">{{ visit.notes or '?' }}</td>
+</tr>
+{% else %}<tr><td colspan="10" class="loyalty-empty">No loyalty visits have been recorded.</td></tr>{% endfor %}
 </tbody></table></div></section>
 <section class="loyalty-panel"><h2>Reward and Prepaid Redemptions</h2><div class="loyalty-table-wrap"><table class="loyalty-table">
 <thead><tr><th>Date</th><th>Card</th><th>Customer</th><th>Type</th><th>Vehicle</th><th>Service</th><th>Invoice</th></tr></thead><tbody>

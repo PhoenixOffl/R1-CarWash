@@ -136,6 +136,17 @@ def invoices():
             (invoice["invoice_number"],)
         ).fetchone()
 
+        loyalty_card = connection.execute(
+            """
+            SELECT 1
+            FROM loyalty_cards
+            WHERE customer_phone = ?
+            LIMIT 1
+            """,
+            (invoice["customer_phone"],)
+        ).fetchone()
+
+        invoice_data["has_loyalty_card"] = bool(loyalty_card)
         invoice_data["is_loyalty_invoice"] = bool(
             loyalty_visit or loyalty_redemption
         )
@@ -163,7 +174,12 @@ def customers():
             c.customer_name,
             c.customer_phone,
             COUNT(i.id) AS total_visits,
-            COALESCE(SUM(i.grand_total), 0) AS total_spent
+            COALESCE(SUM(i.grand_total), 0) AS total_spent,
+            EXISTS (
+                SELECT 1
+                FROM loyalty_cards lc
+                WHERE lc.customer_phone = c.customer_phone
+            ) AS has_loyalty_card
         FROM customers c
         LEFT JOIN invoices i
             ON c.customer_phone = i.customer_phone
@@ -828,10 +844,14 @@ def loyalty_invoices():
     try:
         visits = connection.execute("""
             SELECT v.visit_date, v.visit_type, v.invoice_number, v.notes,
+                   v.service_name,
+                   i.grand_total AS invoice_amount,
+                   i.payment_status AS invoice_status,
                    c.card_number, c.customer_name, c.customer_phone,
                    c.vehicle_number
             FROM loyalty_visits v
             JOIN loyalty_cards c ON c.id = v.loyalty_card_id
+            LEFT JOIN invoices i ON i.invoice_number = v.invoice_number
             ORDER BY v.visit_date DESC, v.id DESC
         """).fetchall()
         redemptions = connection.execute("""

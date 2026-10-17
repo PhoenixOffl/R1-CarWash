@@ -671,85 +671,10 @@
         </div>
 
 
-<div id="customer-loyalty-section" class="history">
-    <h2>Loyalty Cards</h2>
-
-    {% if loyalty_cards %}
-        {% for card in loyalty_cards %}
-            <div style="border:1px solid #e2e2e2;border-radius:10px;padding:18px;margin-bottom:16px;">
-                <h3 style="margin:0 0 12px;">
-                    {{ card["card_number"] }}
-                    <span style="display:inline-block;background:#e5f6eb;color:#176b36;padding:4px 9px;border-radius:6px;font-size:12px;">LC</span>
-                </h3>
-
-                <div class="customer-info">
-                    <div class="info-item">
-                        <span class="info-label">Plan</span>
-                        <span class="info-value">
-                            {{ "Pay Per Wash" if card["plan_type"] == "pay_per_wash" else "Prepaid" }}
-                        </span>
-                    </div>
-
-                    <div class="info-item">
-                        <span class="info-label">Card Status</span>
-                        <span class="info-value">{{ card["status"]|title }}</span>
-                    </div>
-
-                    <div class="info-item">
-                        <span class="info-label">Start Date</span>
-                        <span class="info-value">{{ card["start_date"] }}</span>
-                    </div>
-
-                    <div class="info-item">
-                        <span class="info-label">Expiry Date</span>
-                        <span class="info-value">{{ card["expiry_date"] }}</span>
-                    </div>
-
-                    <div class="info-item">
-                        <span class="info-label">Paid Washes in Current Reward Cycle</span>
-                        <span class="info-value">{{ card["previous_paid_visits"] }} / 5</span>
-                    </div>
-
-                    {% if card["plan_type"] == "prepaid" %}
-                    <div class="info-item">
-                        <span class="info-label">Prepaid Washes Remaining</span>
-                        <span class="info-value">{{ card["prepaid_credits_remaining"] }} / 5</span>
-                    </div>
-                    {% endif %}
-                </div>
-
-                <h4 style="margin:20px 0 10px;">Wash History</h4>
-
-                {% set visits = loyalty_visits.get(card["id"], []) %}
-                {% if visits %}
-                    <div class="table-wrapper">
-                        <table style="min-width:500px;">
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Wash Type</th>
-                                    <th>Invoice</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for visit in visits %}
-                                <tr>
-                                    <td>{{ visit["visit_date"] }}</td>
-                                    <td>{{ visit["visit_type"]|replace("_", " ")|title }}</td>
-                                    <td>{{ visit["invoice_number"] or "Historical record" }}</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                {% else %}
-                    <p class="empty-message">No wash records found for this card.</p>
-                {% endif %}
-            </div>
-        {% endfor %}
-    {% else %}
-        <p class="empty-message">This customer has no loyalty cards registered.</p>
-    {% endif %}
+<div class="history customer-loyalty-link">
+    <h2>Loyalty</h2>
+    <p>View this customer's loyalty cards, reward progress, prepaid credits, and wash history on the dedicated loyalty pages.</p>
+    <a href="/loyalty/customers" class="back-button">View Loyalty Customers</a>
 </div>
 
 <div class="history">

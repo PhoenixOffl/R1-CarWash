@@ -672,7 +672,20 @@ tr:hover {
         top: 54px;
     }
 }
-</style>
+
+        .lc-badge {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 3px 7px;
+            border-radius: 6px;
+            background: #e5f6eb;
+            color: #176b36;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1.4;
+            vertical-align: middle;
+        }
+        </style>
 
 </head>
 
@@ -796,6 +809,9 @@ tr:hover {
         <a href="/customer/{{ customer['customer_phone'] }}">
             {{ customer["customer_name"] }}
         </a>
+        {% if customer["has_loyalty_card"] %}
+            <span class="lc-badge" title="Loyalty customer">LC</span>
+        {% endif %}
     </td>
 
     <td data-label="Phone">
