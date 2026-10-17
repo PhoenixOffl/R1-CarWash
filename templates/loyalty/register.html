@@ -554,6 +554,7 @@ table th {
                         <option value="Sedan/LUV">Sedan/LUV</option>
                         <option value="SUV/MUV">SUV/MUV</option>
                         <option value="Premium Cars">Premium Cars</option>
+                        <option value="Bike">Bike</option>
                     </select>
                 </div>
 
@@ -602,26 +603,25 @@ table th {
 
                                 
                 <div class="field full" data-loyalty-field="previous-dates">
-                    <label for="previous_visit_dates">
-                        Previous Paid Wash Dates
-                    </label>
-                    <div id="previous_visit_date_inputs" class="date-entry-list">
-                        <input type="date" class="previous-wash-date"
-                               aria-label="Previous wash date">
-                    </div>
+                    <label>Previous Paid Wash History</label>
+                    <div id="previous_visit_date_inputs" class="date-entry-list"></div>
                     <button type="button" id="add_previous_wash_date"
                             class="button secondary">
-                        + Add Wash Date
+                        + Add Historical Wash
                     </button>
                     <textarea id="previous_visit_dates"
                               name="previous_visit_dates"
+                              hidden></textarea>
+                    <textarea id="previous_visit_details"
+                              name="previous_visit_details"
                               hidden></textarea>
                     <span id="previous_wash_count" class="help" aria-live="polite">
                         Total previous paid washes: 0
                     </span>
                     <span class="help">
-                        Existing cards only. Enter one verified wash date per line.
-                        Applies to both Pay Per Wash and Prepaid cards.
+                        Existing cards only. For each verified paid wash, select
+                        its date, vehicle category, and service/package. Historical
+                        washes do not deduct prepaid credits.
                     </span>
                 </div>
 
@@ -757,33 +757,115 @@ table th {
     const list = document.getElementById("previous_visit_date_inputs");
     const addButton = document.getElementById("add_previous_wash_date");
     const hiddenDates = document.getElementById("previous_visit_dates");
+    const hiddenDetails = document.getElementById("previous_visit_details");
+    const categorySelect = document.getElementById("vehicle_category");
 
-    if (!list || !addButton || !hiddenDates) return;
+    if (!list || !addButton || !hiddenDates || !hiddenDetails || !categorySelect) {
+        return;
+    }
+
+    const carServices = {{ car_services | tojson }};
+    const carPackages = {{ car_packages | tojson }};
+    const bikePackages = {{ bike_packages | tojson }};
+
+    const categories = [
+        "Hatchback", "Sedan/LUV", "SUV/MUV", "Premium Cars", "Bike"
+    ];
+
+    function getServiceNames(category) {
+        if (category === "Bike") {
+            return Object.keys(bikePackages);
+        }
+
+        const services = Object.keys(carServices[category] || {});
+        const packages = Object.keys(carPackages[category] || {});
+        return services.concat(packages);
+    }
 
     function syncDates() {
-        const dates = Array.from(
-            list.querySelectorAll(".previous-wash-date")
-        ).map(function (input) {
-            return input.value;
-        }).filter(Boolean);
+        const rows = Array.from(list.querySelectorAll(".previous-wash-date-row"));
+        const dates = rows.map(function (row) {
+            return row.querySelector(".previous-wash-date").value;
+        });
 
-        hiddenDates.value = dates.join("\n");
+        hiddenDates.value = dates.filter(Boolean).join("\n");
+
+        const details = rows.map(function (row) {
+            return {
+                date: row.querySelector(".previous-wash-date").value,
+                vehicle_category: row.querySelector(".previous-wash-category").value,
+                service_name: row.querySelector(".previous-wash-service").value
+            };
+        }).filter(function (item) {
+            return Boolean(item.date);
+        });
+
+        hiddenDetails.value = JSON.stringify(details);
         hiddenDates.dispatchEvent(new Event("input", { bubbles: true }));
     }
 
-    function addDateField(value) {
+    function updateServices(categoryInput, serviceSelect) {
+        const previousValue = serviceSelect.value;
+        serviceSelect.innerHTML = "";
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Select service/package";
+        serviceSelect.appendChild(placeholder);
+
+        getServiceNames(categoryInput.value).forEach(function (name) {
+            const option = document.createElement("option");
+            option.value = name;
+            option.textContent = name;
+            serviceSelect.appendChild(option);
+        });
+
+        if (getServiceNames(categoryInput.value).includes(previousValue)) {
+            serviceSelect.value = previousValue;
+        }
+    }
+
+    function addDateField() {
+        if (list.querySelectorAll(".previous-wash-date-row").length >= 5) {
+            return;
+        }
+
         const row = document.createElement("div");
         row.className = "previous-wash-date-row";
-        row.style.display = "flex";
+        row.style.display = "grid";
+        row.style.gridTemplateColumns = "repeat(auto-fit, minmax(180px, 1fr))";
         row.style.gap = "8px";
-        row.style.marginBottom = "8px";
+        row.style.marginBottom = "12px";
+        row.style.padding = "12px";
+        row.style.border = "1px solid #ddd";
+        row.style.borderRadius = "8px";
 
-        const input = document.createElement("input");
-        input.type = "date";
-        input.className = "previous-wash-date";
-        input.setAttribute("aria-label", "Previous wash date");
-        input.style.flex = "1";
-        if (value) input.value = value;
+        const dateInput = document.createElement("input");
+        dateInput.type = "date";
+        dateInput.className = "previous-wash-date";
+        dateInput.setAttribute("aria-label", "Previous wash date");
+
+        const categoryInput = document.createElement("select");
+        categoryInput.className = "previous-wash-category";
+        categoryInput.setAttribute("aria-label", "Previous wash vehicle category");
+
+        const categoryPlaceholder = document.createElement("option");
+        categoryPlaceholder.value = "";
+        categoryPlaceholder.textContent = "Select vehicle category";
+        categoryInput.appendChild(categoryPlaceholder);
+
+        categories.forEach(function (category) {
+            const option = document.createElement("option");
+            option.value = category;
+            option.textContent = category;
+            categoryInput.appendChild(option);
+        });
+        categoryInput.value = categorySelect.value;
+
+        const serviceSelect = document.createElement("select");
+        serviceSelect.className = "previous-wash-service";
+        serviceSelect.setAttribute("aria-label", "Previous wash service/package");
+        updateServices(categoryInput, serviceSelect);
 
         const remove = document.createElement("button");
         remove.type = "button";
@@ -792,27 +874,34 @@ table th {
         remove.style.width = "auto";
         remove.style.minHeight = "0";
         remove.style.padding = "8px 12px";
-        remove.setAttribute("aria-label", "Remove wash date");
+        remove.setAttribute("aria-label", "Remove historical wash");
 
-        input.addEventListener("change", syncDates);
-        input.addEventListener("input", syncDates);
+        dateInput.addEventListener("change", syncDates);
+        dateInput.addEventListener("input", syncDates);
+        categoryInput.addEventListener("change", function () {
+            updateServices(categoryInput, serviceSelect);
+            syncDates();
+        });
+        serviceSelect.addEventListener("change", syncDates);
         remove.addEventListener("click", function () {
             row.remove();
             syncDates();
+            addButton.disabled = false;
         });
 
-        row.appendChild(input);
+        row.appendChild(dateInput);
+        row.appendChild(categoryInput);
+        row.appendChild(serviceSelect);
         row.appendChild(remove);
         list.appendChild(row);
+
+        addButton.disabled = list.querySelectorAll(".previous-wash-date-row").length >= 5;
+        syncDates();
     }
 
-    addButton.addEventListener("click", function () {
-        addDateField("");
-    });
-
+    addButton.addEventListener("click", addDateField);
     list.innerHTML = "";
-    addDateField("");
-    syncDates();
+    addDateField();
 })();
 </script>
 

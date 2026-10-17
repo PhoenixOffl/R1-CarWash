@@ -767,7 +767,10 @@ def loyalty():
 
         return render_template(
             "loyalty/register.html",
-            cards=cards
+            cards=cards,
+            car_services=CAR_SERVICES,
+            car_packages=CAR_PACKAGES,
+            bike_packages=BIKE_PACKAGES
         )
     finally:
         connection.close()
@@ -872,6 +875,7 @@ def loyalty_customers():
 def register_loyalty_card():
     from datetime import date
     from calendar import monthrange
+    import json
 
     customer_name = request.form.get("customer_name", "").strip()
     customer_phone = request.form.get("customer_phone", "").strip()
@@ -886,6 +890,9 @@ def register_loyalty_card():
 
     previous_visit_dates_raw = request.form.get(
         "previous_visit_dates", ""
+    ).strip()
+    previous_visit_details_raw = request.form.get(
+        "previous_visit_details", ""
     ).strip()
 
     historical_reward_redeemed = (
@@ -909,7 +916,7 @@ def register_loyalty_card():
         return "Please complete all required fields.", 400
 
     allowed_categories = {
-        "Hatchback", "Sedan/LUV", "SUV/MUV", "Premium Cars"
+        "Hatchback", "Sedan/LUV", "SUV/MUV", "Premium Cars", "Bike"
     }
 
     if vehicle_category not in allowed_categories:
@@ -936,12 +943,47 @@ def register_loyalty_card():
     if expiry <= start:
         return "Expiry date must be after the start date.", 400
 
-    # Read and validate previous paid-wash dates.
+    # Parse each historical wash and validate its date, category and service.
+    try:
+        previous_visit_details = json.loads(
+            previous_visit_details_raw or "[]"
+        )
+    except (ValueError, TypeError):
+        return "Invalid historical wash details.", 400
+
+    if not isinstance(previous_visit_details, list):
+        return "Invalid historical wash details.", 400
+
+    if len(previous_visit_details) > 5:
+        return "Enter no more than five previous paid washes.", 400
+
+    if any(
+        not isinstance(item, dict)
+        or not isinstance(item.get("date"), str)
+        or not isinstance(item.get("vehicle_category"), str)
+        or not isinstance(item.get("service_name"), str)
+        for item in previous_visit_details
+    ):
+        return "Each historical wash needs a date, vehicle category and service/package.", 400
+
     previous_visit_dates = [
         item.strip()
         for item in previous_visit_dates_raw.splitlines()
         if item.strip()
     ]
+
+    detail_dates = [item["date"].strip() for item in previous_visit_details]
+
+    if previous_visit_dates != detail_dates:
+        return "Historical wash dates and details do not match. Review each entry.", 400
+
+    if any(
+        not item["date"].strip()
+        or not item["vehicle_category"].strip()
+        or not item["service_name"].strip()
+        for item in previous_visit_details
+    ):
+        return "Complete the date, vehicle category and service/package for every historical wash.", 400
 
     if len(previous_visit_dates) > 5:
         return "Enter no more than five previous paid-wash dates.", 400
@@ -953,6 +995,28 @@ def register_loyalty_card():
         ]
     except ValueError:
         return "Use YYYY-MM-DD for every previous paid-wash date.", 400
+
+    allowed_historical_categories = {
+        "Hatchback", "Sedan/LUV", "SUV/MUV", "Premium Cars", "Bike"
+    }
+
+    for item in previous_visit_details:
+        category = item["vehicle_category"].strip()
+        service_name = item["service_name"].strip()
+
+        if category not in allowed_historical_categories:
+            return "Invalid vehicle category in historical wash details.", 400
+
+        if category == "Bike":
+            valid_services = set(BIKE_PACKAGES.keys())
+        else:
+            valid_services = (
+                set(CAR_SERVICES.get(category, {}).keys())
+                | set(CAR_PACKAGES.get(category, {}).keys())
+            )
+
+        if service_name not in valid_services:
+            return "The selected historical service/package is not valid for its vehicle category.", 400
 
     if len(set(previous_visit_dates)) != len(previous_visit_dates):
         return "Duplicate previous wash dates are not allowed.", 400
@@ -1046,18 +1110,21 @@ def register_loyalty_card():
 
         card_id = cursor.lastrowid
 
-        # Record each verified historical paid wash separately.
-        for visit_date in previous_visit_dates:
+        # Record each verified historical paid wash without charging credits.
+        for visit_date, visit_detail in zip(
+            previous_visit_dates, previous_visit_details
+        ):
             connection.execute("""
                 INSERT INTO loyalty_visits (
                     loyalty_card_id, invoice_number, visit_date,
-                    visit_type, notes
+                    visit_type, notes, service_name
                 )
-                VALUES (?, NULL, ?, 'historical_paid', ?)
+                VALUES (?, NULL, ?, 'historical_paid', ?, ?)
             """, (
                 card_id,
                 visit_date.isoformat(),
-                "Verified historical paid wash."
+                "Verified historical paid wash.",
+                visit_detail["service_name"].strip()
             ))
 
         # Preserve the reward-redemption information without inventing

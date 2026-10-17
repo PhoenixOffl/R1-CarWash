@@ -176,6 +176,20 @@ def create_tables():
                 ADD COLUMN history_notes TEXT NOT NULL DEFAULT ''
             """)
 
+        # Safely add service names to existing loyalty visit history.
+        visit_columns = {
+            row["name"]
+            for row in connection.execute(
+                "PRAGMA table_info(loyalty_visits)"
+            ).fetchall()
+        }
+
+        if "service_name" not in visit_columns:
+            connection.execute("""
+                ALTER TABLE loyalty_visits
+                ADD COLUMN service_name TEXT NOT NULL DEFAULT ''
+            """)
+
         connection.commit()
 
     except Exception:
