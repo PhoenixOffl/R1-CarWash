@@ -872,6 +872,58 @@ def loyalty_invoices():
         connection.close()
 
 
+@app.route("/loyalty/customer/<int:card_id>")
+@login_required
+def loyalty_customer_details(card_id):
+    connection = get_connection()
+    try:
+        card = connection.execute("""
+            SELECT *
+            FROM loyalty_cards
+            WHERE id = ?
+        """, (card_id,)).fetchone()
+
+        if card is None:
+            return "Loyalty card not found", 404
+
+        visits = connection.execute("""
+            SELECT
+                v.visit_date,
+                v.visit_type,
+                v.invoice_number,
+                v.service_name,
+                v.notes,
+                i.grand_total AS invoice_amount,
+                i.payment_status AS invoice_status
+            FROM loyalty_visits v
+            LEFT JOIN invoices i
+                ON i.invoice_number = v.invoice_number
+            WHERE v.loyalty_card_id = ?
+            ORDER BY v.visit_date DESC, v.id DESC
+        """, (card_id,)).fetchall()
+
+        redemptions = connection.execute("""
+            SELECT
+                redemption_date,
+                redemption_type,
+                invoice_number,
+                vehicle_number,
+                service_name
+            FROM loyalty_redemptions
+            WHERE loyalty_card_id = ?
+            ORDER BY redemption_date DESC, invoice_number DESC
+        """, (card_id,)).fetchall()
+
+        return render_template(
+            "loyalty/customer_details.html",
+            card=card,
+            visits=visits,
+            redemptions=redemptions,
+            active_page="customers"
+        )
+    finally:
+        connection.close()
+
 @app.route("/loyalty/customers")
 @login_required
 def loyalty_customers():

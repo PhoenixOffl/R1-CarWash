@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -118,7 +118,7 @@
 <input id="loyaltyCustomerSearch" class="loyalty-search" type="search" placeholder="Search by customer, phone, card, vehicle or plan..." aria-label="Search loyalty customers">
 <div class="loyalty-table-wrap"><table class="loyalty-table">
 <thead><tr><th>Customer</th><th>Phone</th><th>Card</th><th>Vehicle</th><th>Category</th><th>Plan</th><th>Start</th><th>Expiry</th><th>Status</th><th>Prepaid credits</th></tr></thead><tbody>
-{% for card in cards %}<tr><td data-label="Customer">{{ card.customer_name }}</td><td data-label="Phone">{{ card.customer_phone }}</td><td data-label="Card">{{ card.card_number }}</td><td data-label="Vehicle">{{ card.vehicle_number }}</td><td data-label="Category">{{ card.vehicle_category }}</td><td data-label="Plan">{{ card.plan_type.replace('_', ' ')|title }}</td><td data-label="Start">{{ card.start_date }}</td><td data-label="Expiry">{{ card.expiry_date }}</td><td data-label="Status">{{ card.status|title }}</td><td data-label="Prepaid credits">{{ card.prepaid_credits_remaining if card.plan_type == 'prepaid' else 'â€”' }}</td></tr>
+{% for card in cards %}<tr><td data-label="Customer"><a href="{{ url_for('loyalty_customer_details', card_id=card.id) }}">{{ card.customer_name }}</a></td><td data-label="Phone">{{ card.customer_phone }}</td><td data-label="Card">{{ card.card_number }}</td><td data-label="Vehicle">{{ card.vehicle_number }}</td><td data-label="Category">{{ card.vehicle_category }}</td><td data-label="Plan">{{ card.plan_type.replace('_', ' ')|title }}</td><td data-label="Start">{{ card.start_date }}</td><td data-label="Expiry">{{ card.expiry_date }}</td><td data-label="Status">{{ card.status|title }}</td><td data-label="Prepaid credits">{{ card.prepaid_credits_remaining if card.plan_type == 'prepaid' else 'â€”' }}</td></tr>
 {% else %}<tr><td colspan="10" class="loyalty-empty">No loyalty customers registered yet.</td></tr>{% endfor %}
 </tbody></table></div>
 

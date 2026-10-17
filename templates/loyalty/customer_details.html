@@ -1,0 +1,139 @@
+﻿
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loyalty Customer Details | R1 Car Wash</title>
+<style>
+{% include "partials/loyalty_mobile_nav.css" %}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#f3f4f6;color:#171717;font-family:Arial,sans-serif}
+.page{max-width:1100px;margin:auto;background:#fff;padding:26px;border-radius:14px;box-shadow:0 4px 16px #0000000d}
+h1{margin:18px 0 6px;font-size:27px}
+.subtitle{color:#666;margin-bottom:22px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 24px}
+.nav a,.back{display:inline-block;padding:10px 14px;border-radius:8px;background:#171717;color:#fff;text-decoration:none;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.panel,.stat{border:1px solid #e5e7eb;border-radius:12px;padding:17px;background:#fff;min-width:0}
+.panel h2{font-size:18px;margin:0 0 16px}
+.label{display:block;color:#737373;font-size:12px;text-transform:uppercase;margin-bottom:5px}
+.value{font-weight:700;overflow-wrap:anywhere}
+.field{margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.stat strong{display:block;font-size:27px;margin-top:8px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e5e7eb;vertical-align:top}
+th{background:#f3f4f6;font-size:13px}
+.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#e5f6eb;color:#176b36;font-size:12px;font-weight:700}
+.muted{color:#737373}
+.section{margin-top:28px}
+@media(max-width:700px){
+ body{padding:10px 10px 90px}
+ .page{padding:17px 13px}
+ .grid{grid-template-columns:1fr 1fr}
+ .stats{grid-template-columns:1fr 1fr}
+ h1{font-size:23px}
+ .table-wrap{overflow:visible}
+ table,tbody,tr,td{display:block;width:100%}
+ thead{display:none}
+ tr{border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:12px}
+ td{border:0;padding:7px 0;overflow-wrap:anywhere}
+ td:before{content:attr(data-label);display:block;font-size:11px;color:#737373;text-transform:uppercase;margin-bottom:3px}
+}
+@media(max-width:420px){.grid,.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="page">
+    {% include "partials/loyalty_header.html" %}
+
+    <div class="nav">
+        <a href="{{ url_for('loyalty_customers') }}">â† Loyalty Customers</a>
+        <a href="{{ url_for('customer_details', phone=card.customer_phone) }}">Billing Customer Details</a>
+    </div>
+
+    <h1>{{ card.customer_name }}</h1>
+    <p class="subtitle">Dedicated loyalty card profile and wash history</p>
+
+    <section class="grid">
+        <div class="panel">
+            <h2>Customer Information</h2>
+            <div class="field"><span class="label">Customer name</span><span class="value">{{ card.customer_name }}</span></div>
+            <div class="field"><span class="label">Phone number</span><span class="value">{{ card.customer_phone }}</span></div>
+            <div class="field"><span class="label">Vehicle number</span><span class="value">{{ card.vehicle_number }}</span></div>
+            <div class="field"><span class="label">Vehicle category</span><span class="value">{{ card.vehicle_category }}</span></div>
+        </div>
+
+        <div class="panel">
+            <h2>Physical Loyalty Card</h2>
+            <div class="field"><span class="label">Card number</span><span class="value">{{ card.card_number }}</span></div>
+            <div class="field"><span class="label">Plan type</span><span class="value">{{ card.plan_type.replace('_', ' ')|title }}</span></div>
+            <div class="field"><span class="label">Status</span><span class="badge">{{ card.status|title }}</span></div>
+            <div class="field"><span class="label">Start date</span><span class="value">{{ card.start_date }}</span></div>
+            <div class="field"><span class="label">Expiry date</span><span class="value">{{ card.expiry_date }}</span></div>
+        </div>
+
+        <div class="panel">
+            <h2>Wash Progress</h2>
+            <div class="field">
+                <span class="label">Previous paid washes</span>
+                <span class="value">{{ card.previous_paid_visits }} / 5</span>
+            </div>
+            <div class="field">
+                <span class="label">Prepaid credits remaining</span>
+                <span class="value">{% if card.plan_type == 'prepaid' %}{{ card.prepaid_credits_remaining }}{% else %}Not applicable{% endif %}</span>
+            </div>
+            <p class="muted">Reward progress and prepaid credits are separate balances.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Loyalty Wash History</h2>
+        <p class="muted">Recorded visits for this physical card.</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Date</th><th>Service / Package</th><th>Visit type</th><th>Invoice</th><th>Amount</th></tr></thead>
+                <tbody>
+                {% for visit in visits %}
+                    <tr>
+                        <td data-label="Date">{{ visit.visit_date }}</td>
+                        <td data-label="Service / Package">{{ visit.service_name or 'Not recorded' }}</td>
+                        <td data-label="Visit type">{{ visit.visit_type.replace('_', ' ')|title }}</td>
+                        <td data-label="Invoice">{{ visit.invoice_number or 'â€”' }}{% if visit.invoice_status == 'CANCELLED' %} (Cancelled){% endif %}</td>
+                        <td data-label="Amount">{% if visit.invoice_number and visit.invoice_amount is not none and visit.invoice_status != 'CANCELLED' %}â‚¹{{ '%.2f'|format(visit.invoice_amount) }}{% else %}Not recorded{% endif %}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="muted">No wash history recorded for this card yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Prepaid & Reward Redemptions</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Date</th><th>Redemption type</th><th>Service</th><th>Vehicle</th><th>Invoice</th></tr></thead>
+                <tbody>
+                {% for item in redemptions %}
+                    <tr>
+                        <td data-label="Date">{{ item.redemption_date }}</td>
+                        <td data-label="Type">{{ item.redemption_type.replace('_', ' ')|title }}</td>
+                        <td data-label="Service">{{ item.service_name }}</td>
+                        <td data-label="Vehicle">{{ item.vehicle_number }}</td>
+                        <td data-label="Invoice">{{ item.invoice_number }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="muted">No redemptions recorded yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+{% include "partials/loyalty_mobile_nav.html" %}
+</body>
+</html>
