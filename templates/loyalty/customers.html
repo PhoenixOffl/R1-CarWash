@@ -107,6 +107,13 @@
   .loyalty-table tbody td.loyalty-empty { text-align:left; }
   .loyalty-table tbody td.loyalty-empty::before { content:none; }
 }
+
+@media (max-width: 600px) {
+  .loyalty-customer-row { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+  .loyalty-customer-row:active { transform: scale(.99); }
+  .loyalty-customer-row a { color: #171717; text-decoration: none; }
+  .loyalty-customer-row td:first-child { color: #d71920; }
+}
 </style>
 
 </head>
@@ -118,7 +125,7 @@
 <input id="loyaltyCustomerSearch" class="loyalty-search" type="search" placeholder="Search by customer, phone, card, vehicle or plan..." aria-label="Search loyalty customers">
 <div class="loyalty-table-wrap"><table class="loyalty-table">
 <thead><tr><th>Customer</th><th>Phone</th><th>Card</th><th>Vehicle</th><th>Category</th><th>Plan</th><th>Start</th><th>Expiry</th><th>Status</th><th>Prepaid credits</th></tr></thead><tbody>
-{% for card in cards %}<tr><td data-label="Customer"><a href="{{ url_for('loyalty_customer_details', card_id=card.id) }}">{{ card.customer_name }}</a></td><td data-label="Phone">{{ card.customer_phone }}</td><td data-label="Card">{{ card.card_number }}</td><td data-label="Vehicle">{{ card.vehicle_number }}</td><td data-label="Category">{{ card.vehicle_category }}</td><td data-label="Plan">{{ card.plan_type.replace('_', ' ')|title }}</td><td data-label="Start">{{ card.start_date }}</td><td data-label="Expiry">{{ card.expiry_date }}</td><td data-label="Status">{{ card.status|title }}</td><td data-label="Prepaid credits">{{ card.prepaid_credits_remaining if card.plan_type == 'prepaid' else 'â€”' }}</td></tr>
+{% for card in cards %}<tr class="loyalty-customer-row" data-href="{{ url_for('loyalty_customer_details', card_number=card.card_number) }}"><td data-label="Customer"><a href="{{ url_for('loyalty_customer_details', card_number=card.card_number) }}">{{ card.customer_name }}</a></td><td data-label="Phone">{{ card.customer_phone }}</td><td data-label="Card">{{ card.card_number }}</td><td data-label="Vehicle">{{ card.vehicle_number }}</td><td data-label="Category">{{ card.vehicle_category }}</td><td data-label="Plan">{{ card.plan_type.replace('_', ' ')|title }}</td><td data-label="Start">{{ card.start_date }}</td><td data-label="Expiry">{{ card.expiry_date }}</td><td data-label="Status">{{ card.status|title }}</td><td data-label="Prepaid credits">{{ card.prepaid_credits_remaining if card.plan_type == 'prepaid' else 'â€”' }}</td></tr>
 {% else %}<tr><td colspan="10" class="loyalty-empty">No loyalty customers registered yet.</td></tr>{% endfor %}
 </tbody></table></div>
 
@@ -130,6 +137,12 @@
 document.addEventListener("DOMContentLoaded", function () {
     const search = document.getElementById("loyaltyCustomerSearch");
     const rows = document.querySelectorAll(".loyalty-table tbody tr");
+    document.querySelectorAll(".loyalty-customer-row[data-href]").forEach(function (row) {
+        row.addEventListener("click", function (event) {
+            if (event.target.closest("a")) return;
+            window.location.href = row.dataset.href;
+        });
+    });
     if (!search) return;
 
     search.addEventListener("input", function () {
