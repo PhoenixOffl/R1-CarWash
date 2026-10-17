@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
 
@@ -778,6 +778,15 @@ h2::after {
                 name="customerPhone"
                 placeholder="Enter phone number">
 
+            <div id="customerLoyaltyIndicator"
+                 style="display:none;margin-top:8px;">
+                <span style="display:inline-block;background:#e5f6eb;color:#176b36;padding:5px 9px;border-radius:6px;font-size:12px;font-weight:700;">
+                    LC
+                </span>
+                <span id="customerLoyaltyDetails"
+                      style="margin-left:6px;font-size:12px;color:#176b36;"></span>
+            </div>
+
         </div>
 
 
@@ -1264,49 +1273,45 @@ function generateBill() {
 document
     .getElementById("customerPhone")
     .addEventListener("input", function () {
+        const phone = this.value.trim();
+        const indicator = document.getElementById("customerLoyaltyIndicator");
+        const details = document.getElementById("customerLoyaltyDetails");
 
+        // Hide stale customer/loyalty information while the number is incomplete.
+        indicator.style.display = "none";
+        details.textContent = "";
 
-        let phone =
-            this.value.trim();
-
-
-        if (phone.length !== 10) {
-
+        if (!/^\d{10}$/.test(phone)) {
             return;
-
         }
 
-
-        fetch("/customer-by-phone/" + phone)
-
-            .then(response =>
-                response.json()
-            )
-
+        fetch("/customer-by-phone/" + encodeURIComponent(phone))
+            .then(response => response.json())
             .then(data => {
-
-
-                if (data.found) {
-
-                    document
-                        .getElementById("customerName")
-                        .value =
-                        data.customer_name;
-
+                // Ignore results if the phone field changed during the request.
+                if (document.getElementById("customerPhone").value.trim() !== phone) {
+                    return;
                 }
 
+                if (!data.found) {
+                    return;
+                }
 
+                document.getElementById("customerName").value = data.customer_name;
+
+                if (data.has_loyalty && data.loyalty_card) {
+                    indicator.style.display = "block";
+
+                    const card = data.loyalty_card;
+                    details.textContent =
+                        card.card_number + " \u2022 " +
+                        card.plan_type.replaceAll("_", " ") +
+                        " \u2022 " + card.status;
+                }
             })
-
             .catch(error => {
-
-                console.log(
-                    "Customer lookup error:",
-                    error
-                );
-
+                console.log("Customer lookup error:", error);
             });
-
     });
 
 

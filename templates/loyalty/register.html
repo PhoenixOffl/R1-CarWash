@@ -531,6 +531,8 @@ table th {
                     <label for="card_number">Physical Card Number</label>
                     <input id="card_number" name="card_number"
                            type="text" placeholder="Enter physical card number"
+                           style="text-transform: uppercase;"
+                           oninput="this.value = this.value.toUpperCase()"
                            autocomplete="off" required maxlength="50">
                 </div>
 

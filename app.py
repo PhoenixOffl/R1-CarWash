@@ -186,25 +186,45 @@ def customer_by_phone(phone):
 
     connection = get_connection()
 
-    customer = connection.execute(
-        """
-        SELECT customer_name, customer_phone
-        FROM customers
-        WHERE customer_phone = ?
-        """,
-        (phone,)
-    ).fetchone()
+    try:
+        customer = connection.execute(
+            """
+            SELECT customer_name, customer_phone
+            FROM customers
+            WHERE customer_phone = ?
+            """,
+            (phone,)
+        ).fetchone()
 
-    connection.close()
+        if customer is None:
+            return {"found": False, "has_loyalty": False}
 
-    if customer is None:
-        return {"found": False}
+        loyalty_card = connection.execute(
+            """
+            SELECT card_number, plan_type, status, expiry_date
+            FROM loyalty_cards
+            WHERE customer_phone = ?
+            ORDER BY id DESC
+            LIMIT 1
+            """,
+            (phone,)
+        ).fetchone()
 
-    return {
-        "found": True,
-        "customer_name": customer["customer_name"],
-        "customer_phone": customer["customer_phone"]
-    }
+        card_info = dict(loyalty_card) if loyalty_card else None
+        if card_info and card_info["status"] == "active":
+            from datetime import date
+            if card_info["expiry_date"] < date.today().isoformat():
+                card_info["status"] = "expired"
+
+        return {
+            "found": True,
+            "customer_name": customer["customer_name"],
+            "customer_phone": customer["customer_phone"],
+            "has_loyalty": loyalty_card is not None,
+            "loyalty_card": card_info
+        }
+    finally:
+        connection.close()
 
 @app.route("/customer/<phone>")
 @login_required
@@ -855,7 +875,7 @@ def register_loyalty_card():
 
     customer_name = request.form.get("customer_name", "").strip()
     customer_phone = request.form.get("customer_phone", "").strip()
-    card_number = request.form.get("card_number", "").strip()
+    card_number = request.form.get("card_number", "").strip().upper()
     vehicle_number = request.form.get("vehicle_number", "").strip().upper()
     vehicle_category = request.form.get("vehicle_category", "").strip()
     plan_type = request.form.get("plan_type", "").strip()
@@ -872,12 +892,15 @@ def register_loyalty_card():
         request.form.get("historical_reward_redeemed") == "yes"
     )
 
-    try:
-        prepaid_credits_remaining = int(
-            request.form.get("prepaid_credits_remaining", "5")
-        )
-    except ValueError:
-        return "Remaining prepaid washes must be a whole number.", 400
+    if plan_type == "pay_per_wash":
+        prepaid_credits_remaining = 0
+    else:
+        try:
+            prepaid_credits_remaining = int(
+                request.form.get("prepaid_credits_remaining", "5")
+            )
+        except ValueError:
+            return "Remaining prepaid washes must be a whole number.", 400
 
     if not all([
         customer_name, customer_phone, card_number, vehicle_number,
@@ -946,9 +969,6 @@ def register_loyalty_card():
         return "Previous wash dates must fall within the card's valid dates and cannot be in the future.", 400
 
     # Previous paid-wash dates and reward history apply to both plans.
-
-    if plan_type == "pay_per_wash" and prepaid_credits_remaining != 5:
-        return "Prepaid credits apply only to the prepaid plan.", 400
 
     if historical_reward_redeemed and len(previous_visit_dates) != 5:
         return "Record five previous paid washes before marking the sixth-wash reward as redeemed.", 400
