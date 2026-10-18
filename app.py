@@ -919,7 +919,8 @@ def loyalty_customer_details(card_number):
             card=card,
             visits=visits,
             redemptions=redemptions,
-            active_page="customers"
+            active_page="customers",
+            loyalty_header_title="CUSTOMER DETAILS"
         )
     finally:
         connection.close()

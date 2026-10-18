@@ -5,44 +5,217 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loyalty Customer Details | R1 Car Wash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 {% include "partials/loyalty_mobile_nav.css" %}
-*{box-sizing:border-box}
-body{margin:0;padding:24px;background:#f3f4f6;color:#171717;font-family:Arial,sans-serif}
-.page{max-width:1100px;margin:auto;background:#fff;padding:26px;border-radius:14px;box-shadow:0 4px 16px #0000000d}
-h1{margin:18px 0 6px;font-size:27px}
-.subtitle{color:#666;margin-bottom:22px}
-.nav{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 24px}
-.nav a,.back{display:inline-block;padding:10px 14px;border-radius:8px;background:#171717;color:#fff;text-decoration:none;font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.panel,.stat{border:1px solid #e5e7eb;border-radius:12px;padding:17px;background:#fff;min-width:0}
-.panel h2{font-size:18px;margin:0 0 16px}
-.label{display:block;color:#737373;font-size:12px;text-transform:uppercase;margin-bottom:5px}
-.value{font-weight:700;overflow-wrap:anywhere}
-.field{margin-bottom:16px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
-.stat strong{display:block;font-size:27px;margin-top:8px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;margin-top:12px}
-th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e5e7eb;vertical-align:top}
-th{background:#f3f4f6;font-size:13px}
-.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#e5f6eb;color:#176b36;font-size:12px;font-weight:700}
-.muted{color:#737373}
-.section{margin-top:28px}
-@media(max-width:700px){
- body{padding:10px 10px 90px}
- .page{padding:17px 13px}
- .grid{grid-template-columns:1fr 1fr}
- .stats{grid-template-columns:1fr 1fr}
- h1{font-size:23px}
- .table-wrap{overflow:visible}
- table,tbody,tr,td{display:block;width:100%}
- thead{display:none}
- tr{border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:12px}
- td{border:0;padding:7px 0;overflow-wrap:anywhere}
- td:before{content:attr(data-label);display:block;font-size:11px;color:#737373;text-transform:uppercase;margin-bottom:3px}
+
+* {
+    box-sizing: border-box;
 }
-@media(max-width:420px){.grid,.stats{grid-template-columns:1fr}}
+
+body {
+    margin: 0;
+    padding: 12px;
+    background: #f2f2f2;
+    color: #171717;
+    font-family: "Montserrat", Arial, sans-serif;
+}
+
+.page {
+    max-width: 1200px;
+    margin: auto;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, .1);
+}
+
+.customer-profile-card {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 25px;
+    background: #fff;
+    border: 1px solid #e2e2e2;
+    border-top: 4px solid #d71920;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .06);
+}
+.page > h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.page > .subtitle {
+    margin: 0 0 20px;
+    color: #666;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 24px; }
+.nav a, .back { display: inline-block; padding: 10px 14px; border-radius: 7px; background: #111; color: white; text-decoration: none; font-weight: 700; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.panel, .stat { min-width: 0; padding: 15px; background: #f7f7f7; border: 0; border-radius: 8px; }
+.panel h2 { margin: 0 0 14px; font-size: 17px; font-weight: 800; }
+.label { display: block; margin-bottom: 7px; color: #777; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.value { display: block; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
+.field { margin-bottom: 12px; }
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.stat strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 23px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+}
+
+th,
+td {
+    padding: 12px 10px;
+    text-align: left;
+    border-bottom: 1px solid #e2e2e2;
+    vertical-align: top;
+}
+
+th {
+    background: #111;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+tbody tr:nth-child(even) {
+    background: #f7f7f7;
+}
+
+tbody tr:hover {
+    background: #f2f2f2;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #e5f6eb;
+    color: #176b36;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.muted {
+    color: #737373;
+}
+
+.section {
+    margin-top: 20px;
+}
+
+@media (max-width: 700px) {
+    body {
+        padding: 8px 8px 90px;
+    }
+
+    .page {
+        padding: 16px;
+        border-radius: 10px;
+    }
+
+    .customer-profile-card {
+        padding: 17px;
+        border-radius: 12px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .panel,
+    .stat {
+        padding: 10px;
+    }
+
+    .panel h2 {
+        font-size: 15px;
+        margin-bottom: 10px;
+    }
+
+    .field {
+        margin-bottom: 9px;
+    }
+
+    .stat strong {
+        font-size: 19px;
+    }
+
+    h1 {
+        font-size: 21px;
+    }
+
+    .table-wrap {
+        overflow: visible;
+    }
+
+    table,
+    tbody,
+    tr,
+    td {
+        display: block;
+        width: 100%;
+    }
+
+    thead {
+        display: none;
+    }
+
+    tr {
+        margin-bottom: 10px;
+        padding: 9px 11px;
+        background: #fff;
+        border: 1px solid #e2e2e2;
+        border-radius: 9px;
+    }
+
+    td {
+        padding: 7px 0;
+        border: 0;
+        overflow-wrap: anywhere;
+    }
+
+    td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 3px;
+        color: #777;
+        font-size: 11px;
+        text-transform: uppercase;
+    }
+}
+
 </style>
 </head>
 <body>
@@ -50,14 +223,15 @@ th{background:#f3f4f6;font-size:13px}
     {% include "partials/loyalty_header.html" %}
 
     <div class="nav">
-        <a href="{{ url_for('loyalty_customers') }}">â† Loyalty Customers</a>
+        <a href="{{ url_for('loyalty_customers') }}">&#8592; Loyalty Customers</a>
         <a href="{{ url_for('customer_details', phone=card.customer_phone) }}">Billing Customer Details</a>
     </div>
 
     <h1>{{ card.customer_name }}</h1>
     <p class="subtitle">Dedicated loyalty card profile and wash history</p>
 
-    <section class="grid">
+        <div class="customer-profile-card">
+            <section class="grid">
         <div class="panel">
             <h2>Customer Information</h2>
             <div class="field"><span class="label">Customer name</span><span class="value">{{ card.customer_name }}</span></div>
@@ -88,6 +262,7 @@ th{background:#f3f4f6;font-size:13px}
             <p class="muted">Reward progress and prepaid credits are separate balances.</p>
         </div>
     </section>
+    </div>
 
     <section class="section">
         <h2>Loyalty Wash History</h2>
@@ -101,8 +276,8 @@ th{background:#f3f4f6;font-size:13px}
                         <td data-label="Date">{{ visit.visit_date }}</td>
                         <td data-label="Service / Package">{{ visit.service_name or 'Not recorded' }}</td>
                         <td data-label="Visit type">{{ visit.visit_type.replace('_', ' ')|title }}</td>
-                        <td data-label="Invoice">{{ visit.invoice_number or 'â€”' }}{% if visit.invoice_status == 'CANCELLED' %} (Cancelled){% endif %}</td>
-                        <td data-label="Amount">{% if visit.invoice_number and visit.invoice_amount is not none and visit.invoice_status != 'CANCELLED' %}â‚¹{{ '%.2f'|format(visit.invoice_amount) }}{% else %}Not recorded{% endif %}</td>
+                        <td data-label="Invoice">{{ visit.invoice_number or '&#8212;' }}{% if visit.invoice_status == 'CANCELLED' %} (Cancelled){% endif %}</td>
+                        <td data-label="Amount">{% if visit.invoice_number and visit.invoice_amount is not none and visit.invoice_status != 'CANCELLED' %}&#8377;{{ '%.2f'|format(visit.invoice_amount) }}{% else %}Not recorded{% endif %}</td>
                     </tr>
                 {% else %}
                     <tr><td colspan="5" class="muted">No wash history recorded for this card yet.</td></tr>
@@ -132,6 +307,7 @@ th{background:#f3f4f6;font-size:13px}
                 </tbody>
             </table>
         </div>
+
     </section>
 </main>
 {% include "partials/loyalty_mobile_nav.html" %}
