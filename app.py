@@ -1,5 +1,5 @@
-import os
-
+﻿import os
+import re
 from flask import Flask, render_template, request, redirect, send_file, url_for
 from database import create_tables, get_connection
 from pricing import CAR_SERVICES, CAR_PACKAGES, BIKE_PACKAGES
@@ -199,9 +199,9 @@ def customers():
 @app.route("/customer-by-phone/<phone>")
 @login_required
 def customer_by_phone(phone):
+    from datetime import date
 
     connection = get_connection()
-
     try:
         customer = connection.execute(
             """
@@ -213,31 +213,37 @@ def customer_by_phone(phone):
         ).fetchone()
 
         if customer is None:
-            return {"found": False, "has_loyalty": False}
+            return {"found": False, "has_loyalty": False, "loyalty_cards": []}
 
-        loyalty_card = connection.execute(
+        cards = connection.execute(
             """
-            SELECT card_number, plan_type, status, expiry_date
+            SELECT id, card_number, plan_type, status, expiry_date,
+                   start_date, vehicle_number, vehicle_category,
+                   prepaid_credits_remaining, previous_paid_visits
             FROM loyalty_cards
             WHERE customer_phone = ?
             ORDER BY id DESC
-            LIMIT 1
             """,
             (phone,)
-        ).fetchone()
+        ).fetchall()
 
-        card_info = dict(loyalty_card) if loyalty_card else None
-        if card_info and card_info["status"] == "active":
-            from datetime import date
-            if card_info["expiry_date"] < date.today().isoformat():
-                card_info["status"] = "expired"
+        card_list = []
+        today = date.today().isoformat()
+        for row in cards:
+            card = dict(row)
+            if card["status"] == "active" and (
+                card["expiry_date"] < today or card["start_date"] > today
+            ):
+                card["status"] = "expired"
+            card_list.append(card)
 
         return {
             "found": True,
             "customer_name": customer["customer_name"],
             "customer_phone": customer["customer_phone"],
-            "has_loyalty": loyalty_card is not None,
-            "loyalty_card": card_info
+            "has_loyalty": bool(card_list),
+            "loyalty_cards": card_list,
+            "loyalty_card": card_list[0] if card_list else None
         }
     finally:
         connection.close()
@@ -324,6 +330,23 @@ def delete_invoice(invoice_number):
 
     connection = get_connection()
 
+    linked_loyalty = connection.execute(
+        """
+        SELECT 1 FROM loyalty_visits WHERE invoice_number = ?
+        UNION ALL
+        SELECT 1 FROM loyalty_redemptions WHERE invoice_number = ?
+        LIMIT 1
+        """,
+        (invoice_number, invoice_number)
+    ).fetchone()
+    if linked_loyalty:
+        connection.close()
+        return (
+            "This invoice has loyalty activity. Cancellation is blocked "
+            "until loyalty reversal support is available.",
+            409
+        )
+
     connection.execute(
         """
         UPDATE invoices
@@ -388,6 +411,7 @@ def view_invoice(invoice_number):
         price=invoice["price"],
         discount=invoice["discount"],
         subtotal=invoice["price"],
+        loyalty_credit=invoice["loyalty_credit"] if "loyalty_credit" in invoice.keys() else 0,
         grand_total=invoice["grand_total"],
         payment_received=invoice["payment_received"],
         balance_due=invoice["balance_due"],
@@ -412,6 +436,23 @@ def edit_invoice(invoice_number):
     if invoice["payment_status"] == "CANCELLED":
         connection.close()
         return redirect("/invoice/" + invoice_number)
+
+    linked_loyalty = connection.execute(
+        """
+        SELECT 1 FROM loyalty_visits WHERE invoice_number = ?
+        UNION ALL
+        SELECT 1 FROM loyalty_redemptions WHERE invoice_number = ?
+        LIMIT 1
+        """,
+        (invoice_number, invoice_number)
+    ).fetchone()
+    if linked_loyalty:
+        connection.close()
+        return (
+            "This invoice has loyalty activity. Editing is blocked until "
+            "loyalty reversal support is available.",
+            409
+        )
 
     service_items = connection.execute(
         """
@@ -622,7 +663,7 @@ def generate_bill():
                 return f"Invalid price for {service_name}.", 400
         else:
             # Use the official price when available.
-            # An unlisted service with no price defaults to ₹0.
+            # An unlisted service with no price defaults to â‚¹0.
             item_price = float(official_prices.get(service_name, 0))
 
         if item_price < 0:
@@ -638,9 +679,12 @@ def generate_bill():
     if not service_items:
         return "Please select at least one service or package.", 400
 
-    # Discounts may reduce the invoice to ₹0.
+    # Discounts may reduce the invoice to â‚¹0. Loyalty credit is applied
+    # only after validating the registered card inside the DB transaction.
     discount = min(discount, subtotal)
-    grand_total = round(subtotal - discount, 2)
+    pre_loyalty_total = round(subtotal - discount, 2)
+    loyalty_credit = 0.0
+    grand_total = pre_loyalty_total
 
     # Payment cannot exceed the final invoice total.
     payment_received = min(payment_received, grand_total)
@@ -661,6 +705,52 @@ def generate_bill():
     connection = get_connection()
 
     try:
+        # Resolve loyalty card by explicit ID and validate its owner, vehicle,
+        # status and dates. A mismatched card is never applied to this invoice.
+        from datetime import date
+        loyalty_card = None
+        loyalty_card_id_raw = request.form.get("loyaltyCardId", "").strip()
+        if loyalty_card_id_raw.isdigit() and customer_phone:
+            candidate = connection.execute(
+                """
+                SELECT * FROM loyalty_cards
+                WHERE id = ? AND customer_phone = ?
+                """,
+                (int(loyalty_card_id_raw), customer_phone)
+            ).fetchone()
+            if candidate:
+                normalize_vehicle = lambda value: re.sub(
+                    r"[^A-Z0-9]", "", (value or "").upper()
+                )
+                vehicle_matches = (
+                    candidate["vehicle_category"] == vehicle
+                    and normalize_vehicle(candidate["vehicle_number"])
+                    == normalize_vehicle(vehicle_number)
+                )
+                date_valid = (
+                    candidate["start_date"] <= date.today().isoformat()
+                    and candidate["expiry_date"] >= date.today().isoformat()
+                )
+                if (
+                    candidate["status"] == "active"
+                    and date_valid
+                    and vehicle_matches
+                ):
+                    loyalty_card = candidate
+
+        if loyalty_card and loyalty_card["plan_type"] == "prepaid":
+            if int(loyalty_card["prepaid_credits_remaining"]) > 0:
+                loyalty_credit = pre_loyalty_total
+                grand_total = round(pre_loyalty_total - loyalty_credit, 2)
+        payment_received = min(payment_received, grand_total)
+        balance_due = round(grand_total - payment_received, 2)
+        if balance_due <= 0:
+            payment_status = "PAID"
+        elif payment_received > 0:
+            payment_status = "PARTIALLY PAID"
+        else:
+            payment_status = "UNPAID"
+
         # Save or update the customer.
         if customer_phone:
             connection.execute(
@@ -698,9 +788,10 @@ def generate_bill():
                 payment_received,
                 balance_due,
                 payment_method,
-                payment_status
+                payment_status,
+                loyalty_credit
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 invoice_number,
@@ -717,10 +808,11 @@ def generate_bill():
                 balance_due,
                 payment,
                 payment_status,
+                loyalty_credit,
             ),
         )
 
-        # Save the actual prices charged on this invoice.
+        # Save the actual regular prices charged on this invoice.
         for item in service_items:
             connection.execute(
                 """
@@ -738,6 +830,67 @@ def generate_bill():
                     item["price"],
                     1,
                 ),
+            )
+
+        # Apply prepaid credit exactly once, or record a fully paid pay-per-wash.
+        # Unique invoice_number constraints prevent duplicate loyalty progress.
+        if loyalty_card and loyalty_card["plan_type"] == "prepaid" and loyalty_credit > 0:
+            connection.execute(
+                """
+                UPDATE loyalty_cards
+                SET prepaid_credits_remaining = prepaid_credits_remaining - 1
+                WHERE id = ? AND prepaid_credits_remaining > 0
+                """,
+                (loyalty_card["id"],)
+            )
+            connection.execute(
+                """
+                INSERT INTO loyalty_visits
+                    (loyalty_card_id, invoice_number, visit_date, visit_type,
+                     notes, service_name)
+                VALUES (?, ?, ?, 'prepaid', ?, ?)
+                """,
+                (
+                    loyalty_card["id"], invoice_number, invoice_date,
+                    "Prepaid loyalty credit applied",
+                    service
+                )
+            )
+            connection.execute(
+                """
+                INSERT INTO loyalty_redemptions
+                    (loyalty_card_id, invoice_number, redemption_type,
+                     redemption_date, vehicle_number, service_name)
+                VALUES (?, ?, 'prepaid', ?, ?, ?)
+                """,
+                (loyalty_card["id"], invoice_number, invoice_date,
+                 vehicle_number, service)
+            )
+        elif (
+            loyalty_card
+            and loyalty_card["plan_type"] == "pay_per_wash"
+            and payment_status == "PAID"
+        ):
+            connection.execute(
+                """
+                INSERT INTO loyalty_visits
+                    (loyalty_card_id, invoice_number, visit_date, visit_type,
+                     notes, service_name)
+                VALUES (?, ?, ?, 'paid', ?, ?)
+                """,
+                (
+                    loyalty_card["id"], invoice_number, invoice_date,
+                    "Fully paid loyalty wash",
+                    service
+                )
+            )
+            connection.execute(
+                """
+                UPDATE loyalty_cards
+                SET previous_paid_visits = previous_paid_visits + 1
+                WHERE id = ?
+                """,
+                (loyalty_card["id"],)
             )
 
         connection.commit()
@@ -763,6 +916,7 @@ def generate_bill():
         price=price,
         discount=discount,
         subtotal=price,
+        loyalty_credit=loyalty_credit,
         grand_total=grand_total,
         payment_received=payment_received,
         balance_due=balance_due,

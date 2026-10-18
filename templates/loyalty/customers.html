@@ -114,6 +114,87 @@
   .loyalty-customer-row a { color: #171717; text-decoration: none; }
   .loyalty-customer-row td:first-child { color: #d71920; }
 }
+
+/* Compact loyalty customer cards */
+.loyalty-customer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 14px;
+    margin-top: 16px;
+}
+.loyalty-customer-card {
+    display: block;
+    min-width: 0;
+    padding: 18px;
+    background: #fff;
+    color: #222;
+    text-decoration: none;
+    border: 1px solid #e5e7eb;
+    border-top: 4px solid #d71920;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.05);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.loyalty-customer-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(0,0,0,.09);
+}
+.customer-card-top, .customer-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+.customer-card-identity { min-width: 0; }
+.customer-card-identity h3 {
+    margin: 0 0 5px;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+.customer-card-identity > span,
+.customer-card-main > div > span {
+    color: #6b7280;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.customer-card-status {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #f3f4f6;
+    font-size: 12px;
+    font-weight: 700;
+}
+.status-active { background: #e5f6eb; color: #176b36; }
+.status-expired, .status-cancelled { background: #fee2e2; color: #991b1b; }
+.customer-card-main {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+    margin: 20px 0;
+}
+.customer-card-main > div { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.customer-card-main small {
+    color: #777;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .06em;
+}
+.customer-card-main strong { font-size: 14px; overflow-wrap: anywhere; }
+.customer-card-footer {
+    align-items: center;
+    border-top: 1px solid #eee;
+    padding-top: 13px;
+    color: #666;
+    font-size: 12px;
+}
+.customer-card-arrow { color: #c71920; font-weight: 700; }
+.loyalty-customer-card[hidden] { display: none !important; }
+@media (max-width: 600px) {
+    .loyalty-customer-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .loyalty-customer-card { padding: 15px; }
+}
+
 </style>
 
 </head>
@@ -123,11 +204,55 @@
 {% include "partials/loyalty_header.html" %}
 
 <input id="loyaltyCustomerSearch" class="loyalty-search" type="search" placeholder="Search by customer, phone, card, vehicle or plan..." aria-label="Search loyalty customers">
-<div class="loyalty-table-wrap"><table class="loyalty-table">
-<thead><tr><th>Customer</th><th>Phone</th><th>Card</th><th>Vehicle</th><th>Category</th><th>Plan</th><th>Start</th><th>Expiry</th><th>Status</th><th>Prepaid credits</th></tr></thead><tbody>
-{% for card in cards %}<tr class="loyalty-customer-row" data-href="{{ url_for('loyalty_customer_details', card_number=card.card_number) }}"><td data-label="Customer"><a href="{{ url_for('loyalty_customer_details', card_number=card.card_number) }}">{{ card.customer_name }}</a></td><td data-label="Phone">{{ card.customer_phone }}</td><td data-label="Card">{{ card.card_number }}</td><td data-label="Vehicle">{{ card.vehicle_number }}</td><td data-label="Category">{{ card.vehicle_category }}</td><td data-label="Plan">{{ card.plan_type.replace('_', ' ')|title }}</td><td data-label="Start">{{ card.start_date }}</td><td data-label="Expiry">{{ card.expiry_date }}</td><td data-label="Status">{{ card.status|title }}</td><td data-label="Prepaid credits">{{ card.prepaid_credits_remaining if card.plan_type == 'prepaid' else 'â€”' }}</td></tr>
-{% else %}<tr><td colspan="10" class="loyalty-empty">No loyalty customers registered yet.</td></tr>{% endfor %}
-</tbody></table></div>
+<div class="loyalty-customer-grid">
+{% for card in cards %}
+<a class="loyalty-customer-card"
+   href="{{ url_for('loyalty_customer_details', card_number=card.card_number) }}"
+   data-search="{{ (card.customer_name ~ ' ' ~ card.customer_phone ~ ' ' ~ card.card_number ~ ' ' ~ (card.vehicle_number or '') ~ ' ' ~ (card.vehicle_category or '') ~ ' ' ~ card.plan_type ~ ' ' ~ card.status)|lower }}">
+    <div class="customer-card-top">
+        <div class="customer-card-identity">
+            <h3>{{ card.customer_name }}</h3>
+            <span>{{ card.customer_phone }}</span>
+        </div>
+        <span class="customer-card-status status-{{ card.status|lower }}">
+            {{ card.status|title }}
+        </span>
+    </div>
+    <div class="customer-card-main">
+        <div>
+            <small>PHYSICAL CARD</small>
+            <strong>{{ card.card_number }}</strong>
+        </div>
+        <div>
+            <small>PLAN</small>
+            <strong>{{ card.plan_type.replace('_', ' ')|title }}</strong>
+        </div>
+        <div>
+            <small>VEHICLE</small>
+            <strong>{{ card.vehicle_number or 'Not provided' }}</strong>
+            <span>{{ card.vehicle_category or 'Category not set' }}</span>
+        </div>
+        {% if card.plan_type == 'prepaid' %}
+        <div>
+            <small>CREDITS LEFT</small>
+            <strong>{{ card.prepaid_credits_remaining }}</strong>
+        </div>
+        {% else %}
+        <div>
+            <small>PAID WASHES</small>
+            <strong>{{ card.previous_paid_visits or 0 }} / 5</strong>
+        </div>
+        {% endif %}
+    </div>
+    <div class="customer-card-footer">
+        <span>Expires {{ card.expiry_date or 'Not set' }}</span>
+        <span class="customer-card-arrow">View customer &rarr;</span>
+    </div>
+</a>
+{% else %}
+<p class="loyalty-empty">No loyalty customers registered yet.</p>
+{% endfor %}
+</div>
 
 </div>
 

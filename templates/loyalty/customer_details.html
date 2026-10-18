@@ -519,8 +519,8 @@ tbody tr {
                         <td data-label="Date">{{ visit.visit_date }}</td>
                         <td data-label="Service / Package">{{ visit.service_name or 'Not recorded' }}</td>
                         <td data-label="Visit type">{{ visit.visit_type.replace('_', ' ')|title }}</td>
-                        <td data-label="Invoice">{{ visit.invoice_number or '&#8212;' }}{% if visit.invoice_status == 'CANCELLED' %} (Cancelled){% endif %}</td>
-                        <td data-label="Amount">{% if visit.invoice_number and visit.invoice_amount is not none and visit.invoice_status != 'CANCELLED' %}&#8377;{{ '%.2f'|format(visit.invoice_amount) }}{% else %}Not recorded{% endif %}</td>
+                        <td data-label="Invoice">{{ visit.invoice_number or '?' }}{% if visit.invoice_status == 'CANCELLED' %} (Cancelled){% endif %}</td>
+                        <td data-label="Amount">{% if visit.invoice_number and visit.invoice_amount is not none and visit.invoice_status != 'CANCELLED' %}&#8377;{{ '%.2f'|format(visit.invoice_amount) }}{% elif visit.visit_type == 'historical_paid' %}Historical visit ? amount unavailable{% else %}Not recorded{% endif %}</td>
                     </tr>
                 {% else %}
                     <tr><td colspan="5" class="muted">No wash history recorded for this card yet.</td></tr>

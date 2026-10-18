@@ -817,6 +817,13 @@
             </div>
 
 
+            {% if loyalty_credit|default(0) > 0 %}
+            <div class="total-row">
+                <span>Prepaid loyalty credit</span>
+                <strong>− ₹{{ "%.0f"|format(loyalty_credit) }}</strong>
+            </div>
+            {% endif %}
+
             <div class="total-row grand-total">
 
                 <span>TOTAL</span>

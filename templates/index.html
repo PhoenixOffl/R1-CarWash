@@ -778,6 +778,7 @@ h2::after {
                 name="customerPhone"
                 placeholder="Enter phone number">
 
+            <input type="hidden" id="loyaltyCardId" name="loyaltyCardId" value="">
             <div id="customerLoyaltyIndicator"
                  style="display:none;margin-top:8px;">
                 <span style="display:inline-block;background:#e5f6eb;color:#176b36;padding:5px 9px;border-radius:6px;font-size:12px;font-weight:700;">
@@ -1276,42 +1277,60 @@ document
         const phone = this.value.trim();
         const indicator = document.getElementById("customerLoyaltyIndicator");
         const details = document.getElementById("customerLoyaltyDetails");
+        const cardInput = document.getElementById("loyaltyCardId");
 
-        // Hide stale customer/loyalty information while the number is incomplete.
         indicator.style.display = "none";
         details.textContent = "";
+        cardInput.value = "";
 
-        if (!/^\d{10}$/.test(phone)) {
-            return;
-        }
+        if (!/^\d{10}$/.test(phone)) return;
 
         fetch("/customer-by-phone/" + encodeURIComponent(phone))
             .then(response => response.json())
             .then(data => {
-                // Ignore results if the phone field changed during the request.
-                if (document.getElementById("customerPhone").value.trim() !== phone) {
-                    return;
+                if (document.getElementById("customerPhone").value.trim() !== phone) return;
+                if (!data.found) return;
+
+                document.getElementById("customerName").value = data.customer_name || "";
+
+                const cards = Array.isArray(data.loyalty_cards)
+                    ? data.loyalty_cards
+                    : (data.loyalty_card ? [data.loyalty_card] : []);
+
+                if (!cards.length) return;
+
+                indicator.style.display = "block";
+                details.textContent = "";
+                const card = cards.find(item =>
+                    item.status === "active" &&
+                    item.plan_type === "prepaid"
+                ) || cards.find(item => item.status === "active");
+
+                if (card) {
+                    cardInput.value = String(card.id);
+                }
+                if (card) {
+                    const vehicleNumber = document.getElementById("vehicleNumber");
+                    const vehicleSelect = document.getElementById("vehicle");
+
+                    if (vehicleNumber && card.vehicle_number) {
+                        vehicleNumber.value = card.vehicle_number;
+                    }
+
+                    if (vehicleSelect && card.vehicle_category) {
+                        const option = Array.from(vehicleSelect.options).find(item =>
+                            item.value === card.vehicle_category ||
+                            item.textContent.trim() === card.vehicle_category
+                        );
+                        if (option) {
+                            vehicleSelect.value = option.value;
+                            updateServiceOptions();
+                        }
+                    }
                 }
 
-                if (!data.found) {
-                    return;
-                }
-
-                document.getElementById("customerName").value = data.customer_name;
-
-                if (data.has_loyalty && data.loyalty_card) {
-                    indicator.style.display = "block";
-
-                    const card = data.loyalty_card;
-                    details.textContent =
-                        card.card_number + " \u2022 " +
-                        card.plan_type.replaceAll("_", " ") +
-                        " \u2022 " + card.status;
-                }
             })
-            .catch(error => {
-                console.log("Customer lookup error:", error);
-            });
+            .catch(error => console.log("Customer lookup error:", error));
     });
 
 

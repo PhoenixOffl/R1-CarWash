@@ -1,7 +1,7 @@
 import sqlite3
+import os
 
-DATABASE = "r1_carwash.db"
-
+DATABASE = os.environ.get("R1_DATABASE", "r1_carwash.db")
 
 def get_connection():
     connection = sqlite3.connect(DATABASE)
@@ -30,7 +30,8 @@ def create_tables():
                 payment_received REAL NOT NULL DEFAULT 0,
                 balance_due REAL NOT NULL DEFAULT 0,
                 payment_method TEXT NOT NULL,
-                payment_status TEXT NOT NULL
+                payment_status TEXT NOT NULL,
+                loyalty_credit REAL NOT NULL DEFAULT 0
             )
         """)
 
@@ -162,7 +163,20 @@ def create_tables():
             )
         """)
 
-                # Safely add history_notes to existing loyalty databases
+                # Safely add prepaid loyalty credit to existing invoices.
+        invoice_columns = {
+            row["name"]
+            for row in connection.execute(
+                "PRAGMA table_info(invoices)"
+            ).fetchall()
+        }
+        if "loyalty_credit" not in invoice_columns:
+            connection.execute("""
+                ALTER TABLE invoices
+                ADD COLUMN loyalty_credit REAL NOT NULL DEFAULT 0
+            """)
+
+        # Safely add history_notes to existing loyalty databases
         loyalty_columns = {
             row["name"]
             for row in connection.execute(
