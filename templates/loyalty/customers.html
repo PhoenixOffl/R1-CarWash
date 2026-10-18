@@ -261,20 +261,16 @@
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     const search = document.getElementById("loyaltyCustomerSearch");
-    const rows = document.querySelectorAll(".loyalty-table tbody tr");
-    document.querySelectorAll(".loyalty-customer-row[data-href]").forEach(function (row) {
-        row.addEventListener("click", function (event) {
-            if (event.target.closest("a")) return;
-            window.location.href = row.dataset.href;
-        });
-    });
+    const cards = document.querySelectorAll(".loyalty-customer-card");
+
     if (!search) return;
 
     search.addEventListener("input", function () {
         const query = search.value.trim().toLowerCase();
-        rows.forEach(function (row) {
-            if (row.querySelector(".loyalty-empty")) return;
-            row.style.display = row.textContent.toLowerCase().includes(query) ? "" : "none";
+
+        cards.forEach(function (card) {
+            const searchableText = card.dataset.search || card.textContent.toLowerCase();
+            card.hidden = !searchableText.includes(query);
         });
     });
 });

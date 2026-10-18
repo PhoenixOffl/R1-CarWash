@@ -1,4 +1,4 @@
-﻿
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -447,12 +447,7 @@ tbody tr {
 <main class="page">
     {% include "partials/loyalty_header.html" %}
 
-    <div class="nav">
-        <a href="{{ url_for('loyalty_customers') }}">&#8592; Loyalty Customers</a>
-        <a href="{{ url_for('customer_details', phone=card.customer_phone) }}">Billing Customer Details</a>
-    </div>
-
-    <h1>{{ card.customer_name }}</h1>
+<h1>{{ card.customer_name }}</h1>
     <p class="subtitle">Dedicated loyalty card profile and wash history</p>
 
         <div class="customer-profile-card">
@@ -492,7 +487,7 @@ tbody tr {
                 </div>
                 <p class="progress-caption">
                     {% if progress >= 5 %}
-                        Reward qualified ? check redemption status.
+                        Reward qualified — check redemption status.
                     {% else %}
                         {{ progress }} of 5 paid washes completed
                     {% endif %}
