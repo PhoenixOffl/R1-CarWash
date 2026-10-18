@@ -33,14 +33,14 @@ body {
 }
 
 .customer-profile-card {
-    max-width: 850px;
+    max-width: 1000px;
     margin: 0 auto;
-    padding: 25px;
+    padding: 22px;
     background: #fff;
     border: 1px solid #e2e2e2;
     border-top: 4px solid #d71920;
-    border-radius: 12px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .06);
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .05);
 }
 .page > h1 {
     margin: 0 0 8px;
@@ -63,6 +63,43 @@ body {
 .label { display: block; margin-bottom: 7px; color: #777; font-size: 12px; font-weight: 700; text-transform: uppercase; }
 .value { display: block; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
 .field { margin-bottom: 12px; }
+
+.loyalty-progress {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 12px;
+}
+
+.loyalty-progress-segment {
+    height: 8px;
+    border-radius: 20px;
+    background: #e5e5e5;
+}
+
+.loyalty-progress-segment.is-complete {
+    background: #d71920;
+}
+
+.prepaid-credit-field {
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 9px;
+}
+
+.prepaid-credit-value {
+    color: #d71920;
+    font-size: 20px;
+}
+
+.progress-caption {
+    margin: 7px 0 0;
+    color: #737373;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
 
 .stats {
     display: grid;
@@ -129,6 +166,26 @@ tbody tr:hover {
     margin-top: 20px;
 }
 
+/* Loyalty history cards */
+.section > h2 {
+    margin: 0 0 8px;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.section > .muted {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.table-wrap {
+    margin-top: 14px;
+}
+
+tbody tr {
+    transition: background .15s ease;
+}
+
 @media (max-width: 700px) {
     body {
         padding: 8px 8px 90px;
@@ -140,13 +197,94 @@ tbody tr:hover {
     }
 
     .customer-profile-card {
-        padding: 17px;
+        padding: 14px;
+        margin-top: 4px;
         border-radius: 12px;
     }
 
+    /* Compact customer and loyalty information */
+    .customer-profile-card {
+        padding: 12px;
+    }
+
     .grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
+        align-items: start;
+    }
+
+    .grid .panel {
+        padding: 12px;
+        min-width: 0;
+    }
+
+    .grid .wash-progress-panel {
+        grid-column: 1 / -1;
+    }
+
+    .wash-progress-panel .field {
+        max-width: 100%;
+    }
+
+    .wash-progress-panel .loyalty-progress {
+        max-width: 100%;
+    }
+
+    .wash-progress-panel .prepaid-credit-field {
+        max-width: 100%;
+    }
+
+    /* Align the three information cards consistently */
+    .grid {
+        align-items: start;
+    }
+
+    .grid .panel {
+        height: auto;
+        align-self: start;
+    }
+
+    .grid .panel h2 {
+        min-height: 0;
+        display: block;
+    }
+
+    .grid .panel .field:last-child {
+        margin-bottom: 0;
+    }
+
+    .grid .panel .muted {
+        margin-bottom: 0;
+    }
+
+    .grid .panel h2 {
+        font-size: 14px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .grid .field {
+        margin-bottom: 12px;
+    }
+
+    .grid .value {
+        font-size: 14px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .grid .label {
+        font-size: 10px;
+        line-height: 1.4;
+    }
+
+    .grid .muted {
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .grid .badge {
+        font-size: 11px;
     }
 
     .stats {
@@ -214,6 +352,93 @@ tbody tr:hover {
         font-size: 11px;
         text-transform: uppercase;
     }
+    .panel,
+    .stat {
+        padding: 13px;
+        border: 1px solid #ededed;
+        border-radius: 11px;
+    }
+
+    .panel h2 {
+        font-size: 16px;
+        margin-bottom: 13px;
+    }
+
+    .label {
+        font-size: 11px;
+        margin-bottom: 5px;
+        letter-spacing: .2px;
+    }
+
+    .value {
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+    .field:last-child {
+        margin-bottom: 0;
+    }
+
+    .section {
+        margin-top: 24px;
+    }
+
+    .section > h2 {
+        font-size: 18px;
+        line-height: 1.4;
+    }
+
+    /* Keep empty history states compact */
+    .table-wrap tbody tr:has(td[colspan]) {
+        padding: 12px 14px;
+        min-height: 0;
+    }
+
+    .table-wrap tbody tr:has(td[colspan]) td {
+        padding: 5px 0;
+        border: 0;
+        color: #737373;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .table-wrap tbody tr:has(td[colspan]) td::before {
+        display: none;
+    }
+
+    .table-wrap {
+        margin-top: 12px;
+    }
+
+    .table-wrap tr {
+        margin-bottom: 12px;
+        padding: 12px 14px;
+        border: 1px solid #e1e1e1;
+        border-top: 4px solid #d71920;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, .04);
+    }
+
+    .table-wrap td {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 9px 0;
+        font-size: 13px;
+        line-height: 1.5;
+        border-bottom: 1px solid #ededed;
+    }
+
+    .table-wrap td:last-child {
+        border-bottom: 0;
+    }
+
+    .table-wrap td::before {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .4px;
+    }
+
 }
 
 </style>
@@ -249,15 +474,33 @@ tbody tr:hover {
             <div class="field"><span class="label">Expiry date</span><span class="value">{{ card.expiry_date }}</span></div>
         </div>
 
-        <div class="panel">
+        <div class="panel wash-progress-panel">
             <h2>Wash Progress</h2>
             <div class="field">
                 <span class="label">Previous paid washes</span>
                 <span class="value">{{ card.previous_paid_visits }} / 5</span>
+                {% set progress = [[card.previous_paid_visits|int, 0]|max, 5]|min %}
+                <div class="loyalty-progress"
+                     role="progressbar"
+                     aria-label="Paid wash reward progress"
+                     aria-valuemin="0"
+                     aria-valuemax="5"
+                     aria-valuenow="{{ progress }}">
+                    {% for step in range(5) %}
+                    <span class="loyalty-progress-segment{% if step < progress %} is-complete{% endif %}"></span>
+                    {% endfor %}
+                </div>
+                <p class="progress-caption">
+                    {% if progress >= 5 %}
+                        Reward qualified ? check redemption status.
+                    {% else %}
+                        {{ progress }} of 5 paid washes completed
+                    {% endif %}
+                </p>
             </div>
-            <div class="field">
+            <div class="field prepaid-credit-field">
                 <span class="label">Prepaid credits remaining</span>
-                <span class="value">{% if card.plan_type == 'prepaid' %}{{ card.prepaid_credits_remaining }}{% else %}Not applicable{% endif %}</span>
+                <span class="value prepaid-credit-value">{% if card.plan_type == 'prepaid' %}{{ card.prepaid_credits_remaining }}{% else %}Not applicable{% endif %}</span>
             </div>
             <p class="muted">Reward progress and prepaid credits are separate balances.</p>
         </div>
