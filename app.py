@@ -1,4 +1,4 @@
-﻿import os
+import os
 import re
 from flask import Flask, render_template, request, redirect, send_file, url_for
 from database import create_tables, get_connection
@@ -663,7 +663,7 @@ def generate_bill():
                 return f"Invalid price for {service_name}.", 400
         else:
             # Use the official price when available.
-            # An unlisted service with no price defaults to â‚¹0.
+            # An unlisted service with no price defaults to ₹0.
             item_price = float(official_prices.get(service_name, 0))
 
         if item_price < 0:
@@ -679,7 +679,7 @@ def generate_bill():
     if not service_items:
         return "Please select at least one service or package.", 400
 
-    # Discounts may reduce the invoice to â‚¹0. Loyalty credit is applied
+    # Discounts may reduce the invoice to ₹0. Loyalty credit is applied
     # only after validating the registered card inside the DB transaction.
     discount = min(discount, subtotal)
     pre_loyalty_total = round(subtotal - discount, 2)
@@ -998,6 +998,13 @@ def loyalty_invoices():
     try:
         card_filter = request.args.get("card_number", "").strip().upper() or None
 
+        card_details = None
+        if card_filter:
+            card_details = connection.execute("""
+                SELECT *
+                FROM loyalty_cards
+                WHERE UPPER(card_number) = ?
+            """, (card_filter,)).fetchone()
         cards = connection.execute("""
             SELECT *
             FROM loyalty_cards
@@ -1039,6 +1046,7 @@ def loyalty_invoices():
 
         return render_template(
             "loyalty/invoices.html",
+            card_details=card_details,
             visits=visits,
             redemptions=redemptions,
             cards=cards,
@@ -1168,11 +1176,54 @@ def loyalty_customer_details(card_number):
             ORDER BY redemption_date DESC, invoice_number DESC
         """, (card["id"],)).fetchall()
 
+        payment_summary = connection.execute("""
+            SELECT
+                COALESCE(SUM(
+                    CASE
+                        WHEN v.visit_type = 'paid'
+                         AND i.payment_status = 'PAID'
+                        THEN i.payment_received
+                        ELSE 0
+                    END
+                ), 0) AS amount_paid,
+                COALESCE(SUM(
+                    CASE
+                        WHEN v.visit_type = 'prepaid'
+                         AND i.payment_status != 'CANCELLED'
+                        THEN i.loyalty_credit
+                        ELSE 0
+                    END
+                ), 0) AS service_credit_value
+            FROM loyalty_visits v
+            LEFT JOIN invoices i
+                ON i.invoice_number = v.invoice_number
+            WHERE v.loyalty_card_id = ?
+        """, (card["id"],)).fetchone()
+
+        prepaid_summary = connection.execute("""
+            SELECT COUNT(*) AS credits_used
+            FROM loyalty_redemptions
+            WHERE loyalty_card_id = ?
+              AND redemption_type = 'prepaid'
+        """, (card["id"],)).fetchone()
+
+        reward_summary = connection.execute("""
+            SELECT COUNT(*) AS paid_washes
+            FROM loyalty_visits v
+            JOIN invoices i
+                ON i.invoice_number = v.invoice_number
+            WHERE v.loyalty_card_id = ?
+              AND v.visit_type = 'paid'
+              AND i.payment_status = 'PAID'
+        """, (card["id"],)).fetchone()
         return render_template(
             "loyalty/customer_details.html",
             card=card,
             visits=visits,
             redemptions=redemptions,
+            payment_summary=payment_summary,
+            prepaid_summary=prepaid_summary,
+            reward_summary=reward_summary,
             active_page="customers",
             loyalty_header_title="CUSTOMER DETAILS"
         )

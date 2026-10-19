@@ -1,5 +1,9 @@
 venv/
 __pycache__/
 *.pyc
-r1_carwash.db
 .env
+r1_carwash.db
+r1_carwash_backup.db
+r1_carwash_loyalty_test.db
+*.bak
+project-backups/

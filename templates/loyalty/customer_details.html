@@ -1,4 +1,4 @@
-﻿
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -598,6 +598,37 @@ tbody tr {
             <div class="field"><span class="label">Expiry date</span><span class="value">{{ card.expiry_date }}</span></div>
         </div>
 
+        <div class="panel payment-summary-panel">
+            <h2>Payment Summary</h2>
+
+            {% if card.plan_type == 'prepaid' %}
+            <div class="field">
+                <span class="label">Package amount paid</span>
+                <span class="value">Not recorded</span>
+            </div>
+            <div class="field">
+                <span class="label">Prepaid credits used</span>
+                <span class="value">{{ prepaid_summary.credits_used }}</span>
+            </div>
+            <div class="field">
+                <span class="label">Credits remaining</span>
+                <span class="value">{{ card.prepaid_credits_remaining }}</span>
+            </div>
+            <div class="field">
+                <span class="label">Service credit value redeemed</span>
+                <span class="value">&#8377;{{ "%.2f"|format(payment_summary.service_credit_value|float) }}</span>
+            </div>
+            {% else %}
+            <div class="field">
+                <span class="label">Amount received for paid loyalty washes</span>
+                <span class="value">&#8377;{{ "%.2f"|format(payment_summary.amount_paid|float) }}</span>
+            </div>
+            <div class="field">
+                <span class="label">Paid wash progress</span>
+                <span class="value">{% if redemptions|selectattr("redemption_type", "equalto", "free_reward")|list %}5 / 5{% else %}{{ [[card.previous_paid_visits|int, 0]|max, 5]|min }} / 5{% endif %}</span>
+            </div>
+            {% endif %}
+        </div>
         <div class="panel wash-progress-panel">
             <h2>Wash Progress</h2>
             {% set free_reward_redeemed = redemptions|selectattr('redemption_type', 'equalto', 'free_reward')|list %}
@@ -610,7 +641,7 @@ tbody tr {
             {% else %}
             <div class="field">
                 <span class="label">Previous paid washes</span>
-                <span class="value">{{ [[card.previous_paid_visits|int, 0]|max, 5]|min }} / 5</span>
+                <span class="value">{% if redemptions|selectattr("redemption_type", "equalto", "free_reward")|list %}5 / 5{% else %}{{ [[card.previous_paid_visits|int, 0]|max, 5]|min }} / 5{% endif %}</span>
                 {% set progress = [[card.previous_paid_visits|int, 0]|max, 5]|min %}
                 <div class="loyalty-progress"
                      role="progressbar"

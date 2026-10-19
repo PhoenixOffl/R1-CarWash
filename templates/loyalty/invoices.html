@@ -166,6 +166,205 @@
 .clickable-invoice-card { cursor: pointer; }
 .clickable-invoice-card:hover { background: #fff8f8; }
 .clickable-invoice-card:focus-visible { outline: 2px solid #d71920; outline-offset: -2px; }
+/* Selected loyalty customer details */
+.selected-customer-panel {
+    border-radius: 14px;
+    padding: 18px;
+}
+.selected-customer-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+}
+.selected-customer-eyebrow {
+    margin: 0 0 6px;
+    color: #d71920;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+.selected-customer-heading h2 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.selected-customer-card-number {
+    display: inline-block;
+    margin: 8px 0 0;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: #f5f5f5;
+    font-size: 12px;
+    font-weight: 700;
+}
+.all-customers-link {
+    flex-shrink: 0;
+    color: #c71920;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.all-customers-link:hover {
+    text-decoration: underline;
+}
+.selected-customer-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+.selected-customer-details div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+.selected-customer-details span {
+    color: #777;
+    font-size: 11px;
+}
+.selected-customer-details strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.clickable-invoice-card {
+    cursor: pointer;
+    transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.clickable-invoice-card:hover {
+    transform: translateY(-2px);
+    background: #fff;
+    box-shadow: 0 7px 18px rgba(0,0,0,.09);
+}
+.clickable-invoice-card:focus-visible {
+    outline: 2px solid #d71920;
+    outline-offset: -2px;
+}
+@media (max-width: 600px) {
+    .selected-customer-panel {
+        padding: 15px;
+    }
+    .selected-customer-heading {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .selected-customer-details {
+        gap: 14px 10px;
+    }
+}
+/* Loyalty invoice cards matching Customer Details invoice history */
+.loyalty-visit-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 14px;
+}
+.loyalty-visit-card {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 15px;
+    color: #111;
+    text-decoration: none;
+    background: #fff;
+    border: 1px solid #e2e2e2;
+    border-top: 4px solid #d71920;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.05);
+    overflow: hidden;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.loyalty-visit-card.clickable-invoice-card {
+    cursor: pointer;
+}
+.loyalty-visit-card.clickable-invoice-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(0,0,0,.09);
+}
+.loyalty-visit-card:focus-visible {
+    outline: 2px solid #d71920;
+    outline-offset: 2px;
+}
+.loyalty-visit-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.loyalty-visit-invoice-number {
+    font-size: 15px;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+.loyalty-visit-status {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 8px;
+    background: #f2f2f2;
+    border-radius: 5px;
+}
+.loyalty-visit-date {
+    margin: 8px 0 14px;
+    color: #777;
+    font-size: 12px;
+}
+.loyalty-visit-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid #eee;
+    font-size: 13px;
+}
+.loyalty-visit-detail span {
+    color: #777;
+    flex-shrink: 0;
+}
+.loyalty-visit-detail strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+.loyalty-visit-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    padding: 14px 0;
+    border-top: 1px solid #ddd;
+    border-bottom: 1px solid #eee;
+    font-size: 18px;
+}
+.loyalty-visit-total strong {
+    color: #d71920;
+    font-size: 21px;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+.loyalty-visit-action {
+    padding-top: 14px;
+    color: #d71920;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+}
+.loyalty-visit-history-entry {
+    padding: 15px;
+    background: #fff;
+    border: 1px solid #e2e2e2;
+    border-top: 4px solid #999;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.04);
+    overflow-wrap: anywhere;
+}
+.loyalty-visit-history-entry .loyalty-visit-detail:last-child {
+    border-bottom: 0;
+}
 </style>
 
 </head>
@@ -203,42 +402,113 @@
     </div>
 </section>
 {% else %}{% if card_filter %}
-<div class="loyalty-panel">
-    <h2>Showing Loyalty Card: {{ card_filter }}</h2>
-    <p>Visits and redemptions for this card only.</p>
-    <a href="{{ url_for('loyalty_invoices') }}">View all loyalty invoices</a>
+<div class="loyalty-panel selected-customer-panel">
+    <div class="selected-customer-heading">
+        <div>
+            <p class="selected-customer-eyebrow">CUSTOMER WASH HISTORY</p>
+            <h2>{{ card_details.customer_name if card_details else card_filter }}</h2>
+            <p class="selected-customer-card-number">{{ card_filter }}</p>
+        </div>
+        <a class="all-customers-link" href="{{ url_for('loyalty_invoices') }}">← All customers</a>
+    </div>
+    {% if card_details %}
+    <div class="selected-customer-details">
+        <div><span>Phone</span><strong>{{ card_details.customer_phone or 'Not provided' }}</strong></div>
+        <div><span>Vehicle</span><strong>{{ card_details.vehicle_number or 'Not provided' }}</strong></div>
+        <div><span>Plan</span><strong>{{ card_details.plan_type.replace('_', ' ')|title if card_details.plan_type else 'Not set' }}</strong></div>
+        <div><span>Category</span><strong>{{ card_details.vehicle_category or 'Not set' }}</strong></div>
+    </div>
+    {% endif %}
 </div>
 {% endif %}
 
-<section class="loyalty-panel"><h2>Recorded Loyalty Visits</h2><div class="loyalty-table-wrap"><table class="loyalty-table">
-<thead><tr><th>Date</th><th>Card</th><th>Customer</th><th>Phone</th><th>Vehicle</th><th>Type</th><th>Service / Package</th><th>Invoice</th><th>Amount</th><th>Notes</th></tr></thead><tbody>
-{% for visit in visits %}
-<tr{% if visit.invoice_number and visit.invoice_status != 'CANCELLED' %} class="clickable-invoice-card" role="link" tabindex="0" data-invoice-url="{{ url_for('view_invoice', invoice_number=visit.invoice_number) }}"{% endif %}>
-<td data-label="Date">{{ visit.visit_date }}</td>
-<td data-label="Card">{{ visit.card_number }}</td>
-<td data-label="Customer">{{ visit.customer_name }}</td>
-<td data-label="Phone">{{ visit.customer_phone }}</td>
-<td data-label="Vehicle">{{ visit.vehicle_number or '—' }}</td>
-<td data-label="Type">{% if visit.visit_type == 'historical_paid' %}Historical Paid{% else %}{{ visit.visit_type.replace('_', ' ')|title }}{% endif %}</td>
-<td data-label="Service / Package">{{ visit.service_name or '—' }}</td>
-<td data-label="Invoice">
-    {% if visit.invoice_number %}
-        {% if visit.invoice_status == 'CANCELLED' %}
-            {{ visit.invoice_number }} (Cancelled)
+<section class="loyalty-panel">
+    <h2>Recorded Loyalty Visits</h2>
+    <div class="loyalty-visit-cards">
+    {% for visit in visits %}
+        {% if visit.invoice_number and visit.invoice_status != 'CANCELLED' %}
+        <a class="loyalty-visit-card clickable-invoice-card"
+           href="{{ url_for('view_invoice', invoice_number=visit.invoice_number) }}"
+           data-invoice-url="{{ url_for('view_invoice', invoice_number=visit.invoice_number) }}">
         {% else %}
-            <a href="{{ url_for('view_invoice', invoice_number=visit.invoice_number) }}">{{ visit.invoice_number }}</a>
+        <div class="loyalty-visit-history-entry">
         {% endif %}
-    {% elif visit.visit_type == 'historical_paid' %}
-        Historical visit — no billing invoice
+
+            <div class="loyalty-visit-card-header">
+                <span class="loyalty-visit-invoice-number">
+                    {% if visit.invoice_number %}
+                        {{ visit.invoice_number }}
+                    {% elif visit.visit_type == 'historical_paid' %}
+                        Historical Visit
+                    {% else %}
+                        Loyalty Visit
+                    {% endif %}
+                </span>
+                {% if visit.invoice_number %}
+                <span class="loyalty-visit-status">
+                    {{ visit.invoice_status or 'Unknown' }}
+                </span>
+                {% elif visit.visit_type == 'historical_paid' %}
+                <span class="loyalty-visit-status">Historical</span>
+                {% endif %}
+            </div>
+
+            <div class="loyalty-visit-date">{{ visit.visit_date }}</div>
+
+            <div class="loyalty-visit-detail">
+                <span>Vehicle</span>
+                <strong>{{ visit.vehicle_number or '—' }}</strong>
+            </div>
+            <div class="loyalty-visit-detail">
+                <span>Service</span>
+                <strong>{{ visit.service_name or '—' }}</strong>
+            </div>
+            <div class="loyalty-visit-detail">
+                <span>Customer</span>
+                <strong>{{ visit.customer_name }}</strong>
+            </div>
+            <div class="loyalty-visit-detail">
+                <span>Phone</span>
+                <strong>{{ visit.customer_phone or '—' }}</strong>
+            </div>
+            <div class="loyalty-visit-detail">
+                <span>Visit type</span>
+                <strong>{% if visit.visit_type == 'historical_paid' %}Historical Paid{% else %}{{ visit.visit_type.replace('_', ' ')|title }}{% endif %}</strong>
+            </div>
+
+            {% if visit.invoice_amount is not none and visit.invoice_status != 'CANCELLED' %}
+            <div class="loyalty-visit-total">
+                <span>Total</span>
+                <strong>₹{{ '%.2f'|format(visit.invoice_amount) }}</strong>
+            </div>
+            {% elif visit.visit_type == 'historical_paid' and not visit.invoice_number %}
+            <div class="loyalty-visit-total">
+                <span>Total</span>
+                <strong>Unavailable</strong>
+            </div>
+            {% endif %}
+
+            {% if visit.notes %}
+            <div class="loyalty-visit-detail">
+                <span>Notes</span>
+                <strong>{{ visit.notes }}</strong>
+            </div>
+            {% endif %}
+
+            {% if visit.invoice_number and visit.invoice_status != 'CANCELLED' %}
+            <div class="loyalty-visit-action">View invoice →</div>
+            {% endif %}
+
+        {% if visit.invoice_number and visit.invoice_status != 'CANCELLED' %}
+        </a>
+        {% else %}
+        </div>
+        {% endif %}
     {% else %}
-        —
-    {% endif %}
-</td>
-<td data-label="Amount">{% if visit.invoice_amount is not none and visit.invoice_status != 'CANCELLED' %}₹{{ '%.2f'|format(visit.invoice_amount) }}{% elif visit.visit_type == 'historical_paid' and not visit.invoice_number %}Historical visit — amount unavailable{% else %}—{% endif %}</td>
-<td data-label="Notes">{{ visit.notes or '—' }}</td>
-</tr>
-{% else %}<tr><td colspan="10" class="loyalty-empty">No loyalty visits have been recorded.</td></tr>{% endfor %}
-</tbody></table></div></section>
+        <p class="loyalty-empty">No loyalty visits have been recorded.</p>
+    {% endfor %}
+    </div>
+</section>
 <section class="loyalty-panel"><h2>Reward and Prepaid Redemptions</h2><div class="loyalty-table-wrap"><table class="loyalty-table">
 <thead><tr><th>Date</th><th>Card</th><th>Customer</th><th>Type</th><th>Vehicle</th><th>Service</th><th>Invoice</th></tr></thead><tbody>
 {% for item in redemptions %}<tr><td data-label="Date">{{ item.redemption_date }}</td><td data-label="Card">{{ item.card_number }}</td><td data-label="Customer">{{ item.customer_name }}</td><td data-label="Type">{{ item.redemption_type.replace('_', ' ')|title }}</td><td data-label="Vehicle">{{ item.vehicle_number or '—' }}</td><td data-label="Service">{{ item.service_name or '—' }}</td><td data-label="Reference">{% if item.redemption_type == 'free_reward' %}LC-{{ item.card_number.split('-')[-1] }}{% else %}{{ item.invoice_number or '—' }}{% endif %}</td></tr>
