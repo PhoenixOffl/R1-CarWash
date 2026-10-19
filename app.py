@@ -996,6 +996,8 @@ def loyalty_dashboard():
 def loyalty_invoices():
     connection = get_connection()
     try:
+        card_filter = request.args.get("card_number", "").strip().upper() or None
+
         visits = connection.execute("""
             SELECT v.visit_date, v.visit_type, v.invoice_number, v.notes,
                    v.service_name,
@@ -1006,26 +1008,29 @@ def loyalty_invoices():
             FROM loyalty_visits v
             JOIN loyalty_cards c ON c.id = v.loyalty_card_id
             LEFT JOIN invoices i ON i.invoice_number = v.invoice_number
+            WHERE (? IS NULL OR UPPER(c.card_number) = ?)
             ORDER BY v.visit_date DESC, v.id DESC
-        """).fetchall()
+        """, (card_filter, card_filter)).fetchall()
+
         redemptions = connection.execute("""
             SELECT r.redemption_date, r.redemption_type, r.invoice_number,
                    r.vehicle_number, r.service_name,
                    c.card_number, c.customer_name
             FROM loyalty_redemptions r
             JOIN loyalty_cards c ON c.id = r.loyalty_card_id
+            WHERE (? IS NULL OR UPPER(c.card_number) = ?)
             ORDER BY r.redemption_date DESC, r.id DESC
-        """).fetchall()
+        """, (card_filter, card_filter)).fetchall()
+
         return render_template(
             "loyalty/invoices.html",
             visits=visits,
             redemptions=redemptions,
+            card_filter=card_filter,
             active_page="invoices"
         )
     finally:
         connection.close()
-
-
 
 
 @app.route("/loyalty/<string:card_number>/redeem-free-wash", methods=["POST"])
