@@ -998,6 +998,21 @@ def loyalty_invoices():
     try:
         card_filter = request.args.get("card_number", "").strip().upper() or None
 
+        cards = connection.execute("""
+            SELECT *
+            FROM loyalty_cards
+            ORDER BY customer_name COLLATE NOCASE, id DESC
+        """).fetchall()
+
+        completed_reward_rows = connection.execute("""
+            SELECT DISTINCT loyalty_card_id
+            FROM loyalty_redemptions
+            WHERE redemption_type = 'free_reward'
+        """).fetchall()
+
+        completed_reward_card_ids = {
+            row["loyalty_card_id"] for row in completed_reward_rows
+        }
         visits = connection.execute("""
             SELECT v.visit_date, v.visit_type, v.invoice_number, v.notes,
                    v.service_name,
@@ -1026,6 +1041,8 @@ def loyalty_invoices():
             "loyalty/invoices.html",
             visits=visits,
             redemptions=redemptions,
+            cards=cards,
+            completed_reward_card_ids=completed_reward_card_ids,
             card_filter=card_filter,
             active_page="invoices"
         )
