@@ -120,11 +120,12 @@
 .loyalty-invoice-customer-card {
     display: block;
     min-width: 0;
-    padding: 18px;
+    padding: 16px;
     background: #fff;
     color: #222;
     text-decoration: none;
-    border: 1px solid #e8e8e8;
+    border: 1px solid #e5e7eb;
+    border-top: 4px solid #d71920;
     border-radius: 14px;
     box-shadow: 0 3px 12px rgba(0,0,0,.05);
     transition: transform .15s ease, box-shadow .15s ease;
@@ -156,8 +157,8 @@
     overflow-wrap: anywhere;
 }
 .loyalty-invoice-card-footer {
-    margin-top: 14px;
-    padding-top: 12px;
+    margin-top: 10px;
+    padding-top: 10px;
     border-top: 1px solid #eee;
     color: #c71920;
     font-size: 12px;
@@ -258,22 +259,22 @@
 .loyalty-visit-cards {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    margin-top: 14px;
+    gap: 10px;
+    margin-top: 12px;
 }
 .loyalty-visit-card {
     display: block;
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
-    padding: 15px;
+    padding: 14px 15px;
     color: #111;
     text-decoration: none;
     background: #fff;
     border: 1px solid #e2e2e2;
     border-top: 4px solid #d71920;
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0,0,0,.05);
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.045);
     overflow: hidden;
     transition: transform .15s ease, box-shadow .15s ease;
 }
@@ -308,7 +309,7 @@
     border-radius: 5px;
 }
 .loyalty-visit-date {
-    margin: 8px 0 14px;
+    margin: 6px 0 10px;
     color: #777;
     font-size: 12px;
 }
@@ -317,7 +318,7 @@
     justify-content: space-between;
     align-items: flex-start;
     gap: 12px;
-    padding: 10px 0;
+    padding: 8px 0;
     border-top: 1px solid #eee;
     font-size: 13px;
 }
@@ -335,7 +336,7 @@
     align-items: center;
     gap: 12px;
     margin-top: 8px;
-    padding: 14px 0;
+    padding: 10px 0;
     border-top: 1px solid #ddd;
     border-bottom: 1px solid #eee;
     font-size: 18px;
@@ -347,9 +348,9 @@
     overflow-wrap: anywhere;
 }
 .loyalty-visit-action {
-    padding-top: 14px;
+    padding-top: 10px;
     color: #d71920;
-    text-align: center;
+    text-align: left;
     font-size: 13px;
     font-weight: 800;
 }
@@ -364,6 +365,32 @@
 }
 .loyalty-visit-history-entry .loyalty-visit-detail:last-child {
     border-bottom: 0;
+}
+
+.loyalty-invoice-card-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.loyalty-invoice-card-details > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.loyalty-invoice-card-details span {
+    color: #777;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.loyalty-invoice-card-details strong {
+    color: #111;
+    font-size: 14px;
+    overflow-wrap: anywhere;
 }
 </style>
 
@@ -389,8 +416,16 @@
                 </div>
                 <strong>{{ card.card_number }}</strong>
             </div>
-            <p>Vehicle: {{ card.vehicle_number or 'Not provided' }}</p>
-            <p>Plan: {{ card.plan_type.replace('_', ' ')|title }}</p>
+            <div class="loyalty-invoice-card-details">
+                <div>
+                    <span>VEHICLE</span>
+                    <strong>{{ card.vehicle_number or 'Not provided' }}</strong>
+                </div>
+                <div>
+                    <span>PLAN</span>
+                    <strong>{{ card.plan_type.replace('_', ' ')|title }}</strong>
+                </div>
+            </div>
             <div class="loyalty-invoice-card-footer">
                 <span>View wash history</span>
                 <span>→</span>
