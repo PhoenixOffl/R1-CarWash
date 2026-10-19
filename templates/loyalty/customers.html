@@ -166,6 +166,7 @@
     font-weight: 700;
 }
 .status-active { background: #e5f6eb; color: #176b36; }
+.status-completed { background: #e3f5eb; color: #087443; }
 .status-expired, .status-cancelled { background: #fee2e2; color: #991b1b; }
 .customer-card-main {
     display: grid;
@@ -214,8 +215,9 @@
             <h3>{{ card.customer_name }}</h3>
             <span>{{ card.customer_phone }}</span>
         </div>
-        <span class="customer-card-status status-{{ card.status|lower }}">
-            {{ card.status|title }}
+        {% set reward_completed = card.id in completed_reward_card_ids %}
+        <span class="customer-card-status {% if reward_completed %}status-completed{% else %}status-{{ card.status|lower }}{% endif %}">
+            {% if reward_completed %}COMPLETED{% else %}{{ card.status|title }}{% endif %}
         </span>
     </div>
     <div class="customer-card-main">
@@ -240,7 +242,11 @@
         {% else %}
         <div>
             <small>PAID WASHES</small>
-            <strong>{{ card.previous_paid_visits or 0 }} / 5</strong>
+            {% if reward_completed %}
+            <strong>Reward completed</strong>
+            {% else %}
+            <strong>{{ [[card.previous_paid_visits|int, 0]|max, 5]|min }} / 5</strong>
+            {% endif %}
         </div>
         {% endif %}
     </div>
