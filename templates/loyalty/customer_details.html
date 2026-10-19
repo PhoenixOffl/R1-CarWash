@@ -64,6 +64,106 @@ body {
 .value { display: block; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
 .field { margin-bottom: 12px; }
 
+.redemption-history { margin-top: 28px; }
+.redemption-card {
+    margin-top: 14px;
+    padding: 18px;
+    border: 1px solid #e7e7e7;
+    border-top: 4px solid #d71920;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .05);
+}
+.redemption-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #ededed;
+}
+.redemption-eyebrow, .redemption-label {
+    display: block;
+    color: #777;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .05em;
+}
+.redemption-card h3 {
+    margin: 7px 0 8px;
+    font-size: 17px;
+    font-weight: 800;
+}
+.redemption-card-header .redemption-free-label {
+    display: inline-block;
+    margin: 0 0 8px;
+}
+.redemption-date { margin: 0; color: #777; font-size: 12px; }
+.redemption-badge {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 800;
+}
+.redemption-badge.completed, .redemption-free-label {
+    color: #087443;
+    background: #e3f5eb;
+}
+.redemption-badge.prepaid {
+    color: #555;
+    background: #f0f0f0;
+}
+.redemption-card-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 14px;
+    padding-top: 16px;
+}
+.redemption-detail { min-width: 0; }
+.redemption-detail strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.redemption-free-label {
+    justify-self: start;
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 800;
+}
+.redemption-empty {
+    margin-top: 14px;
+    padding: 22px;
+    border: 1px solid #e7e7e7;
+    border-radius: 12px;
+    color: #777;
+    text-align: center;
+}
+@media (max-width: 600px) {
+    .redemption-card { padding: 14px; }
+    .redemption-card-header { gap: 8px; }
+    .redemption-card h3 { font-size: 15px; }
+    .redemption-card-body { gap: 16px 10px; }
+}
+
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 800;
+}
+.status-badge.active,
+.status-badge.completed {
+    color: #087443;
+    background: #e3f5eb;
+}
+
+
 .loyalty-progress {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -456,24 +556,37 @@ tbody tr {
             <h2>Customer Information</h2>
             <div class="field"><span class="label">Customer name</span><span class="value">{{ card.customer_name }}</span></div>
             <div class="field"><span class="label">Phone number</span><span class="value">{{ card.customer_phone }}</span></div>
-            <div class="field"><span class="label">Vehicle number</span><span class="value">{{ card.vehicle_number }}</span></div>
-            <div class="field"><span class="label">Vehicle category</span><span class="value">{{ card.vehicle_category }}</span></div>
+            <div class="field"><span class="label">Vehicle number</span><span class="value">{{ card.vehicle_number or '?' }}</span></div>
+            <div class="field"><span class="label">Vehicle category</span><span class="value">{{ card.vehicle_category or '?' }}</span></div>
         </div>
 
         <div class="panel">
             <h2>Physical Loyalty Card</h2>
             <div class="field"><span class="label">Card number</span><span class="value">{{ card.card_number }}</span></div>
-            <div class="field"><span class="label">Plan type</span><span class="value">{{ card.plan_type.replace('_', ' ')|title }}</span></div>
-            <div class="field"><span class="label">Status</span><span class="badge">{{ card.status|title }}</span></div>
+            <div class="field"><span class="label">Plan type</span><span class="value">{{ card.plan_type|replace('_', ' ')|title }}</span></div>
+            <div class="field">
+                <span class="label">Status</span>
+                <span class="status-badge {% if redemptions|selectattr('redemption_type', 'equalto', 'free_reward')|list %}completed{% else %}active{% endif %}">
+                    {% if redemptions|selectattr('redemption_type', 'equalto', 'free_reward')|list %}COMPLETED{% else %}{{ card.status|replace('_', ' ')|title }}{% endif %}
+                </span>
+            </div>
             <div class="field"><span class="label">Start date</span><span class="value">{{ card.start_date }}</span></div>
             <div class="field"><span class="label">Expiry date</span><span class="value">{{ card.expiry_date }}</span></div>
         </div>
 
         <div class="panel wash-progress-panel">
             <h2>Wash Progress</h2>
+            {% set free_reward_redeemed = redemptions|selectattr('redemption_type', 'equalto', 'free_reward')|list %}
+            {% if free_reward_redeemed %}
+            <div class="field">
+                <span class="label">Reward Status</span>
+                <span class="status-badge completed">COMPLETED</span>
+                <p class="progress-caption">Free wash redeemed on {{ free_reward_redeemed[0].redemption_date }}</p>
+            </div>
+            {% else %}
             <div class="field">
                 <span class="label">Previous paid washes</span>
-                <span class="value">{{ card.previous_paid_visits }} / 5</span>
+                <span class="value">{{ [[card.previous_paid_visits|int, 0]|max, 5]|min }} / 5</span>
                 {% set progress = [[card.previous_paid_visits|int, 0]|max, 5]|min %}
                 <div class="loyalty-progress"
                      role="progressbar"
@@ -487,65 +600,65 @@ tbody tr {
                 </div>
                 <p class="progress-caption">
                     {% if progress >= 5 %}
-                        Reward qualified — check redemption status.
+                        Free wash available
+                        <form method="post" action="{{ url_for('redeem_free_wash', card_number=card.card_number) }}" onsubmit="return confirm('Redeem one free wash?');">
+                            <button type="submit" class="redeem-free-wash-button">Redeem Free Wash</button>
+                        </form>
                     {% else %}
                         {{ progress }} of 5 paid washes completed
                     {% endif %}
                 </p>
             </div>
+            {% endif %}
+            {% if card.plan_type == 'prepaid' %}
             <div class="field prepaid-credit-field">
                 <span class="label">Prepaid credits remaining</span>
                 <span class="value prepaid-credit-value">{% if card.plan_type == 'prepaid' %}{{ card.prepaid_credits_remaining }}{% else %}Not applicable{% endif %}</span>
             </div>
             <p class="muted">Reward progress and prepaid credits are separate balances.</p>
+            {% endif %}
         </div>
     </section>
     </div>
 
-    <section class="section">
-        <h2>Loyalty Wash History</h2>
-        <p class="muted">Recorded visits for this physical card.</p>
-        <div class="table-wrap">
-            <table>
-                <thead><tr><th>Date</th><th>Service / Package</th><th>Visit type</th><th>Invoice</th><th>Amount</th></tr></thead>
-                <tbody>
-                {% for visit in visits %}
-                    <tr>
-                        <td data-label="Date">{{ visit.visit_date }}</td>
-                        <td data-label="Service / Package">{{ visit.service_name or 'Not recorded' }}</td>
-                        <td data-label="Visit type">{{ visit.visit_type.replace('_', ' ')|title }}</td>
-                        <td data-label="Invoice">{{ visit.invoice_number or '?' }}{% if visit.invoice_status == 'CANCELLED' %} (Cancelled){% endif %}</td>
-                        <td data-label="Amount">{% if visit.invoice_number and visit.invoice_amount is not none and visit.invoice_status != 'CANCELLED' %}&#8377;{{ '%.2f'|format(visit.invoice_amount) }}{% elif visit.visit_type == 'historical_paid' %}Historical visit ? amount unavailable{% else %}Not recorded{% endif %}</td>
-                    </tr>
-                {% else %}
-                    <tr><td colspan="5" class="muted">No wash history recorded for this card yet.</td></tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </section>
 
-    <section class="section">
-        <h2>Prepaid & Reward Redemptions</h2>
-        <div class="table-wrap">
-            <table>
-                <thead><tr><th>Date</th><th>Redemption type</th><th>Service</th><th>Vehicle</th><th>Invoice</th></tr></thead>
-                <tbody>
-                {% for item in redemptions %}
-                    <tr>
-                        <td data-label="Date">{{ item.redemption_date }}</td>
-                        <td data-label="Type">{{ item.redemption_type.replace('_', ' ')|title }}</td>
-                        <td data-label="Service">{{ item.service_name }}</td>
-                        <td data-label="Vehicle">{{ item.vehicle_number }}</td>
-                        <td data-label="Invoice">{{ item.invoice_number }}</td>
-                    </tr>
+    <section class="section redemption-history">
+        <h2>Reward & Prepaid History</h2>
+        {% for item in redemptions %}
+        <article class="redemption-card">
+            <div class="redemption-card-header">
+                <div>
+                    <span class="redemption-eyebrow">REWARD REDEMPTION</span>
+                    <h3>{{ item.service_name or (item.redemption_type.replace('_', ' ')|title) }}</h3>
+                    {% if item.redemption_type == 'free_reward' %}
+                    <span class="redemption-free-label">FREE WASH</span>
+                    {% endif %}
+                    <p class="redemption-date">Redeemed on {{ item.redemption_date }}</p>
+                </div>
+                {% if item.redemption_type == 'free_reward' %}
+                <span class="redemption-badge completed">COMPLETED</span>
                 {% else %}
-                    <tr><td colspan="5" class="muted">No redemptions recorded yet.</td></tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-
+                <span class="redemption-badge prepaid">RECORDED</span>
+                {% endif %}
+            </div>
+            <div class="redemption-card-body">
+                <div class="redemption-detail">
+                    <span class="redemption-label">SERVICE</span>
+                    <strong>{{ item.service_name or '?' }}</strong>
+                </div>
+                <div class="redemption-detail">
+                    <span class="redemption-label">VEHICLE NUMBER</span>
+                    <strong>{{ item.vehicle_number or '?' }}</strong>
+                </div>
+                <div class="redemption-detail">
+                    <span class="redemption-label">REDEMPTION REFERENCE</span>
+                    <strong>{% if item.redemption_type == 'free_reward' %}LC-{{ card.card_number.split('-')[-1] }}{% else %}{{ item.invoice_number or '?' }}{% endif %}</strong>
+                </div>
+            </div>
+        </article>
+        {% else %}
+        <div class="redemption-empty">No redemptions recorded yet.</div>
+        {% endfor %}
     </section>
 </main>
 {% include "partials/loyalty_mobile_nav.html" %}
