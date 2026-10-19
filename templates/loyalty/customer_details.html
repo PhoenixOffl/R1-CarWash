@@ -1,4 +1,4 @@
-
+﻿
 <!doctype html>
 <html lang="en">
 <head>
@@ -57,14 +57,14 @@ body {
 }
 .nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 24px; }
 .nav a, .back { display: inline-block; padding: 10px 14px; border-radius: 7px; background: #111; color: white; text-decoration: none; font-weight: 700; }
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
-.panel, .stat { min-width: 0; padding: 15px; background: #f7f7f7; border: 0; border-radius: 8px; }
-.panel h2 { margin: 0 0 14px; font-size: 17px; font-weight: 800; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.panel, .stat { min-width: 0; padding: 14px; background: #f8f8f8; border: 1px solid #ededed; border-radius: 12px; }
+.panel h2 { margin: 0 0 12px; font-size: 16px; font-weight: 800; line-height: 1.4; }
 .label { display: block; margin-bottom: 7px; color: #777; font-size: 12px; font-weight: 700; text-transform: uppercase; }
 .value { display: block; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
-.field { margin-bottom: 12px; }
+.field { margin-bottom: 10px; }
 
-.redemption-history { margin-top: 28px; }
+.redemption-history { margin-top: 22px; }
 .redemption-card {
     margin-top: 14px;
     padding: 18px;
@@ -565,6 +565,19 @@ tbody tr {
     outline: 3px solid #d71920;
     outline-offset: 3px;
 }
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+    align-items: start;
+}
+
+.summary-grid > .panel {
+    min-width: 0;
+    align-self: start;
+}
 </style>
 </head>
 <body>
@@ -576,7 +589,7 @@ tbody tr {
 
         <div class="customer-profile-card">
             <section class="grid">
-        <div class="panel">
+<div class="panel">
             <h2>Customer Information</h2>
             <div class="field"><span class="label">Customer name</span><span class="value">{{ card.customer_name }}</span></div>
             <div class="field"><span class="label">Phone number</span><span class="value">{{ card.customer_phone }}</span></div>
@@ -598,7 +611,9 @@ tbody tr {
             <div class="field"><span class="label">Expiry date</span><span class="value">{{ card.expiry_date }}</span></div>
         </div>
 
-        <div class="panel payment-summary-panel">
+        </section>
+<section class="summary-grid">
+<div class="panel payment-summary-panel">
             <h2>Payment Summary</h2>
 
             {% if card.plan_type == 'prepaid' %}
@@ -674,10 +689,8 @@ tbody tr {
             {% endif %}
         </div>
     </section>
-    </div>
-
-
-    <section class="section redemption-history">
+</div>
+<section class="section redemption-history">
         <h2>Reward & Prepaid History</h2>
         {% for item in redemptions %}
         <a class="redemption-card-link" href="{{ url_for('loyalty_invoices', card_number=card.card_number) }}">
