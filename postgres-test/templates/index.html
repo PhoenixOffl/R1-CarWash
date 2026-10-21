@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>R1 Car Wash Billing System</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+
+
+        body {
+            font-family: "Montserrat", Arial, sans-serif;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 30px;
+        }
+
+
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            box-sizing: border-box;
+            margin: 0 auto;
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+
+
+        h1 {
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: 900;
+        }
+
+
+        h2 {
+    text-align: center;
+    margin-top: 5px;
+    margin-bottom: 18px;
+    color: #555;
+    font-weight: 600;
+    position: relative;
+}
+
+h2::after {
+    content: "";
+    display: block;
+    width: 45px;
+    height: 3px;
+    background: #d71920;
+    margin: 10px auto 0;
+    border-radius: 3px;
+}
+
+
+        .form-group {
+    margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+
+        select,
+        input {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+
+        .price {
+    margin-top: 20px;
+    padding: 20px;
+    background: #111111;
+    color: white;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 800;
+    border-radius: 8px;
+    border-left: 5px solid #d71920;
+        }
+
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #111;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+
+        button:hover {
+            background: #333;
+        }
+
+
+        /* =========================
+           DESKTOP NAVIGATION
+           ========================= */
+
+        .navbar {
+            background: #111;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 0 auto 25px auto;
+            max-width: 900px;
+
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+        }
+
+
+        .nav-link:hover {
+            background: #333;
+        }
+
+
+        /* =========================
+           MOBILE BOTTOM NAVIGATION
+           ========================= */
+
+        .mobile-nav {
+            display: none;
+        }
+
+
+        /* =========================
+           MOBILE
+           ========================= */
+
+        @media (max-width: 600px) {
+
+            body {
+                font-family: "Montserrat", Arial, sans-serif;
+                background: #f2f2f2;
+                margin: 0;
+                padding: 10px;
+                padding-bottom: 85px;
+                box-sizing: border-box;
+            }
+
+
+            /* Hide desktop navigation */
+
+            .navbar {
+                display: none;
+            }
+
+
+            .container {
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+                margin: 0 auto;
+                padding: 16px;
+                border-radius: 12px;
+                background: #ffffff;
+                box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+            }
+
+
+            h1 {
+                font-size: 24px;
+                margin-bottom: 4px;
+            }
+
+
+            h2 {
+                font-size: 17px;
+                margin-bottom: 20px;
+            }
+
+
+            .form-group {
+                margin-bottom: 16px;
+            }
+
+
+            label {
+                font-size: 15px;
+                margin-bottom: 6px;
+            }
+
+
+            select,
+            input {
+                min-height: 48px;
+                font-size: 16px;
+            }
+
+
+            .service-row {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                margin-bottom: 15px;
+                padding: 12px;
+                background: #f7f7f7;
+                border-radius: 8px;
+            }
+
+
+            .service-row button {
+                min-height: 45px;
+            }
+
+
+            .price {
+                margin-top: 15px;
+                padding: 16px;
+                font-size: 22px;
+            }
+
+
+            button {
+                min-height: 48px;
+                font-size: 16px;
+            }
+
+
+            /* =========================
+               FIXED MOBILE NAV
+               ========================= */
+
+            .mobile-nav {
+                position: fixed;
+
+                left: 0;
+                right: 0;
+                bottom: 0;
+
+                height: 68px;
+
+                background: #111111;
+
+                display: flex;
+                justify-content: space-around;
+                align-items: center;
+
+                z-index: 9999;
+
+                border-top: 1px solid #333;
+            }
+
+
+            .mobile-nav-item {
+                flex: 1;
+
+                height: 100%;
+
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+
+                gap: 3px;
+
+                color: #aaaaaa;
+                text-decoration: none;
+
+                font-size: 11px;
+                font-weight: 600;
+            }
+
+
+            .nav-icon {
+                font-size: 24px;
+                line-height: 24px;
+                color: #dddddd;
+            }
+
+
+            .nav-label {
+                font-size: 10px;
+            }
+
+
+            .mobile-nav-item.active {
+                color: #ffffff;
+            }
+
+
+            .mobile-nav-item.active .nav-icon {
+                color: #d71920;
+            }
+
+
+            .mobile-nav-item.active .nav-label {
+                color: #ffffff;
+                font-weight: 800;
+            }
+
+        }
+
+        .generate-btn {
+    background: #d71920;
+    color: white;
+    border: none;
+    font-weight: 800;
+}
+
+.generate-btn:hover {
+    background: #b9151b;
+}
+
+    .add-service-btn {
+    background: #222222;
+    border: 1px solid #d71920;
+    color: white;
+    font-weight: 700;
+}
+
+.add-service-btn:hover {
+    background: #d71920;
+}
+
+
+    /* R1 PAGE HEADER */
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 0 0 25px;
+    }
+
+    .page-brand {
+        flex: 1;
+        min-width: 0;
+    }
+
+        
+    .page-header h1 {
+        margin: 0;
+        text-align: left;
+        font-family: "Montserrat", Arial, sans-serif;
+        font-size: 22px;
+        font-weight: 900;
+        letter-spacing: 0.3px;
+        line-height: 1.3;
+    }
+
+    .brand-r,
+    .brand-one,
+    .brand-name {
+        font-size: 1.08em;
+        font-style: italic;
+        font-weight: 900;
+    }
+
+
+    .brand-r {
+        color: #ed1c24;
+    }
+
+    .brand-one {
+        color: #111111;
+        font-style: italic;
+        font-weight: 900;
+    }
+
+    .page-header h1::after {
+        display: none;
+    }
+
+    .page-header form {
+        margin: 0;
+        flex-shrink: 0;
+    }
+
+    .logout-button {
+        width: auto;
+        min-height: 0;
+        padding: 10px 14px;
+        background: #ed1c24;
+        color: #ffffff;
+        border: none;
+        border-radius: 6px;
+        font-family: "Montserrat", Arial, sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .logout-button:hover {
+        background: #b9151b;
+    }
+
+    @media (max-width: 600px) {
+        .page-header {
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+         .page-header h1 {
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .brand-r,
+        .brand-one,
+        .brand-name {
+            font-size: 1.08em;
+        }
+
+        .logout-button {
+            padding: 9px 10px;
+            font-size: 12px;
+        }
+    } 
+
+    
+        /* NEW INVOICE FORM SPACING */
+        .container > .page-header {
+            margin-bottom: 26px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #eeeeee;
+        }
+
+        .container > .form-group:first-of-type {
+            margin-top: 0;
+        }
+
+        .container label {
+            color: #171717;
+            font-weight: 700;
+        }
+
+        .container input,
+        .container select {
+            border: 1px solid #d0d0d0;
+            border-radius: 8px;
+            background: #ffffff;
+            transition: border-color 0.2s ease;
+        }
+
+        .container input:focus,
+        .container select:focus {
+            outline: none;
+            border-color: #ed1c24;
+        }
+
+        @media (max-width: 600px) {
+            .container > .page-header {
+                margin-bottom: 22px;
+                padding-bottom: 14px;
+            }
+
+            .container .form-group {
+                margin-bottom: 18px;
+            }
+        }
+
+
+
+
+/* Premium Billing hamburger menu */
+.billing-menu-header {
+    position: relative;
+    z-index: 10001;
+}
+.billing-menu-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+.billing-menu-button {
+    display: flex;
+    width: 48px;
+    height: 48px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid #303030;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #202020, #090909);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,.16);
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.billing-menu-button:hover {
+    background: #292929;
+    box-shadow: 0 6px 14px rgba(0,0,0,.2);
+}
+.billing-menu-button:active {
+    transform: scale(.96);
+}
+.billing-menu-button:focus-visible {
+    outline: 3px solid rgba(237,28,36,.35);
+    outline-offset: 3px;
+}
+.billing-menu-button .menu-line {
+    display: block;
+    width: 21px;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
+    transition: transform .2s ease, width .2s ease;
+}
+.billing-menu-button[aria-expanded="true"] .menu-line:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+.billing-menu-button[aria-expanded="true"] .menu-line:nth-child(2) {
+    opacity: 0;
+}
+.billing-menu-button[aria-expanded="true"] .menu-line:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+.billing-menu-dropdown {
+    display: none;
+    position: absolute;
+    top: 56px;
+    right: 0;
+    min-width: 200px;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid #ededed;
+    border-radius: 14px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.16);
+    overflow: hidden;
+    z-index: 10002;
+}
+.billing-menu-dropdown.open {
+    display: block;
+    animation: billingMenuEnter .16s ease-out;
+}
+@keyframes billingMenuEnter {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.billing-menu-dropdown a,
+.billing-menu-dropdown button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px;
+    border: 0;
+    border-radius: 9px;
+    background: #fff;
+    color: #202020;
+    text-align: left;
+    text-decoration: none;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+.billing-menu-dropdown a:hover,
+.billing-menu-dropdown button:hover {
+    background: #f5f5f5;
+}
+.billing-menu-dropdown .menu-item-icon {
+    display: inline-flex;
+    width: 20px;
+    justify-content: center;
+    color: #555;
+    font-size: 17px;
+}
+.billing-menu-divider {
+    height: 1px;
+    margin: 5px 8px;
+    background: #eeeeee;
+}
+.billing-menu-dropdown .billing-logout-option {
+    margin-top: 2px;
+    color: #d71920;
+}
+.billing-menu-dropdown .billing-logout-option:hover,
+.billing-menu-dropdown .billing-logout-option:active {
+    background: #ed1c24;
+    color: #ffffff;
+}
+.billing-menu-dropdown .billing-logout-option:hover .menu-item-icon,
+.billing-menu-dropdown .billing-logout-option:active .menu-item-icon {
+    color: #ffffff;
+}
+.billing-menu-dropdown .billing-logout-option:focus-visible {
+    outline: 2px solid #d71920;
+    outline-offset: -2px;
+}
+.billing-menu-dropdown .billing-logout-option {
+    color: #d71920;
+}
+.billing-menu-dropdown .billing-logout-option .menu-item-icon {
+    color: #d71920;
+}
+@media (max-width: 600px) {
+    .billing-menu-button {
+        width: 46px;
+        height: 46px;
+    }
+    .billing-menu-dropdown {
+        min-width: 190px;
+        top: 54px;
+    }
+}
+</style>
+
+</head>
+
+
+<body>
+
+
+    <!-- Desktop Navigation -->
+
+    <nav class="navbar">
+
+        <a href="/" class="nav-link">
+            New Invoice
+        </a>
+
+        <a href="/dashboard" class="nav-link">
+            Dashboard
+        </a>
+
+        <a href="/invoices" class="nav-link">
+            Invoice History
+        </a>
+
+        <a href="/customers" class="nav-link">
+            Customers
+        </a>
+
+    </nav>
+
+
+    <!-- Mobile Bottom Navigation -->
+
+    <div class="mobile-nav">
+
+        <a href="/" class="mobile-nav-item active">
+
+            <span class="nav-icon">＋</span>
+
+            <span class="nav-label">
+                New
+            </span>
+
+        </a>
+
+
+        <a href="/dashboard" class="mobile-nav-item">
+
+            <span class="nav-icon">⌂</span>
+
+            <span class="nav-label">
+                Dashboard
+            </span>
+
+        </a>
+
+
+        <a href="/invoices" class="mobile-nav-item">
+
+            <span class="nav-icon">▤</span>
+
+            <span class="nav-label">
+                Invoices
+            </span>
+
+        </a>
+
+
+        <a href="/customers" class="mobile-nav-item">
+
+            <span class="nav-icon">♙</span>
+
+            <span class="nav-label">
+                Customers
+            </span>
+
+        </a>
+
+    </div>
+
+
+    <!-- NEW INVOICE FORM -->
+
+    <form class="container" method="POST" action="/generate-bill">
+
+
+      
+        
+        <div class="page-header billing-menu-header">
+    <div class="page-brand">
+        <h1>
+            <span class="brand-r">R</span><span class="brand-one">1</span>
+            <span class="brand-name">CAR WASH</span> — NEW INVOICE
+        </h1>
+    </div>
+    <div class="billing-menu-wrap">
+        <button type="button" class="billing-menu-button"
+        aria-label="Open navigation menu" aria-expanded="false"
+        aria-controls="billingDropdownMenu"
+        onclick="(function(b){var m=document.getElementById('billingDropdownMenu');var o=m.classList.toggle('open');b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Close navigation menu':'Open navigation menu');})(this)">
+    <span class="menu-line"></span>
+    <span class="menu-line"></span>
+    <span class="menu-line"></span>
+</button>
+        <div class="billing-menu-dropdown" id="billingDropdownMenu">
+            <a href="/">
+                <span class="menu-item-icon" aria-hidden="true">&#128203;</span>
+                <span>Billing</span>
+            </a>
+            <a href="/loyalty">
+                <span class="menu-item-icon" aria-hidden="true">&#128101;</span>
+                <span>Loyalty</span>
+            </a>
+            <div class="billing-menu-divider"></div>
+            <button type="button" class="billing-logout-option"
+                    onclick="document.getElementById('logoutForm').requestSubmit()">
+                <span class="menu-item-icon" aria-hidden="true">&#10140;</span>
+                <span>Logout</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+
+
+        <div class="form-group">
+
+            <label>Customer Name</label>
+
+            <input
+                type="text"
+                id="customerName"
+                name="customerName"
+                placeholder="Enter customer name">
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>Customer Phone</label>
+
+            <input
+                type="tel"
+                id="customerPhone"
+                name="customerPhone"
+                placeholder="Enter phone number">
+
+            <input type="hidden" id="loyaltyCardId" name="loyaltyCardId" value="">
+            <input type="hidden" id="freeWashReward" name="freeWashReward" value="0">
+            <div id="customerLoyaltyIndicator"
+                 style="display:none;margin-top:8px;">
+                <span style="display:inline-block;background:#e5f6eb;color:#176b36;padding:5px 9px;border-radius:6px;font-size:12px;font-weight:700;">
+                    LC
+                </span>
+                <span id="customerLoyaltyDetails"
+                      style="margin-left:6px;font-size:12px;color:#176b36;"></span>
+            </div>
+
+        </div>
+
+
+        <div class="form-group">
+    <label for="vehicleNumber">Vehicle Number</label>
+
+    <input
+        type="text"
+        id="vehicleNumber"
+        name="vehicleNumber"
+        placeholder="Example: TN 70 AB 1234"
+        style="text-transform: uppercase;"
+        oninput="this.value = this.value.toUpperCase()"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false">
+        </div>
+
+
+        <div class="form-group">
+
+            <label>Vehicle Category</label>
+
+            <select
+                id="vehicle"
+                name="vehicle"
+                onchange="updateServiceOptions()">
+
+                <option value="">
+                    Select Vehicle Category
+                </option>
+
+                <option value="Hatchback">
+                    Hatchback
+                </option>
+
+                <option value="Sedan/LUV">
+                    Sedan / LUV
+                </option>
+
+                <option value="SUV/MUV">
+                    SUV / MUV
+                </option>
+
+                <option value="Premium Cars">
+                    Premium Cars
+                </option>
+
+                <option value="Bike">
+                    Bike
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label>Services</label>
+
+
+            <div id="serviceRows">
+
+
+                <div class="service-row">
+
+
+                    <select
+                    class="serviceName"
+                    name="services[]"
+                    onchange="setServicePrice(this)">
+
+                    <option value="">
+                        Select Service
+                    </option>
+
+                    </select>
+
+
+                    <input
+                        type="number"
+                        class="servicePrice"
+                        name="prices[]"
+                        placeholder="Price ₹"
+                        min="0"
+                        value=""
+                        oninput="updateTotal()">
+
+
+                </div>
+
+            </div>
+
+
+
+        <div class="form-group">
+
+            <label>Payment Method</label>
+
+            <select id="payment" name="payment">
+
+                <option value="">
+                    Select Payment Method
+                </option>
+
+                <option value="Cash">
+                    Cash
+                </option>
+
+                <option value="UPI">
+                    UPI
+                </option>
+
+                <option value="Card">
+                    Card
+                </option>
+
+            </select>
+
+        </div>
+
+
+       
+        <div class="form-group">
+            <label>Discount (₹)</label>
+            <input
+                type="number"
+                id="discount"
+                name="discount"
+                value="0"
+                min="0"
+                step="0.01"
+                placeholder="Enter discount amount"
+                oninput="updateTotal()">
+        </div>
+
+        <div class="form-group">
+            <label>Payment Received (₹)</label>
+            <input
+                type="number"
+                id="paymentReceived"
+                name="paymentReceived"
+                min="0"
+                step="1"
+                placeholder="Enter amount received"
+                oninput="this.dataset.autoFilled='false'; updateBalance()">
+        </div>
+
+        <div class="price">
+            Total: ₹<span id="total">0</span>
+        </div>
+
+
+        <br>
+
+
+        <button type="submit" class="generate-btn">
+    Generate Bill
+        </button>
+
+
+
+    </form>
+
+    
+<form id="logoutForm" action="{{ url_for('auth.logout') }}" method="POST" style="display:none;"></form>
+
+
+
+<script>
+
+
+
+const carServices = {{ car_services | tojson }};
+const carPackages = {{ car_packages | tojson }};
+const bikePackages = {{ bike_packages | tojson }};
+
+const rates = {};
+
+Object.keys(carServices).forEach(category => {
+    rates[category] = { ...carServices[category] };
+
+    Object.entries(carPackages[category] || {}).forEach(([name, pkg]) => {
+        rates[category][name] = pkg.price;
+    });
+});
+
+rates["Bike"] = {};
+
+Object.entries(bikePackages).forEach(([name, pkg]) => {
+    rates["Bike"][name] = pkg.selling_price;
+});
+
+
+
+function updateServiceOptions() {
+    const vehicle = document.getElementById("vehicle").value;
+    const serviceSelects = document.querySelectorAll(".serviceName");
+
+    serviceSelects.forEach(function(serviceSelect) {
+        const selectedService = serviceSelect.value;
+
+        serviceSelect.innerHTML = `
+            <option value="">Select Service</option>
+        `;
+
+
+         // Car Packages
+        if (vehicle && carPackages[vehicle]) {
+            const packageGroup = document.createElement("optgroup");
+            packageGroup.label = "Packages";
+
+            Object.keys(carPackages[vehicle]).forEach(function(packageName) {
+                const option = document.createElement("option");
+                option.value = packageName;
+                option.textContent = packageName;
+                packageGroup.appendChild(option);
+            });
+
+            serviceSelect.appendChild(packageGroup);
+        }
+
+
+        // Main Services
+        if (vehicle && carServices[vehicle]) {
+            const mainGroup = document.createElement("optgroup");
+            mainGroup.label = "Main Services";
+
+            Object.keys(carServices[vehicle]).forEach(function(service) {
+                const option = document.createElement("option");
+                option.value = service;
+                option.textContent = service;
+                mainGroup.appendChild(option);
+            });
+
+            serviceSelect.appendChild(mainGroup);
+        }
+
+       
+
+        // Bike Packages
+        if (vehicle === "Bike") {
+            const bikeGroup = document.createElement("optgroup");
+            bikeGroup.label = "Bike Packages";
+
+            const bikePackageOrder = [
+                "Basic Wash",
+                "Standard Wash",
+                "Deep Wash",
+                "Premium Wash"
+            ];
+
+            bikePackageOrder.forEach(function(packageName) {
+                if (!bikePackages[packageName]) return;
+
+                const option = document.createElement("option");
+                option.value = packageName;
+                option.textContent = packageName;
+                bikeGroup.appendChild(option);
+            });
+
+            serviceSelect.appendChild(bikeGroup);
+        }
+
+        // Restore selection only if it still exists
+        if (selectedService) {
+            serviceSelect.value = selectedService;
+        }
+
+        // Refresh price for the selected service
+        if (serviceSelect.value) {
+            setServicePrice(serviceSelect);
+        }
+    });
+    updateTotal();
+}
+
+
+function setServicePrice(serviceSelect) {
+    const vehicle = document.getElementById("vehicle").value;
+    const service = serviceSelect.value;
+
+    const row = serviceSelect.parentElement;
+    const priceInput = row.querySelector(".servicePrice");
+
+    if (
+        vehicle &&
+        rates[vehicle] &&
+        rates[vehicle][service] !== undefined
+    ) {
+        priceInput.value = rates[vehicle][service];
+    } else {
+        // Keep custom or unpriced services editable
+        priceInput.value = "";
+    }
+
+    updateTotal();
+}
+
+
+
+
+
+
+function updateTotal() {
+    const prices = document.querySelectorAll(".servicePrice");
+    const discountInput = document.getElementById("discount");
+    const paymentReceivedInput = document.getElementById("paymentReceived");
+
+    let subtotal = 0;
+
+    prices.forEach(function(input) {
+        const price = parseFloat(input.value) || 0;
+        subtotal += Math.max(0, price);
+    });
+
+    let discount = parseFloat(discountInput.value) || 0;
+    discount = Math.max(0, Math.min(discount, subtotal));
+
+    const grandTotal = subtotal - discount;
+
+    document.getElementById("total").innerText =
+        grandTotal.toFixed(2);
+
+    if (
+        discountInput.value !== "" &&
+        parseFloat(discountInput.value) !== discount
+    ) {
+        discountInput.value = discount;
+    }
+
+    if (paymentReceivedInput) {
+        paymentReceivedInput.value = grandTotal.toFixed(2);
+        paymentReceivedInput.dataset.autoFilled = "true";
+    }
+
+    updateBalance();
+}
+
+
+
+function updateBalance() {
+    const totalElement = document.getElementById("total");
+    const paymentInput = document.getElementById("paymentReceived");
+
+    if (!totalElement || !paymentInput) {
+        return;
+    }
+
+    const grandTotal = parseFloat(totalElement.innerText) || 0;
+    const received = parseFloat(paymentInput.value) || 0;
+    const balance = Math.max(0, grandTotal - received);
+
+    const balanceElement = document.getElementById("balanceDue");
+
+    if (balanceElement) {
+        balanceElement.innerText = balance.toFixed(2);
+    }
+}
+
+
+
+
+function addService() {
+
+    let serviceRows =
+        document.getElementById("serviceRows");
+
+    let newRow =
+        document.createElement("div");
+
+    newRow.className =
+        "service-row";
+
+
+    newRow.innerHTML = `
+
+        <select
+    class="serviceName"
+    name="services[]"
+    onchange="setServicePrice(this)">
+
+    <option value="">
+        Select Service
+    </option>
+
+</select>
+
+
+        <input
+            type="number"
+            class="servicePrice"
+            name="prices[]"
+            placeholder="Price ₹"
+            min="0"
+            value="0"
+            oninput="updateTotal()">
+
+
+        <button
+            type="button"
+            onclick="removeService(this)">
+
+            Remove
+
+        </button>
+
+    `;
+
+
+    serviceRows.appendChild(newRow);
+
+    updateServiceOptions();
+
+}
+
+
+function removeService(button) {
+
+    let serviceRows =
+        document.getElementById("serviceRows");
+
+
+    if (serviceRows.children.length > 1) {
+
+        button.parentElement.remove();
+
+    }
+
+
+    updateTotal();
+
+}
+
+
+function generateBill() {
+
+    let customerName =
+        document.getElementById("customerName").value;
+
+    let vehicleNumber =
+        document.getElementById("vehicleNumber").value;
+
+    let vehicle =
+        document.getElementById("vehicle").value;
+
+    let payment =
+        document.getElementById("payment").value;
+
+
+    if (customerName === "") {
+
+        alert("Please enter customer name.");
+
+        return;
+
+    }
+
+
+    if (vehicle === "") {
+
+        alert("Please select vehicle type.");
+
+        return;
+
+    }
+
+
+    if (payment === "") {
+
+        alert("Please select payment method.");
+
+        return;
+
+    }
+
+
+    alert("Bill details are ready!");
+
+}
+
+
+document
+    .getElementById("customerPhone")
+    .addEventListener("input", function () {
+        const phone = this.value.trim();
+        const indicator = document.getElementById("customerLoyaltyIndicator");
+        const details = document.getElementById("customerLoyaltyDetails");
+        const cardInput = document.getElementById("loyaltyCardId");
+        const rewardInput = document.getElementById("freeWashReward");
+
+        indicator.style.display = "none";
+        details.textContent = "";
+        cardInput.value = "";
+        rewardInput.value = "0";
+
+        if (!/^\d{10}$/.test(phone)) return;
+
+        fetch("/customer-by-phone/" + encodeURIComponent(phone))
+            .then(response => response.json())
+            .then(data => {
+                if (document.getElementById("customerPhone").value.trim() !== phone) return;
+                if (!data.found) return;
+
+                document.getElementById("customerName").value = data.customer_name || "";
+
+                const cards = Array.isArray(data.loyalty_cards)
+                    ? data.loyalty_cards
+                    : (data.loyalty_card ? [data.loyalty_card] : []);
+
+                const eligibleCard = data.free_wash_card || null;
+                const rewardInput = document.getElementById("freeWashReward");
+                const activePrepaid = cards.find(item =>
+                    item.status === "active" &&
+                    item.plan_type === "prepaid"
+                );
+
+                const selectedCard = eligibleCard || activePrepaid ||
+                    cards.find(item => item.status === "active");
+
+                rewardInput.value = eligibleCard ? "1" : "0";
+
+                const vehicleNumber = document.getElementById("vehicleNumber");
+                const vehicleSelect = document.getElementById("vehicle");
+
+                // Normal customers use their latest invoice as vehicle fallback.
+                if (vehicleNumber && data.vehicle_number) {
+                    vehicleNumber.value = data.vehicle_number;
+                }
+
+                if (vehicleSelect && data.vehicle_category) {
+                    const invoiceOption = Array.from(vehicleSelect.options).find(item =>
+                        item.value === data.vehicle_category ||
+                        item.textContent.trim() === data.vehicle_category
+                    );
+
+                    if (invoiceOption) {
+                        vehicleSelect.value = invoiceOption.value;
+                        updateServiceOptions();
+                    }
+                }
+
+                // No loyalty card? Keep normal customer autofill and hide LC.
+                if (!selectedCard) {
+                    indicator.style.display = "none";
+                    cardInput.value = "";
+                    return;
+                }
+
+                cardInput.value = String(selectedCard.id);
+
+                // A loyalty card's vehicle takes priority over invoice history.
+                if (vehicleNumber && selectedCard.vehicle_number) {
+                    vehicleNumber.value = selectedCard.vehicle_number;
+                }
+
+                if (vehicleSelect && selectedCard.vehicle_category) {
+                    const cardOption = Array.from(vehicleSelect.options).find(item =>
+                        item.value === selectedCard.vehicle_category ||
+                        item.textContent.trim() === selectedCard.vehicle_category
+                    );
+
+                    if (cardOption) {
+                        vehicleSelect.value = cardOption.value;
+                        updateServiceOptions();
+                    }
+                }
+
+                indicator.style.display = "block";
+
+                if (eligibleCard) {
+                    details.textContent =
+                        "FREE WASH AVAILABLE ? 5 paid washes completed. Card: " +
+                        eligibleCard.card_number;
+                    details.style.color = "#176b36";
+                } else if (selectedCard.plan_type === "pay_per_wash") {
+                    const count = Number(selectedCard.previous_paid_visits || 0);
+                    details.textContent =
+                        "Loyalty progress: " + Math.min(count, 5) +
+                        "/5 paid washes. Card: " + selectedCard.card_number;
+                    details.style.color = "#176b36";
+                } else {
+                    details.textContent =
+                        "Prepaid loyalty card selected. Card: " +
+                        selectedCard.card_number;
+                    details.style.color = "#176b36";
+                }
+            })
+            .catch(error => console.log("Customer lookup error:", error));
+    });
+
+
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,960 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loyalty Cards - R1 Car Wash</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Montserrat", Arial, sans-serif;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 30px;
+            color: #111;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            box-sizing: border-box;
+            margin: 0 auto;
+            background: #fff;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .navbar {
+            background: #111;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .navbar a {
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .navbar a:hover {
+            background: #333;
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 900;
+            margin: 10px 0 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        h2 {
+            font-size: 19px;
+            margin-top: 0;
+        }
+
+        .section {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font: inherit;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid #f5b8bb;
+            border-color: #d71920;
+        }
+
+        .help {
+            color: #777;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .plan-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .plan-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .plan-card strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .plan-card p {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 0;
+        }
+
+        .plan-card input {
+            width: auto;
+            margin-right: 7px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 22px;
+            border: 0;
+            border-radius: 7px;
+            background: #d71920;
+            color: #fff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .button:hover {
+            background: #b9151b;
+        }
+
+        .secondary {
+            background: #111;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f8f8f8;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #e7f6e9;
+            color: #216b2b;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 0 16px 16px;
+            }
+
+            .form-grid, .plan-options {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 16px;
+            }
+
+            .navbar a {
+                padding: 9px;
+                font-size: 12px;
+            }
+        }
+    {% include "partials/loyalty_mobile_nav.css" %}
+/* Register page: align header and form spacing with other Loyalty pages */
+
+/* LOYALTY MOBILE LAYOUT FIX */
+@media (max-width: 600px) {
+    body {
+        box-sizing: border-box;
+        padding-bottom: 100px !important;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] {
+        display: flex;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        gap: 8px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"]::-webkit-scrollbar {
+        display: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .loyalty-mobile-nav {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+/* Loyalty submenu mobile layout */
+@media (max-width: 600px) {
+    .navbar[aria-label="Loyalty navigation"] {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        gap: 8px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .navbar[aria-label="Loyalty navigation"]::-webkit-scrollbar {
+        display: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 600px) {
+    .r1-main-nav,
+    nav.loyalty-subnav {
+        display: none !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .register-form-section {
+        margin-top: 0 !important;
+        padding-top: 16px !important;
+    }
+}
+@media (max-width: 600px) {
+    body > .container > .section {
+        margin-top: 0 !important;
+    }
+}
+
+/* Mobile form width: align fields with Billing */
+@media (max-width: 600px) {
+    .container {
+        padding: 0 8px 16px;
+    }
+    .container > .section {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+}
+
+/* Registration Type: standard Billing-style dropdown */
+#registration_type {
+    appearance: auto;
+    -webkit-appearance: auto;
+    background-color: #fff;
+    border: 1px solid #d0d0d0;
+    border-radius: 8px;
+    box-shadow: none;
+}
+#registration_type:focus {
+    outline: none;
+    border-color: #ed1c24;
+    box-shadow: none;
+}
+
+/* Loyalty plan selector: consistent form styling */
+.plan-options {
+    gap: 10px;
+}
+.plan-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 14px 16px;
+    border: 1px solid #d0d0d0;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: none;
+}
+.plan-card strong {
+    display: inline;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+}
+.plan-card input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    margin: 0;
+    accent-color: #d71920;
+}
+.plan-card.is-selected {
+    border-color: #ed1c24;
+    background: #fffafa;
+    box-shadow: 0 0 0 1px rgba(237, 28, 36, .12);
+}
+
+/* Premium registration styling */
+.section {
+    border: 1px solid #ededed;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .04);
+}
+.section h2 {
+    text-align: center;
+    color: #555;
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0 0 24px;
+}
+.section h2::after {
+    content: "";
+    display: block;
+    width: 45px;
+    height: 3px;
+    margin: 10px auto 0;
+    border-radius: 3px;
+    background: #d71920;
+}
+.field { min-width: 0; }
+.field label {
+    display: block;
+    color: #171717;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+.field input:not([type="checkbox"]):not([type="radio"]),
+.field select,
+.field textarea {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #d0d0d0;
+    border-radius: 8px;
+    background: #fff;
+    color: #171717;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+    outline: none;
+    border-color: #ed1c24;
+    box-shadow: 0 0 0 3px rgba(237, 28, 36, .10);
+}
+.plan-card {
+    display: block;
+    border: 1px solid #dedede;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color .18s ease, background .18s ease,
+                box-shadow .18s ease;
+}
+.plan-card strong { line-height: 1.5; }
+.plan-card.is-selected {
+    border-color: #d71920;
+    background: #fffafa;
+    box-shadow: 0 0 0 2px rgba(215, 25, 32, .08);
+}
+.plan-card input[type="radio"] {
+    accent-color: #d71920;
+}
+.field > label:has(input[type="checkbox"]) {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+}
+.field input[type="checkbox"] {
+    flex: 0 0 auto;
+    accent-color: #d71920;
+    margin-top: 3px;
+}
+.field .button {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 8px;
+    background: #d71920;
+    font-weight: 800;
+    transition: background .18s ease, transform .18s ease;
+}
+.field .button:hover { background: #b9151b; }
+.status { letter-spacing: .2px; }
+.table-wrap {
+    border: 1px solid #eee;
+    border-radius: 9px;
+}
+table th {
+    color: #222;
+    font-weight: 800;
+}
+.empty-state { border: 1px dashed #ddd; }
+[data-loyalty-field][hidden] { display: none !important; }
+
+@media (max-width: 600px) {
+    .section {
+        margin-bottom: 18px;
+        padding: 16px;
+        border-radius: 10px;
+    }
+    .section h2 {
+        font-size: 17px;
+        margin-bottom: 20px;
+    }
+    .form-grid { gap: 16px; }
+    .field { gap: 7px; }
+    .field label { font-size: 15px; }
+    .field input:not([type="checkbox"]):not([type="radio"]),
+    .field select,
+    .field textarea {
+        min-height: 48px;
+        padding: 12px;
+        font-size: 16px;
+    }
+    .field textarea { min-height: 96px; }
+    .plan-options { gap: 12px; }
+    .plan-card { padding: 16px; }
+    .table-wrap { max-width: 100%; }
+    table { font-size: 12px; }
+    th, td { padding: 11px 9px; }
+}
+
+</style>
+</head>
+
+<body>
+<div class="container" style="margin-top:0;">
+{% set loyalty_header_title = 'LOYALTY CARDS' %}
+{% include "partials/loyalty_header.html" %}
+
+
+    <section class="section">
+
+        <form method="POST" action="/loyalty/register">
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="customer_name">Customer Name</label>
+                    <input id="customer_name" name="customer_name"
+                           type="text" placeholder="Enter customer name"
+                           autocomplete="name" required maxlength="100">
+                </div>
+
+                <div class="field">
+                    <label for="customer_phone">Mobile Number</label>
+                    <input id="customer_phone" name="customer_phone"
+                           type="tel" placeholder="Enter mobile number"
+                           inputmode="numeric" autocomplete="tel"
+                           required maxlength="20">
+                </div>
+
+                <div class="field">
+                    <label for="card_number">Physical Card Number</label>
+                    <input id="card_number" name="card_number"
+                           type="text" placeholder="Enter physical card number"
+                           style="text-transform: uppercase;"
+                           oninput="this.value = this.value.toUpperCase()"
+                           autocomplete="off" required maxlength="50">
+                </div>
+
+                <div class="field">
+                    <label for="vehicle_number">Vehicle Number</label>
+                    <input id="vehicle_number" name="vehicle_number"
+                           type="text" placeholder="Example: TN 70 AB 1234"
+                           style="text-transform: uppercase;"
+                           oninput="this.value = this.value.toUpperCase()"
+                           autocomplete="off" autocapitalize="characters"
+                           spellcheck="false" required maxlength="30">
+                </div>
+
+                <div class="field">
+                    <label for="vehicle_category">Vehicle Category</label>
+                    <select id="vehicle_category" name="vehicle_category" required>
+                        <option value="">Select category</option>
+                        <option value="Hatchback">Hatchback</option>
+                        <option value="Sedan/LUV">Sedan/LUV</option>
+                        <option value="SUV/MUV">SUV/MUV</option>
+                        <option value="Premium Cars">Premium Cars</option>
+                        <option value="Bike">Bike</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="registration_type">Registration Type</label>
+                    <select id="registration_type" name="registration_type" required>
+                        <option value="new">New physical card</option>
+                        <option value="existing">Existing physical card</option>
+                    </select>
+                    <span class="help">
+                        Existing cards can retain verified prior progress.
+                    </span>
+                </div>
+
+                <div class="field full">
+                    <label>Choose Loyalty Plan</label>
+                    <div class="plan-options">
+
+                        <label class="plan-card">
+                            <input type="radio" name="plan_type"
+                                   value="pay_per_wash" required>
+                            <strong>Pay Per Wash</strong>
+                        </label>
+
+                        <label class="plan-card">
+                            <input type="radio" name="plan_type"
+                                   value="prepaid" required>
+                            <strong>Prepaid — Five Washes</strong>
+                        </label>
+
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="start_date">Start Date</label>
+                    <input id="start_date" name="start_date"
+                           type="date" required>
+                </div>
+
+                <div class="field">
+                    <label for="expiry_date">Expiry Date</label>
+                    <input id="expiry_date" name="expiry_date"
+                           type="date" required>
+                    <span class="help">Both plans are valid for six months.</span>
+                </div>
+
+                                
+                <div class="field full" data-loyalty-field="previous-dates">
+                    <label>Previous Paid Wash History</label>
+                    <div id="previous_visit_date_inputs" class="date-entry-list"></div>
+                    <button type="button" id="add_previous_wash_date"
+                            class="button secondary">
+                        + Add Historical Wash
+                    </button>
+                    <textarea id="previous_visit_dates"
+                              name="previous_visit_dates"
+                              hidden></textarea>
+                    <textarea id="previous_visit_details"
+                              name="previous_visit_details"
+                              hidden></textarea>
+                    <span id="previous_wash_count" class="help" aria-live="polite">
+                        Total previous paid washes: 0
+                    </span>
+                    <span class="help">
+                        Existing cards only. For each verified paid wash, select
+                        its date, vehicle category, and service/package. Historical
+                        washes do not deduct prepaid credits.
+                    </span>
+                </div>
+
+                <div class="field full" data-loyalty-field="historical-reward">
+                    <label>
+                        <input
+                            type="checkbox"
+                            name="historical_reward_redeemed"
+                            value="yes"
+                            style="width:auto;"
+                        >
+                        The free sixth wash has already been redeemed
+                    </label>
+                    <span class="help">
+                        For existing cards with five previous paid washes. Applies to
+                        both plans. Verify against the physical card or available records.
+                    </span>
+                </div>
+
+
+                <div class="field" data-loyalty-field="prepaid-credits">
+                    <label for="prepaid_credits_remaining">
+                        Remaining Prepaid Washes
+                    </label>
+                    <input id="prepaid_credits_remaining"
+                           name="prepaid_credits_remaining"
+                           type="number" min="0" max="5" value="5">
+                    <span class="help">
+                        For prepaid cards. Enter the verified remaining balance.
+                    </span>
+                </div>
+
+                <div class="field full">
+                    <button class="button" type="submit">
+                        Register Loyalty Card
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </section>
+
+
+
+
+
+</div>
+{% include "partials/loyalty_mobile_nav.html" %}
+
+<script>
+(function () {
+    const registration = document.getElementById("registration_type");
+    const planInputs = document.querySelectorAll('input[name="plan_type"]');
+
+    if (!registration || !planInputs.length) return;
+
+    const rules = [
+        ["previous-dates", "existing"],
+        ["historical-reward", "existing-reward"],
+        ["prepaid-credits", "existing-prepaid"],
+    ];
+
+    function updateConditionalFields() {
+        const existing = registration.value === "existing";
+        const selectedPlan = document.querySelector(
+            'input[name="plan_type"]:checked'
+        );
+        const payPerWash = selectedPlan &&
+            selectedPlan.value === "pay_per_wash";
+        const prepaid = selectedPlan &&
+            selectedPlan.value === "prepaid";
+
+        const previousDates = document.getElementById("previous_visit_dates");
+        const paidWashCount = previousDates
+            ? previousDates.value.split(/\r?\n/).filter(function (date) {
+                return date.trim() !== "";
+            }).length
+            : 0;
+
+        const countDisplay = document.getElementById("previous_wash_count");
+        if (countDisplay) {
+            countDisplay.textContent =
+                "Total previous paid washes: " + paidWashCount;
+        }
+
+        const visible = {
+            "existing": existing,
+            "existing-reward": existing && paidWashCount >= 5,
+            "existing-prepaid": existing && prepaid
+        };
+
+        rules.forEach(function (rule) {
+            const wrapper = document.querySelector(
+                '[data-loyalty-field="' + rule[0] + '"]'
+            );
+            if (!wrapper) return;
+
+            const show = Boolean(visible[rule[1]]);
+            wrapper.hidden = !show;
+            wrapper.querySelectorAll("input, select, textarea").forEach(
+                function (control) {
+                    control.disabled = !show;
+                }
+            );
+        });
+
+        document.querySelectorAll(".plan-card").forEach(function (card) {
+            const radio = card.querySelector('input[name="plan_type"]');
+            card.classList.toggle(
+                "is-selected",
+                Boolean(radio && radio.checked)
+            );
+        });
+    }
+
+    registration.addEventListener("change", updateConditionalFields);
+    planInputs.forEach(function (radio) {
+        radio.addEventListener("change", updateConditionalFields);
+    });
+
+    const previousDatesInput = document.getElementById("previous_visit_dates");
+    if (previousDatesInput) {
+        previousDatesInput.addEventListener("input", updateConditionalFields);
+    }
+
+    updateConditionalFields();
+})();
+</script>
+
+
+<script>
+(function () {
+    const list = document.getElementById("previous_visit_date_inputs");
+    const addButton = document.getElementById("add_previous_wash_date");
+    const hiddenDates = document.getElementById("previous_visit_dates");
+    const hiddenDetails = document.getElementById("previous_visit_details");
+    const categorySelect = document.getElementById("vehicle_category");
+
+    if (!list || !addButton || !hiddenDates || !hiddenDetails || !categorySelect) {
+        return;
+    }
+
+    const carServices = {{ car_services | tojson }};
+    const carPackages = {{ car_packages | tojson }};
+    const bikePackages = {{ bike_packages | tojson }};
+
+    const categories = [
+        "Hatchback", "Sedan/LUV", "SUV/MUV", "Premium Cars", "Bike"
+    ];
+
+    function getServiceNames(category) {
+        if (category === "Bike") {
+            return Object.keys(bikePackages);
+        }
+
+        const services = Object.keys(carServices[category] || {});
+        const packages = Object.keys(carPackages[category] || {});
+        return services.concat(packages);
+    }
+
+    function syncDates() {
+        const rows = Array.from(list.querySelectorAll(".previous-wash-date-row"));
+        const dates = rows.map(function (row) {
+            return row.querySelector(".previous-wash-date").value;
+        });
+
+        hiddenDates.value = dates.filter(Boolean).join("\n");
+
+        const details = rows.map(function (row) {
+            return {
+                date: row.querySelector(".previous-wash-date").value,
+                vehicle_category: row.querySelector(".previous-wash-category").value,
+                service_name: row.querySelector(".previous-wash-service").value
+            };
+        }).filter(function (item) {
+            return Boolean(item.date);
+        });
+
+        hiddenDetails.value = JSON.stringify(details);
+        hiddenDates.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    function updateServices(categoryInput, serviceSelect) {
+        const previousValue = serviceSelect.value;
+        serviceSelect.innerHTML = "";
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Select service/package";
+        serviceSelect.appendChild(placeholder);
+
+        getServiceNames(categoryInput.value).forEach(function (name) {
+            const option = document.createElement("option");
+            option.value = name;
+            option.textContent = name;
+            serviceSelect.appendChild(option);
+        });
+
+        if (getServiceNames(categoryInput.value).includes(previousValue)) {
+            serviceSelect.value = previousValue;
+        }
+    }
+
+    function addDateField() {
+        if (list.querySelectorAll(".previous-wash-date-row").length >= 5) {
+            return;
+        }
+
+        const row = document.createElement("div");
+        row.className = "previous-wash-date-row";
+        row.style.display = "grid";
+        row.style.gridTemplateColumns = "repeat(auto-fit, minmax(180px, 1fr))";
+        row.style.gap = "8px";
+        row.style.marginBottom = "12px";
+        row.style.padding = "12px";
+        row.style.border = "1px solid #ddd";
+        row.style.borderRadius = "8px";
+
+        const dateInput = document.createElement("input");
+        dateInput.type = "date";
+        dateInput.className = "previous-wash-date";
+        dateInput.setAttribute("aria-label", "Previous wash date");
+
+        const categoryInput = document.createElement("select");
+        categoryInput.className = "previous-wash-category";
+        categoryInput.setAttribute("aria-label", "Previous wash vehicle category");
+
+        const categoryPlaceholder = document.createElement("option");
+        categoryPlaceholder.value = "";
+        categoryPlaceholder.textContent = "Select vehicle category";
+        categoryInput.appendChild(categoryPlaceholder);
+
+        categories.forEach(function (category) {
+            const option = document.createElement("option");
+            option.value = category;
+            option.textContent = category;
+            categoryInput.appendChild(option);
+        });
+        categoryInput.value = categorySelect.value;
+
+        const serviceSelect = document.createElement("select");
+        serviceSelect.className = "previous-wash-service";
+        serviceSelect.setAttribute("aria-label", "Previous wash service/package");
+        updateServices(categoryInput, serviceSelect);
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "button secondary";
+        remove.textContent = "Remove";
+        remove.style.width = "auto";
+        remove.style.minHeight = "0";
+        remove.style.padding = "8px 12px";
+        remove.setAttribute("aria-label", "Remove historical wash");
+
+        dateInput.addEventListener("change", syncDates);
+        dateInput.addEventListener("input", syncDates);
+        categoryInput.addEventListener("change", function () {
+            updateServices(categoryInput, serviceSelect);
+            syncDates();
+        });
+        serviceSelect.addEventListener("change", syncDates);
+        remove.addEventListener("click", function () {
+            row.remove();
+            syncDates();
+            addButton.disabled = false;
+        });
+
+        row.appendChild(dateInput);
+        row.appendChild(categoryInput);
+        row.appendChild(serviceSelect);
+        row.appendChild(remove);
+        list.appendChild(row);
+
+        addButton.disabled = list.querySelectorAll(".previous-wash-date-row").length >= 5;
+        syncDates();
+    }
+
+    addButton.addEventListener("click", addDateField);
+    list.innerHTML = "";
+    addDateField();
+})();
+</script>
+
+<script>
+(function () {
+    const startInput = document.getElementById("start_date");
+    const expiryInput = document.getElementById("expiry_date");
+
+    if (!startInput || !expiryInput) return;
+
+    expiryInput.readOnly = true;
+    expiryInput.setAttribute("aria-readonly", "true");
+
+    function calculateExpiry() {
+        if (!startInput.value) {
+            expiryInput.value = "";
+            return;
+        }
+
+        const parts = startInput.value.split("-").map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) {
+            expiryInput.value = "";
+            return;
+        }
+
+        const year = parts[0];
+        const month = parts[1];
+        const day = parts[2];
+
+        // Calculate six calendar months later, clamping to the
+        // final day of the target month when necessary.
+        const targetMonthIndex = month - 1 + 6;
+        const targetYear = year + Math.floor(targetMonthIndex / 12);
+        const targetMonth = targetMonthIndex % 12;
+        const lastDay = new Date(
+            targetYear, targetMonth + 1, 0
+        ).getDate();
+        const targetDay = Math.min(day, lastDay);
+
+        const yyyy = String(targetYear);
+        const mm = String(targetMonth + 1).padStart(2, "0");
+        const dd = String(targetDay).padStart(2, "0");
+
+        expiryInput.value = yyyy + "-" + mm + "-" + dd;
+    }
+
+    startInput.addEventListener("input", calculateExpiry);
+    startInput.addEventListener("change", calculateExpiry);
+    calculateExpiry();
+})();
+</script>
+
+</body>
+</html>
+
+

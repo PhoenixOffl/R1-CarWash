@@ -1,0 +1,290 @@
+﻿<style>
+.r1-loyalty-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 26px;
+    padding: 0 0 16px;
+    border-bottom: 1px solid #eeeeee;
+    position: relative;
+    z-index: 10001;
+}
+
+.r1-loyalty-brand {
+    flex: 1;
+    min-width: 0;
+    margin: 0 !important;
+    text-align: left;
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    line-height: 1.3;
+}
+
+.r1-loyalty-brand .brand-r {
+    color: #ed1c24;
+    font-size: 1.08em;
+    font-style: italic;
+    font-weight: 900;
+}
+
+.r1-loyalty-menu-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.r1-loyalty-menu-button {
+    display: flex;
+    width: 48px;
+    height: 48px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0;
+    border: 1px solid #303030;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #202020, #090909);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,.16);
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.r1-loyalty-menu-button:hover {
+    background: #292929;
+    box-shadow: 0 6px 14px rgba(0,0,0,.2);
+}
+
+.r1-loyalty-menu-button:active {
+    transform: scale(.96);
+}
+
+.r1-loyalty-menu-button:focus-visible {
+    outline: 3px solid rgba(237,28,36,.35);
+    outline-offset: 3px;
+}
+
+.r1-loyalty-menu-button .menu-line {
+    display: block;
+    width: 21px;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
+    transition: transform .2s ease, opacity .2s ease;
+}
+
+.r1-loyalty-menu-button[aria-expanded="true"] .menu-line:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+.r1-loyalty-menu-button[aria-expanded="true"] .menu-line:nth-child(2) {
+    opacity: 0;
+}
+
+.r1-loyalty-menu-button[aria-expanded="true"] .menu-line:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
+.r1-loyalty-menu {
+    display: none;
+    position: absolute;
+    top: 56px;
+    right: 0;
+    min-width: 200px;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid #ededed;
+    border-radius: 14px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.16);
+    overflow: hidden;
+    z-index: 10002;
+}
+
+.r1-loyalty-menu.open {
+    display: block;
+    animation: r1LoyaltyMenuEnter .16s ease-out;
+}
+
+@keyframes r1LoyaltyMenuEnter {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.r1-loyalty-menu a,
+.r1-loyalty-menu button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px;
+    border: 0;
+    border-radius: 9px;
+    background: #fff;
+    color: #202020;
+    text-align: left;
+    text-decoration: none;
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+}
+
+.r1-loyalty-menu a:hover,
+.r1-loyalty-menu button:hover {
+    background: #f5f5f5;
+}
+
+.r1-loyalty-menu .menu-item-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 20px;
+    justify-content: center;
+    color: #555;
+    font-size: 17px;
+}
+
+.r1-loyalty-menu .logout-option {
+    margin-top: 2px;
+    color: #b85c62;
+}
+
+.r1-loyalty-menu .logout-option:hover,
+.r1-loyalty-menu .logout-option:active {
+    background: #ed1c24;
+    color: #fff;
+}
+
+.r1-loyalty-menu .logout-option:hover .menu-item-icon,
+.r1-loyalty-menu .logout-option:active .menu-item-icon {
+    color: #fff;
+}
+
+.r1-loyalty-menu .logout-option:focus-visible {
+    outline: 2px solid #d71920;
+    outline-offset: -2px;
+}
+
+.r1-loyalty-menu-divider {
+    height: 1px;
+    margin: 5px 8px;
+    background: #eee;
+}
+
+@media (max-width: 600px) {
+    .r1-loyalty-header {
+        gap: 8px;
+        margin-bottom: 22px;
+        padding: 0px;
+    }
+
+    .r1-loyalty-brand {
+        font-size: 15px;
+        white-space: nowrap;
+        letter-spacing: 0.3px;
+        line-height: 1.3;
+    }
+
+    .r1-loyalty-menu-button {
+        width: 46px;
+        height: 46px;
+    }
+
+    .r1-loyalty-menu {
+        min-width: 190px;
+        top: 54px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .r1-loyalty-menu-button,
+    .r1-loyalty-menu-button .menu-line,
+    .r1-loyalty-menu a,
+    .r1-loyalty-menu button {
+        transition: none;
+    }
+
+    .r1-loyalty-menu.open {
+        animation: none;
+    }
+}
+</style>
+
+<header class="r1-loyalty-header">
+    <h1 class="r1-loyalty-brand">
+        <span class="brand-r">R1</span> <i>CAR WASH</i> — {{ loyalty_header_title }}
+    </h1>
+
+    <div class="r1-loyalty-menu-wrap">
+        <button type="button"
+                class="r1-loyalty-menu-button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="r1LoyaltyMenu"
+                onclick="(function(b){var m=document.getElementById('r1LoyaltyMenu');var o=m.classList.toggle('open');b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Close navigation menu':'Open navigation menu');})(this)">
+            <span class="menu-line"></span>
+            <span class="menu-line"></span>
+            <span class="menu-line"></span>
+        </button>
+
+        <div class="r1-loyalty-menu" id="r1LoyaltyMenu">
+            <a href="/">
+                <span class="menu-item-icon" aria-hidden="true">&#128203;</span>
+                <span>Billing</span>
+            </a>
+            <a href="/loyalty">
+                <span class="menu-item-icon" aria-hidden="true">&#128101;</span>
+                <span>Loyalty</span>
+            </a>
+
+            <div class="r1-loyalty-menu-divider"></div>
+
+            <form action="{{ url_for('auth.logout') }}" method="POST" style="margin:0">
+                <button type="submit" class="logout-option">
+                    <span class="menu-item-icon" aria-hidden="true">&#10140;</span>
+                    <span>Logout</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<script>
+(function () {
+    var menu = document.getElementById('r1LoyaltyMenu');
+    if (!menu || menu.dataset.dismissHandlerAttached === 'true') return;
+
+    menu.dataset.dismissHandlerAttached = 'true';
+
+    document.addEventListener('click', function (event) {
+        var header = menu.closest('.r1-loyalty-header');
+        if (header && !header.contains(event.target)) {
+            menu.classList.remove('open');
+            var button = header.querySelector('.r1-loyalty-menu-button');
+            if (button) {
+                button.setAttribute('aria-expanded', 'false');
+                button.setAttribute('aria-label', 'Open navigation menu');
+            }
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && menu.classList.contains('open')) {
+            menu.classList.remove('open');
+            var header = menu.closest('.r1-loyalty-header');
+            var button = header && header.querySelector('.r1-loyalty-menu-button');
+            if (button) {
+                button.setAttribute('aria-expanded', 'false');
+                button.setAttribute('aria-label', 'Open navigation menu');
+                button.focus();
+            }
+        }
+    });
+})();
+</script>

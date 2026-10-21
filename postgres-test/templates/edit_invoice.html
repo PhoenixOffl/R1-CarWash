@@ -1,0 +1,689 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0c0f">
+    <title>Edit Invoice | R1 Car Wash</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --red: #ed1c24;
+            --bg: #0b0c0f;
+            --card: #121419;
+            --field: #1b1e25;
+            --border: #383d48;
+            --text: #ffffff;
+            --muted: #a5abb7;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 20px 14px 35px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 25px;
+            background: var(--card);
+            border: 1px solid #2d313a;
+            border-radius: 18px;
+            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.25);
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #2d313a;
+        }
+
+        .brand {
+            min-width: 0;
+            font-size: clamp(14px, 3.5vw, 21px);
+            font-weight: 900;
+            line-height: 1.4;
+            letter-spacing: -0.4px;
+        }
+
+        .brand-r {
+            color: var(--red);
+            font-style: italic;
+        }
+
+        .brand-one {
+            color: white;
+            font-style: italic;
+        }
+
+        .header-title {
+            color: var(--muted);
+            font-size: 0.8em;
+            font-weight: 700;
+        }
+
+        .logout-form {
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        .logout-button {
+            width: auto;
+            margin: 0;
+            padding: 10px 13px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--red);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        h1 {
+            margin: 0 0 24px;
+            font-size: 25px;
+            line-height: 1.3;
+        }
+
+        .form-group {
+            margin-bottom: 21px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #e9ebef;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        input,
+        select {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            min-height: 49px;
+            padding: 13px 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            outline: none;
+            background: var(--field);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 15px;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px rgba(237, 28, 36, 0.12);
+        }
+
+        input[readonly] {
+            background: #15171c;
+            color: #aeb4bf;
+            border-color: #2e323b;
+        }
+
+        .service-list {
+            display: grid;
+            gap: 12px;
+            padding: 14px;
+            border: 1px solid #292d35;
+            border-radius: 12px;
+            background: #0e1014;
+        }
+
+        .service-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(100px, 1fr);
+            gap: 10px;
+        }
+
+        .service-row input {
+            margin: 0;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .save-button,
+        .cancel-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 50px;
+            padding: 13px 16px;
+            border: 0;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .save-button {
+            background: var(--red);
+            color: white;
+        }
+
+        .save-button:hover {
+            background: #c9141b;
+        }
+
+        .cancel-button {
+            background: #292d35;
+            color: #e5e7eb;
+            border: 1px solid #3a3f49;
+        }
+
+        .cancel-button:hover {
+            background: #363b45;
+        }
+
+        .footer {
+            margin: 23px 0 0;
+            color: #777f8d;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 12px 10px 25px;
+            }
+
+            .container {
+                padding: 19px 15px;
+                border-radius: 15px;
+            }
+
+            .page-header {
+                gap: 8px;
+                padding-bottom: 16px;
+                margin-bottom: 22px;
+            }
+
+            .brand {
+                font-size: 12px;
+                letter-spacing: -0.3px;
+            }
+
+            .header-title {
+                font-size: 10px;
+            }
+
+            .logout-button {
+                padding: 9px 10px;
+                font-size: 12px;
+            }
+
+            h1 {
+                margin-bottom: 21px;
+                font-size: 23px;
+            }
+
+            .form-group {
+                margin-bottom: 19px;
+            }
+
+            label {
+                font-size: 13px;
+            }
+
+            input,
+            select {
+                min-height: 48px;
+                padding: 12px;
+                font-size: 14px;
+            }
+
+            .service-list {
+                padding: 10px;
+                gap: 10px;
+            }
+
+            .service-row {
+                grid-template-columns: minmax(0, 1.2fr) minmax(95px, 1fr);
+                gap: 8px;
+            }
+
+
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --red: #ed1c24;
+    --bg: #f2f2f2;
+    --card: #ffffff;
+    --field: #ffffff;
+    --border: #d6d6d6;
+    --text: #171717;
+    --muted: #777777;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 20px 14px 35px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.container {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 25px;
+    background: var(--card);
+    border: 1px solid #eeeeee;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.brand {
+    min-width: 0;
+    font-size: clamp(14px, 3.5vw, 21px);
+    font-weight: 900;
+    line-height: 1.4;
+    letter-spacing: -0.4px;
+}
+
+.brand-r {
+    color: var(--red);
+    font-style: italic;
+}
+
+.brand-one {
+    color: #111111;
+    font-style: italic;
+}
+
+.header-title {
+    color: #666666;
+    font-size: 0.8em;
+    font-weight: 700;
+}
+
+.logout-form {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.logout-button {
+    width: auto;
+    margin: 0;
+    padding: 10px 13px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--red);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+h1 {
+    margin: 0 0 24px;
+    font-size: 25px;
+    line-height: 1.3;
+}
+
+.form-group {
+    margin-bottom: 21px;
+}
+
+label {
+    display: block;
+    margin-bottom: 9px;
+    color: #222222;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+input,
+select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 49px;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    background: var(--field);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(237, 28, 36, 0.1);
+}
+
+input[readonly] {
+    background: #f5f5f5;
+    color: #666666;
+    border-color: #e1e1e1;
+}
+
+.service-list {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #eeeeee;
+    border-radius: 12px;
+    background: #f7f7f7;
+}
+
+.service-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(100px, 1fr);
+    gap: 10px;
+}
+
+.service-row input {
+    margin: 0;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.save-button,
+.cancel-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 13px 16px;
+    border: 0;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.save-button {
+    background: var(--red);
+    color: white;
+}
+
+.save-button:hover {
+    background: #c9141b;
+}
+
+.cancel-button {
+    background: #eeeeee;
+    color: #222222;
+    border: 1px solid #dddddd;
+}
+
+.cancel-button:hover {
+    background: #dddddd;
+}
+
+.footer {
+    margin: 23px 0 0;
+    color: #777777;
+    font-size: 11px;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 12px 10px 25px;
+    }
+
+    .container {
+        padding: 19px 15px;
+        border-radius: 14px;
+    }
+
+    .page-header {
+        gap: 8px;
+        padding-bottom: 16px;
+        margin-bottom: 22px;
+    }
+
+    .brand {
+        font-size: 12px;
+        letter-spacing: -0.3px;
+    }
+
+    .header-title {
+        font-size: 10px;
+    }
+
+    .logout-button {
+        padding: 9px 10px;
+        font-size: 12px;
+    }
+
+    h1 {
+        margin-bottom: 21px;
+        font-size: 23px;
+    }
+
+    .form-group {
+        margin-bottom: 19px;
+    }
+
+    label {
+        font-size: 13px;
+    }
+
+    input,
+    select {
+        min-height: 48px;
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    .service-list {
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .service-row {
+        grid-template-columns: minmax(0, 1.2fr) minmax(95px, 1fr);
+        gap: 8px;
+    }
+
+    .buttons {
+        gap: 9px;
+    }
+
+    .save-button,
+    .cancel-button {
+        padding: 12px 8px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 340px) {
+    .service-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+    <main class="container">
+
+        <header class="page-header">
+            <div class="brand">
+                <span class="brand-r">R</span><span class="brand-one">1</span>
+                CAR WASH <span class="header-title">— EDIT INVOICE</span>
+            </div>
+
+            <form action="{{ url_for('auth.logout') }}" method="POST"
+                  class="logout-form">
+                <button type="submit" class="logout-button">Logout</button>
+            </form>
+        </header>
+
+        <h1>Edit Invoice</h1>
+
+        <form method="POST"
+              action="/edit-invoice/{{ invoice['invoice_number'] }}">
+
+            <div class="form-group">
+                <label for="invoiceNumber">Invoice Number</label>
+                <input
+                    type="text"
+                    id="invoiceNumber"
+                    value="{{ invoice['invoice_number'] }}"
+                    readonly>
+            </div>
+
+            <div class="form-group">
+                <label for="customerName">Customer Name</label>
+                <input
+                    type="text"
+                    id="customerName"
+                    name="customerName"
+                    value="{{ invoice['customer_name'] }}"
+                    autocomplete="name">
+            </div>
+
+            <div class="form-group">
+                <label for="customerPhone">Customer Phone</label>
+                <input
+                    type="tel"
+                    id="customerPhone"
+                    name="customerPhone"
+                    value="{{ invoice['customer_phone'] or '' }}"
+                    autocomplete="tel">
+            </div>
+
+            <div class="form-group">
+                <label for="vehicleNumber">Vehicle Number</label>
+                <input
+                    type="text"
+                    id="vehicleNumber"
+                    name="vehicleNumber"
+                    value="{{ invoice['vehicle_number'] or '' }}"
+                    style="text-transform: uppercase;"
+                    oninput="this.value = this.value.toUpperCase()"
+                    autocapitalize="characters"
+                    autocomplete="off"
+                    spellcheck="false">
+            </div>
+
+            <div class="form-group">
+                <label for="vehicleCategory">Vehicle Category</label>
+                <input
+                    type="text"
+                    id="vehicleCategory"
+                    value="{{ invoice['vehicle_category'] }}"
+                    readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Services and Prices</label>
+
+                <div class="service-list">
+                    {% for item in service_items %}
+                    <div class="service-row">
+                        <input
+                            type="text"
+                            name="serviceNames[]"
+                            aria-label="Service name"
+                            value="{{ item['service_name'] }}">
+
+                        <input
+                            type="number"
+                            name="servicePrices[]"
+                            aria-label="Service price in rupees"
+                            value="{{ item['price'] }}"
+                            min="0"
+                            step="0.01">
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="discount">Discount (₹)</label>
+                <input
+                    type="number"
+                    id="discount"
+                    name="discount"
+                    value="{{ invoice['discount'] }}"
+                    min="0"
+                    step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label for="paymentReceived">Payment Received (₹)</label>
+                <input
+                    type="number"
+                    id="paymentReceived"
+                    name="paymentReceived"
+                    value="{{ invoice['payment_received'] }}"
+                    min="0"
+                    step="0.01">
+            </div>
+
+            <div class="buttons">
+                <button type="submit" class="save-button">
+                    Save Changes
+                </button>
+
+                <a
+                    href="/invoice/{{ invoice['invoice_number'] }}"
+                    class="cancel-button">
+                    Cancel
+                </a>
+            </div>
+        </form>
+
+        <p class="footer">R1 CAR WASH · HOSUR, TAMIL NADU</p>
+    </main>
+</body>
+</html>

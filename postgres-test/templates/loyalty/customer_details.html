@@ -1,0 +1,739 @@
+﻿
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loyalty Customer Details | R1 Car Wash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+{% include "partials/loyalty_mobile_nav.css" %}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 12px;
+    background: #f2f2f2;
+    color: #171717;
+    font-family: "Montserrat", Arial, sans-serif;
+}
+
+.page {
+    max-width: 1200px;
+    margin: auto;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, .1);
+}
+
+.customer-profile-card {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e2e2e2;
+    border-top: 4px solid #d71920;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .05);
+}
+.page > h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.page > .subtitle {
+    margin: 0 0 20px;
+    color: #666;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 24px; }
+.nav a, .back { display: inline-block; padding: 10px 14px; border-radius: 7px; background: #111; color: white; text-decoration: none; font-weight: 700; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.panel, .stat { min-width: 0; padding: 14px; background: #f8f8f8; border: 1px solid #ededed; border-radius: 12px; }
+.panel h2 { margin: 0 0 12px; font-size: 16px; font-weight: 800; line-height: 1.4; }
+.label { display: block; margin-bottom: 7px; color: #777; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.value { display: block; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
+.field { margin-bottom: 10px; }
+
+.redemption-history { margin-top: 22px; }
+.redemption-card {
+    margin-top: 14px;
+    padding: 18px;
+    border: 1px solid #e7e7e7;
+    border-top: 4px solid #d71920;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .05);
+}
+.redemption-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #ededed;
+}
+.redemption-eyebrow, .redemption-label {
+    display: block;
+    color: #777;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .05em;
+}
+.redemption-card h3 {
+    margin: 7px 0 8px;
+    font-size: 17px;
+    font-weight: 800;
+}
+.redemption-card-header .redemption-free-label {
+    display: inline-block;
+    margin: 0 0 8px;
+}
+.redemption-date { margin: 0; color: #777; font-size: 12px; }
+.redemption-badge {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 800;
+}
+.redemption-badge.completed, .redemption-free-label {
+    color: #087443;
+    background: #e3f5eb;
+}
+.redemption-badge.prepaid {
+    color: #555;
+    background: #f0f0f0;
+}
+.redemption-card-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 14px;
+    padding-top: 16px;
+}
+.redemption-detail { min-width: 0; }
+.redemption-detail strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.redemption-free-label {
+    justify-self: start;
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 800;
+}
+.redemption-empty {
+    margin-top: 14px;
+    padding: 22px;
+    border: 1px solid #e7e7e7;
+    border-radius: 12px;
+    color: #777;
+    text-align: center;
+}
+@media (max-width: 600px) {
+    .redemption-card { padding: 14px; }
+    .redemption-card-header { gap: 8px; }
+    .redemption-card h3 { font-size: 15px; }
+    .redemption-card-body { gap: 16px 10px; }
+}
+
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 800;
+}
+.status-badge.active,
+.status-badge.completed {
+    color: #087443;
+    background: #e3f5eb;
+}
+
+
+.loyalty-progress {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 12px;
+}
+
+.loyalty-progress-segment {
+    height: 8px;
+    border-radius: 20px;
+    background: #e5e5e5;
+}
+
+.loyalty-progress-segment.is-complete {
+    background: #d71920;
+}
+
+.prepaid-credit-field {
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 9px;
+}
+
+.prepaid-credit-value {
+    color: #d71920;
+    font-size: 20px;
+}
+
+.progress-caption {
+    margin: 7px 0 0;
+    color: #737373;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.stat strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 23px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+}
+
+th,
+td {
+    padding: 12px 10px;
+    text-align: left;
+    border-bottom: 1px solid #e2e2e2;
+    vertical-align: top;
+}
+
+th {
+    background: #111;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+tbody tr:nth-child(even) {
+    background: #f7f7f7;
+}
+
+tbody tr:hover {
+    background: #f2f2f2;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #e5f6eb;
+    color: #176b36;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.muted {
+    color: #737373;
+}
+
+.section {
+    margin-top: 20px;
+}
+
+/* Loyalty history cards */
+.section > h2 {
+    margin: 0 0 8px;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.section > .muted {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.table-wrap {
+    margin-top: 14px;
+}
+
+tbody tr {
+    transition: background .15s ease;
+}
+
+@media (max-width: 700px) {
+    body {
+        padding: 8px 8px 90px;
+    }
+
+    .page {
+        padding: 16px;
+        border-radius: 10px;
+    }
+
+    .customer-profile-card {
+        padding: 14px;
+        margin-top: 4px;
+        border-radius: 12px;
+    }
+
+    /* Compact customer and loyalty information */
+    .customer-profile-card {
+        padding: 12px;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        align-items: start;
+    }
+
+    .grid .panel {
+        padding: 12px;
+        min-width: 0;
+    }
+
+    .grid .wash-progress-panel {
+        grid-column: 1 / -1;
+    }
+
+    .wash-progress-panel .field {
+        max-width: 100%;
+    }
+
+    .wash-progress-panel .loyalty-progress {
+        max-width: 100%;
+    }
+
+    .wash-progress-panel .prepaid-credit-field {
+        max-width: 100%;
+    }
+
+    /* Align the three information cards consistently */
+    .grid {
+        align-items: start;
+    }
+
+    .grid .panel {
+        height: auto;
+        align-self: start;
+    }
+
+    .grid .panel h2 {
+        min-height: 0;
+        display: block;
+    }
+
+    .grid .panel .field:last-child {
+        margin-bottom: 0;
+    }
+
+    .grid .panel .muted {
+        margin-bottom: 0;
+    }
+
+    .grid .panel h2 {
+        font-size: 14px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .grid .field {
+        margin-bottom: 12px;
+    }
+
+    .grid .value {
+        font-size: 14px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .grid .label {
+        font-size: 10px;
+        line-height: 1.4;
+    }
+
+    .grid .muted {
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .grid .badge {
+        font-size: 11px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .panel,
+    .stat {
+        padding: 10px;
+    }
+
+    .panel h2 {
+        font-size: 15px;
+        margin-bottom: 10px;
+    }
+
+    .field {
+        margin-bottom: 9px;
+    }
+
+    .stat strong {
+        font-size: 19px;
+    }
+
+    h1 {
+        font-size: 21px;
+    }
+
+    .table-wrap {
+        overflow: visible;
+    }
+
+    table,
+    tbody,
+    tr,
+    td {
+        display: block;
+        width: 100%;
+    }
+
+    thead {
+        display: none;
+    }
+
+    tr {
+        margin-bottom: 10px;
+        padding: 9px 11px;
+        background: #fff;
+        border: 1px solid #e2e2e2;
+        border-radius: 9px;
+    }
+
+    td {
+        padding: 7px 0;
+        border: 0;
+        overflow-wrap: anywhere;
+    }
+
+    td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 3px;
+        color: #777;
+        font-size: 11px;
+        text-transform: uppercase;
+    }
+    .panel,
+    .stat {
+        padding: 13px;
+        border: 1px solid #ededed;
+        border-radius: 11px;
+    }
+
+    .panel h2 {
+        font-size: 16px;
+        margin-bottom: 13px;
+    }
+
+    .label {
+        font-size: 11px;
+        margin-bottom: 5px;
+        letter-spacing: .2px;
+    }
+
+    .value {
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+    .field:last-child {
+        margin-bottom: 0;
+    }
+
+    .section {
+        margin-top: 24px;
+    }
+
+    .section > h2 {
+        font-size: 18px;
+        line-height: 1.4;
+    }
+
+    /* Keep empty history states compact */
+    .table-wrap tbody tr:has(td[colspan]) {
+        padding: 12px 14px;
+        min-height: 0;
+    }
+
+    .table-wrap tbody tr:has(td[colspan]) td {
+        padding: 5px 0;
+        border: 0;
+        color: #737373;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .table-wrap tbody tr:has(td[colspan]) td::before {
+        display: none;
+    }
+
+    .table-wrap {
+        margin-top: 12px;
+    }
+
+    .table-wrap tr {
+        margin-bottom: 12px;
+        padding: 12px 14px;
+        border: 1px solid #e1e1e1;
+        border-top: 4px solid #d71920;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, .04);
+    }
+
+    .table-wrap td {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 9px 0;
+        font-size: 13px;
+        line-height: 1.5;
+        border-bottom: 1px solid #ededed;
+    }
+
+    .table-wrap td:last-child {
+        border-bottom: 0;
+    }
+
+    .table-wrap td::before {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .4px;
+    }
+
+}
+
+
+.redemption-card-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 14px;
+    -webkit-tap-highlight-color: transparent;
+}
+.redemption-card-link .redemption-card {
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.redemption-card-link:hover .redemption-card {
+    transform: translateY(-2px);
+    border-color: #d71920;
+    box-shadow: 0 7px 18px rgba(0, 0, 0, .09);
+}
+.redemption-card-link:active .redemption-card {
+    transform: scale(.99);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .07);
+}
+.redemption-card-link:focus-visible {
+    outline: 3px solid #d71920;
+    outline-offset: 3px;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+    align-items: start;
+}
+
+.summary-grid > .panel {
+    min-width: 0;
+    align-self: start;
+}
+
+.summary-grid > .wash-progress-panel {
+    margin-top: -58px;
+}
+</style>
+</head>
+<body>
+<main class="page">
+    {% include "partials/loyalty_header.html" %}
+
+<h1>{{ card.customer_name }}</h1>
+    <p class="subtitle">Dedicated loyalty card profile and wash history</p>
+
+        <div class="customer-profile-card">
+            <section class="grid">
+<div class="panel">
+            <h2>Customer Information</h2>
+            <div class="field"><span class="label">Customer name</span><span class="value">{{ card.customer_name }}</span></div>
+            <div class="field"><span class="label">Phone number</span><span class="value">{{ card.customer_phone }}</span></div>
+            <div class="field"><span class="label">Vehicle number</span><span class="value">{{ card.vehicle_number or '?' }}</span></div>
+            <div class="field"><span class="label">Vehicle category</span><span class="value">{{ card.vehicle_category or '?' }}</span></div>
+        </div>
+
+        <div class="panel">
+            <h2>Physical Loyalty Card</h2>
+            <div class="field"><span class="label">Card number</span><span class="value">{{ card.card_number }}</span></div>
+            <div class="field"><span class="label">Plan type</span><span class="value">{{ card.plan_type|replace('_', ' ')|title }}</span></div>
+            <div class="field">
+                <span class="label">Status</span>
+                <span class="status-badge {% if redemptions|selectattr('redemption_type', 'equalto', 'free_reward')|list %}completed{% else %}active{% endif %}">
+                    {% if redemptions|selectattr('redemption_type', 'equalto', 'free_reward')|list %}COMPLETED{% else %}{{ card.status|replace('_', ' ')|title }}{% endif %}
+                </span>
+            </div>
+            <div class="field"><span class="label">Start date</span><span class="value">{{ card.start_date }}</span></div>
+            <div class="field"><span class="label">Expiry date</span><span class="value">{{ card.expiry_date }}</span></div>
+        </div>
+
+        </section>
+<section class="summary-grid">
+<div class="panel wash-progress-panel">
+            <h2>Wash Progress</h2>
+            {% set free_reward_redeemed = redemptions|selectattr('redemption_type', 'equalto', 'free_reward')|list %}
+            {% if free_reward_redeemed %}
+            <div class="field">
+                <span class="label">Reward Status</span>
+                <span class="status-badge completed">COMPLETED</span>
+                <p class="progress-caption">Free wash redeemed on {{ free_reward_redeemed[0].redemption_date }}</p>
+            </div>
+            {% else %}
+            <div class="field">
+                <span class="label">Previous paid washes</span>
+                <span class="value">{% if redemptions|selectattr("redemption_type", "equalto", "free_reward")|list %}5 / 5{% else %}{{ [[card.previous_paid_visits|int, 0]|max, 5]|min }} / 5{% endif %}</span>
+                {% set progress = [[card.previous_paid_visits|int, 0]|max, 5]|min %}
+                <div class="loyalty-progress"
+                     role="progressbar"
+                     aria-label="Paid wash reward progress"
+                     aria-valuemin="0"
+                     aria-valuemax="5"
+                     aria-valuenow="{{ progress }}">
+                    {% for step in range(5) %}
+                    <span class="loyalty-progress-segment{% if step < progress %} is-complete{% endif %}"></span>
+                    {% endfor %}
+                </div>
+                <p class="progress-caption">
+                    {% if progress >= 5 %}
+                        Free wash available
+                        <form method="post" action="{{ url_for('redeem_free_wash', card_number=card.card_number) }}" onsubmit="return confirm('Redeem one free wash?');">
+                            <button type="submit" class="redeem-free-wash-button">Redeem Free Wash</button>
+                        </form>
+                    {% else %}
+                        {{ progress }} of 5 paid washes completed
+                    {% endif %}
+                </p>
+            </div>
+            {% endif %}
+            {% if card.plan_type == 'prepaid' %}
+            <div class="field prepaid-credit-field">
+                <span class="label">Prepaid credits remaining</span>
+                <span class="value prepaid-credit-value">{% if card.plan_type == 'prepaid' %}{{ card.prepaid_credits_remaining }}{% else %}Not applicable{% endif %}</span>
+            </div>
+            <p class="muted">Reward progress and prepaid credits are separate balances.</p>
+            {% endif %}
+        </div><div class="panel payment-summary-panel">
+            <h2>Payment Summary</h2>
+
+            {% if card.plan_type == 'prepaid' %}
+            <div class="field">
+                <span class="label">Package amount paid</span>
+                <span class="value">Not recorded</span>
+            </div>
+            <div class="field">
+                <span class="label">Prepaid credits used</span>
+                <span class="value">{{ prepaid_summary.credits_used }}</span>
+            </div>
+            <div class="field">
+                <span class="label">Credits remaining</span>
+                <span class="value">{{ card.prepaid_credits_remaining }}</span>
+            </div>
+            <div class="field">
+                <span class="label">Service credit value redeemed</span>
+                <span class="value">&#8377;{{ "%.2f"|format(payment_summary.service_credit_value|float) }}</span>
+            </div>
+            {% else %}
+            <div class="field">
+                <span class="label">Amount received for paid loyalty washes</span>
+                {% set historical_paid_visits = visits|selectattr("visit_type", "equalto", "historical_paid")|list %}{% if historical_paid_visits %}<span class="value">Unavailable — historical payment amount not recorded</span>{% else %}<span class="value">&#8377;{{ "%.2f"|format(payment_summary.amount_paid|float) }}</span>{% endif %}
+            </div>
+            <div class="field">
+                <span class="label">Paid wash progress</span>
+                <span class="value">{% if redemptions|selectattr("redemption_type", "equalto", "free_reward")|list %}5 / 5{% else %}{{ [[card.previous_paid_visits|int, 0]|max, 5]|min }} / 5{% endif %}</span>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+<section class="section redemption-history">
+        <h2>Reward & Prepaid History</h2>
+        {% for item in redemptions %}
+        <a class="redemption-card-link" href="{{ url_for('loyalty_invoices', card_number=card.card_number) }}">
+        <article class="redemption-card">
+            <div class="redemption-card-header">
+                <div>
+                    <span class="redemption-eyebrow">REWARD REDEMPTION</span>
+                    <h3>{{ item.service_name or (item.redemption_type.replace('_', ' ')|title) }}</h3>
+                    {% if item.redemption_type == 'free_reward' %}
+                    <span class="redemption-free-label">FREE WASH</span>
+                    {% endif %}
+                    <p class="redemption-date">Redeemed on {{ item.redemption_date }}</p>
+                </div>
+                {% if item.redemption_type == 'free_reward' %}
+                <span class="redemption-badge completed">COMPLETED</span>
+                {% else %}
+                <span class="redemption-badge prepaid">RECORDED</span>
+                {% endif %}
+            </div>
+            <div class="redemption-card-body">
+                <div class="redemption-detail">
+                    <span class="redemption-label">SERVICE</span>
+                    <strong>{{ item.service_name or '?' }}</strong>
+                </div>
+                <div class="redemption-detail">
+                    <span class="redemption-label">VEHICLE NUMBER</span>
+                    <strong>{{ item.vehicle_number or '?' }}</strong>
+                </div>
+                <div class="redemption-detail">
+                    <span class="redemption-label">REDEMPTION REFERENCE</span>
+                    <strong>{% if item.redemption_type == 'free_reward' %}LC-{{ card.card_number.split('-')[-1] }}{% else %}{{ item.invoice_number or '?' }}{% endif %}</strong>
+                </div>
+            </div>
+        </article>
+        </a>
+        {% else %}
+        <div class="redemption-empty">No redemptions recorded yet.</div>
+        {% endfor %}
+    </section>
+</main>
+{% include "partials/loyalty_mobile_nav.html" %}
+</body>
+</html>

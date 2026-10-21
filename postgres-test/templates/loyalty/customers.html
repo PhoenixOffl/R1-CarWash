@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loyalty Customers | R1 Car Wash</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 30px; background: #f2f2f2; color: #171717; font-family: "Montserrat", Arial, sans-serif; }
+  .loyalty-page { max-width: 1200px; margin: 0 auto; padding: 30px; background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,.1); }
+  .loyalty-page h1 { margin: 24px 0 8px; }
+  .subtitle { color: #666; margin-bottom: 22px; }
+  .loyalty-subnav { display: flex; flex-wrap: wrap; gap: 8px; background: #111; padding: 12px; border-radius: 10px; margin: 16px 0; }
+  .loyalty-subnav a { color: #fff; text-decoration: none; padding: 10px 12px; border-radius: 7px; font-weight: 600; }
+  .loyalty-subnav a.active, .loyalty-subnav a:hover { background: #d71920; }
+  .loyalty-table-wrap { overflow-x: auto; }
+  .loyalty-search { display:block; width:100%; min-height:48px; padding:12px 15px; margin:0 0 20px; border:1px solid #ccc; border-radius:8px; font:inherit; font-size:16px; }
+  .loyalty-table { width: 100%; border-collapse: collapse; margin-top: 14px; background: #fff; }
+  .loyalty-table th, .loyalty-table td { padding: 11px; text-align: left; border-bottom: 1px solid #ddd; white-space: nowrap; }
+  .loyalty-table th { background: #eee; }
+  .loyalty-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .loyalty-stat, .loyalty-panel { border: 1px solid #e4e4e4; border-radius: 10px; padding: 16px; background: #fff; }
+  .loyalty-stat strong { display: block; font-size: 25px; margin-top: 8px; }
+  .loyalty-panel { margin: 18px 0; }
+  .loyalty-empty { color: #666; padding: 16px 0; }
+{% include "partials/loyalty_mobile_nav.css" %}
+/* LOYALTY MOBILE LAYOUT FIX */
+@media (max-width: 600px) {
+    body {
+        box-sizing: border-box;
+        padding-bottom: 100px !important;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] {
+        display: flex;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        gap: 8px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"]::-webkit-scrollbar {
+        display: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .loyalty-mobile-nav {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+/* Loyalty submenu mobile layout */
+@media (max-width: 600px) {
+    .navbar[aria-label="Loyalty navigation"] {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        gap: 8px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .navbar[aria-label="Loyalty navigation"]::-webkit-scrollbar {
+        display: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 600px) {
+    .r1-main-nav,
+    nav.loyalty-subnav {
+        display: none !important;
+    }
+}
+
+/* Billing-style responsive customer cards */
+@media (max-width: 600px) {
+  body { padding:6px 10px 100px !important; background:#f4f4f4; box-sizing:border-box; }
+  .loyalty-page { width:100%; margin:0 auto; padding:0 16px 16px; box-sizing:border-box; border-radius:12px; }
+  .r1-loyalty-header { margin:0 0 16px; padding:0 2px; }
+  .loyalty-search { min-height:48px; padding:12px 14px; border-radius:10px; }
+  .loyalty-table-wrap { overflow:visible; background:transparent; }
+  .loyalty-table { min-width:0; width:100%; border-collapse:separate; border-spacing:0; background:transparent; }
+  .loyalty-table thead { display:none; }
+  .loyalty-table tbody, .loyalty-table tbody tr, .loyalty-table tbody td { display:block; width:100%; box-sizing:border-box; }
+  .loyalty-table tbody tr { margin-bottom:14px; padding:14px 16px; background:#fff; border:1px solid #e2e2e2; border-top:4px solid #d71920; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.07); }
+  .loyalty-table tbody td { padding:8px 0; border:0; white-space:normal; overflow-wrap:anywhere; text-align:right; font-size:13px; }
+  .loyalty-table tbody td::before { content:attr(data-label); float:left; padding-right:10px; color:#777; font-size:12px; font-weight:600; text-align:left; }
+  .loyalty-table tbody td:first-child { margin-bottom:5px; padding-bottom:12px; border-bottom:1px solid #eee; font-size:16px; font-weight:800; }
+  .loyalty-table tbody td:first-child::before { color:#d71920; font-weight:800; }
+  .loyalty-table tbody td.loyalty-empty { text-align:left; }
+  .loyalty-table tbody td.loyalty-empty::before { content:none; }
+}
+
+@media (max-width: 600px) {
+  .loyalty-customer-row { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+  .loyalty-customer-row:active { transform: scale(.99); }
+  .loyalty-customer-row a { color: #171717; text-decoration: none; }
+  .loyalty-customer-row td:first-child { color: #d71920; }
+}
+
+/* Compact loyalty customer cards */
+.loyalty-customer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 14px;
+    margin-top: 16px;
+}
+.loyalty-customer-card {
+    display: block;
+    min-width: 0;
+    padding: 18px;
+    background: #fff;
+    color: #222;
+    text-decoration: none;
+    border: 1px solid #e5e7eb;
+    border-top: 4px solid #d71920;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.05);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.loyalty-customer-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(0,0,0,.09);
+}
+.customer-card-top, .customer-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+.customer-card-identity { min-width: 0; }
+.customer-card-identity h3 {
+    margin: 0 0 5px;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+.customer-card-identity > span,
+.customer-card-main > div > span {
+    color: #6b7280;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.customer-card-status {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #f3f4f6;
+    font-size: 12px;
+    font-weight: 700;
+}
+.status-active { background: #e5f6eb; color: #176b36; }
+.status-completed { background: #e3f5eb; color: #087443; }
+.status-expired, .status-cancelled { background: #fee2e2; color: #991b1b; }
+.customer-card-main {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+    margin: 20px 0;
+}
+.customer-card-main > div { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.customer-card-main small {
+    color: #777;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .06em;
+}
+.customer-card-main strong { font-size: 14px; overflow-wrap: anywhere; }
+.customer-card-footer {
+    align-items: center;
+    border-top: 1px solid #eee;
+    padding-top: 13px;
+    color: #666;
+    font-size: 12px;
+}
+.customer-card-arrow { color: #c71920; font-weight: 700; }
+.loyalty-customer-card[hidden] { display: none !important; }
+@media (max-width: 600px) {
+    .loyalty-customer-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .loyalty-customer-card { padding: 15px; }
+}
+
+</style>
+
+</head>
+<body>
+<div class="loyalty-page">
+{% set loyalty_header_title = 'LOYALTY CUSTOMERS' %}
+{% include "partials/loyalty_header.html" %}
+
+<input id="loyaltyCustomerSearch" class="loyalty-search" type="search" placeholder="Search by customer, phone, card, vehicle or plan..." aria-label="Search loyalty customers">
+<div class="loyalty-customer-grid">
+{% for card in cards %}
+<a class="loyalty-customer-card"
+   href="{{ url_for('loyalty_customer_details', card_number=card.card_number) }}"
+   data-search="{{ (card.customer_name ~ ' ' ~ card.customer_phone ~ ' ' ~ card.card_number ~ ' ' ~ (card.vehicle_number or '') ~ ' ' ~ (card.vehicle_category or '') ~ ' ' ~ card.plan_type ~ ' ' ~ card.status)|lower }}">
+    <div class="customer-card-top">
+        <div class="customer-card-identity">
+            <h3>{{ card.customer_name }}</h3>
+            <span>{{ card.customer_phone }}</span>
+        </div>
+        {% set reward_completed = card.id in completed_reward_card_ids %}
+        <span class="customer-card-status {% if reward_completed %}status-completed{% else %}status-{{ card.status|lower }}{% endif %}">
+            {% if reward_completed %}COMPLETED{% else %}{{ card.status|title }}{% endif %}
+        </span>
+    </div>
+    <div class="customer-card-main">
+        <div>
+            <small>PHYSICAL CARD</small>
+            <strong>{{ card.card_number }}</strong>
+        </div>
+        <div>
+            <small>PLAN</small>
+            <strong>{{ card.plan_type.replace('_', ' ')|title }}</strong>
+        </div>
+        <div>
+            <small>VEHICLE</small>
+            <strong>{{ card.vehicle_number or 'Not provided' }}</strong>
+            <span>{{ card.vehicle_category or 'Category not set' }}</span>
+        </div>
+        {% if card.plan_type == 'prepaid' %}
+        <div>
+            <small>CREDITS LEFT</small>
+            <strong>{{ card.prepaid_credits_remaining }}</strong>
+        </div>
+        {% else %}
+        <div>
+            <small>PAID WASHES</small>
+            {% if reward_completed %}
+            <strong>Reward completed</strong>
+            {% else %}
+            <strong>{{ [[card.previous_paid_visits|int, 0]|max, 5]|min }} / 5</strong>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    <div class="customer-card-footer">
+        <span>Expires {{ card.expiry_date or 'Not set' }}</span>
+        <span class="customer-card-arrow">View customer &rarr;</span>
+    </div>
+</a>
+{% else %}
+<p class="loyalty-empty">No loyalty customers registered yet.</p>
+{% endfor %}
+</div>
+
+</div>
+
+{% include "partials/loyalty_mobile_nav.html" %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const search = document.getElementById("loyaltyCustomerSearch");
+    const cards = document.querySelectorAll(".loyalty-customer-card");
+
+    if (!search) return;
+
+    search.addEventListener("input", function () {
+        const query = search.value.trim().toLowerCase();
+
+        cards.forEach(function (card) {
+            const searchableText = card.dataset.search || card.textContent.toLowerCase();
+            card.hidden = !searchableText.includes(query);
+        });
+    });
+});
+</script>
+</body>
+</html>
+

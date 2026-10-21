@@ -1,0 +1,143 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loyalty Dashboard | R1 Car Wash</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 30px; background: #f2f2f2; color: #171717; font-family: "Montserrat", Arial, sans-serif; }
+  .loyalty-page { max-width: 1200px; margin: 0 auto; padding: 30px; background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,.1); }
+  .loyalty-page h1 { margin: 24px 0 8px; }
+  .subtitle { color: #666; margin-bottom: 22px; }
+  .loyalty-subnav { display: flex; flex-wrap: wrap; gap: 8px; background: #111; padding: 12px; border-radius: 10px; margin: 16px 0; }
+  .loyalty-subnav a { color: #fff; text-decoration: none; padding: 10px 12px; border-radius: 7px; font-weight: 600; }
+  .loyalty-subnav a.active, .loyalty-subnav a:hover { background: #d71920; }
+  .loyalty-table-wrap { overflow-x: auto; }
+  .loyalty-table { width: 100%; border-collapse: collapse; margin-top: 14px; background: #fff; }
+  .loyalty-table th, .loyalty-table td { padding: 11px; text-align: left; border-bottom: 1px solid #ddd; white-space: nowrap; }
+  .loyalty-table th { background: #eee; }
+  .loyalty-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .loyalty-stat, .loyalty-panel { border: 1px solid #e4e4e4; border-radius: 10px; padding: 16px; background: #fff; }
+  .loyalty-stat strong { display: block; font-size: 25px; margin-top: 8px; font-weight: 800; }
+  .loyalty-stat { border-top: 4px solid #d71920; }
+  .loyalty-panel { margin: 18px 0; }
+  .loyalty-empty { color: #666; padding: 16px 0; }
+
+
+}
+{% include "partials/loyalty_mobile_nav.css" %}
+/* LOYALTY MOBILE LAYOUT FIX */
+@media (max-width: 600px) {
+    body {
+        box-sizing: border-box;
+        padding-bottom: 100px !important;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] {
+        display: flex;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        gap: 8px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"]::-webkit-scrollbar {
+        display: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .loyalty-mobile-nav {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+/* Loyalty submenu mobile layout */
+@media (max-width: 600px) {
+    .navbar[aria-label="Loyalty navigation"] {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        white-space: nowrap;
+        gap: 8px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .navbar[aria-label="Loyalty navigation"]::-webkit-scrollbar {
+        display: none;
+    }
+
+    .navbar[aria-label="Loyalty navigation"] a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 600px) {
+    .r1-main-nav,
+    nav.loyalty-subnav {
+        display: none !important;
+    }
+}
+
+/* Billing-style responsive Loyalty dashboard */
+@media (max-width: 600px) {
+  body { padding:6px 10px 100px !important; background:#f4f4f4; box-sizing:border-box; }
+  .loyalty-page { width:100%; margin:0 auto; padding:0 16px 16px; box-sizing:border-box; border-radius:12px; }
+  .r1-loyalty-header { margin:0 0 16px; padding:0 2px; }
+  .loyalty-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .loyalty-stat { min-width:0; padding:12px; font-size:12px; overflow-wrap:anywhere; }
+  .loyalty-stat strong { font-size:23px; }
+  .loyalty-panel { margin:16px 0; padding:14px; }
+  .loyalty-panel h2 { font-size:18px; line-height:1.4; }
+  .loyalty-table-wrap { overflow:visible; background:transparent; }
+  .loyalty-table { min-width:0; width:100%; border-collapse:separate; border-spacing:0; background:transparent; }
+  .loyalty-table thead { display:none; }
+  .loyalty-table tbody, .loyalty-table tbody tr, .loyalty-table tbody td { display:block; width:100%; box-sizing:border-box; }
+  .loyalty-table tbody tr { margin-bottom:14px; padding:14px; background:#fff; border:1px solid #e2e2e2; border-top:4px solid #d71920; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.07); }
+  .loyalty-table tbody td { padding:8px 0; border:0; white-space:normal; overflow-wrap:anywhere; text-align:right; font-size:13px; }
+  .loyalty-table tbody td::before { content:attr(data-label); float:left; padding-right:8px; color:#777; font-size:12px; font-weight:600; text-align:left; }
+  .loyalty-table tbody td:first-child { margin-bottom:5px; padding-bottom:12px; border-bottom:1px solid #eee; font-size:15px; font-weight:800; }
+  .loyalty-table tbody td:first-child::before { color:#d71920; font-weight:800; }
+  .loyalty-table tbody td.loyalty-empty { text-align:left; }
+  .loyalty-table tbody td.loyalty-empty::before { content:none; }
+}
+</style>
+
+</head>
+<body>
+<div class="loyalty-page">
+{% set loyalty_header_title = 'LOYALTY DASHBOARD' %}
+{% include "partials/loyalty_header.html" %}
+
+<div class="loyalty-stats">
+  <div class="loyalty-stat">Total cards<strong>{{ stats.total }}</strong></div>
+  <div class="loyalty-stat">Active cards<strong>{{ stats.active }}</strong></div>
+  <div class="loyalty-stat">Expired cards<strong>{{ stats.expired }}</strong></div>
+  <div class="loyalty-stat">Pay per wash<strong>{{ stats.pay_per_wash }}</strong></div>
+  <div class="loyalty-stat">Prepaid cards<strong>{{ stats.prepaid }}</strong></div>
+</div>
+<section class="loyalty-panel">
+<h2>Recent Loyalty Visits</h2><div class="loyalty-table-wrap"><table class="loyalty-table">
+<thead><tr><th>Date</th><th>Card</th><th>Customer</th><th>Vehicle</th><th>Visit type</th><th>Invoice</th></tr></thead><tbody>
+{% for visit in recent_visits %}<tr><td data-label="Date">{{ visit.visit_date }}</td><td data-label="Card">{{ visit.card_number }}</td><td data-label="Customer">{{ visit.customer_name }}</td><td data-label="Vehicle">{{ visit.vehicle_number }}</td><td data-label="Visit type">{{ visit.visit_type.replace('_', ' ')|title }}</td><td data-label="Invoice">{{ visit.invoice_number or '—' }}</td></tr>
+{% else %}<tr><td colspan="6" class="loyalty-empty">No loyalty visits have been recorded.</td></tr>{% endfor %}
+</tbody></table></div></section>
+
+</div>
+{% include "partials/loyalty_mobile_nav.html" %}
+</body>
+</html>
+
