@@ -215,6 +215,17 @@ def customer_by_phone(phone):
         if customer is None:
             return {"found": False, "has_loyalty": False, "loyalty_cards": []}
 
+        latest_invoice = connection.execute(
+            """
+            SELECT vehicle_number, vehicle_category
+            FROM invoices
+            WHERE customer_phone = ?
+            ORDER BY invoice_date DESC, id DESC
+            LIMIT 1
+            """,
+            (phone,)
+        ).fetchone()
+
         cards = connection.execute(
             """
             SELECT id, card_number, plan_type, status, expiry_date,
@@ -229,19 +240,41 @@ def customer_by_phone(phone):
 
         card_list = []
         today = date.today().isoformat()
+
         for row in cards:
             card = dict(row)
+
             if card["status"] == "active" and (
                 card["expiry_date"] < today or card["start_date"] > today
             ):
                 card["status"] = "expired"
+
+            card["free_wash_eligible"] = bool(
+                card["status"] == "active"
+                and card["plan_type"] == "pay_per_wash"
+                and int(card["previous_paid_visits"] or 0) >= 5
+            )
+
             card_list.append(card)
+
+        eligible_card = next(
+            (card for card in card_list if card["free_wash_eligible"]),
+            None
+        )
 
         return {
             "found": True,
             "customer_name": customer["customer_name"],
             "customer_phone": customer["customer_phone"],
+            "vehicle_number": (
+                latest_invoice["vehicle_number"] if latest_invoice else ""
+            ) or "",
+            "vehicle_category": (
+                latest_invoice["vehicle_category"] if latest_invoice else ""
+            ) or "",
             "has_loyalty": bool(card_list),
+            "has_free_wash_eligible": eligible_card is not None,
+            "free_wash_card": eligible_card,
             "loyalty_cards": card_list,
             "loyalty_card": card_list[0] if card_list else None
         }
@@ -709,7 +742,9 @@ def generate_bill():
         # status and dates. A mismatched card is never applied to this invoice.
         from datetime import date
         loyalty_card = None
+        redeem_free_wash = request.form.get("freeWashReward", "0") == "1"
         loyalty_card_id_raw = request.form.get("loyaltyCardId", "").strip()
+
         if loyalty_card_id_raw.isdigit() and customer_phone:
             candidate = connection.execute(
                 """
@@ -718,6 +753,7 @@ def generate_bill():
                 """,
                 (int(loyalty_card_id_raw), customer_phone)
             ).fetchone()
+
             if candidate:
                 normalize_vehicle = lambda value: re.sub(
                     r"[^A-Z0-9]", "", (value or "").upper()
@@ -731,6 +767,7 @@ def generate_bill():
                     candidate["start_date"] <= date.today().isoformat()
                     and candidate["expiry_date"] >= date.today().isoformat()
                 )
+
                 if (
                     candidate["status"] == "active"
                     and date_valid
@@ -738,7 +775,38 @@ def generate_bill():
                 ):
                     loyalty_card = candidate
 
-        if loyalty_card and loyalty_card["plan_type"] == "prepaid":
+        if redeem_free_wash:
+            if (
+                not loyalty_card
+                or loyalty_card["plan_type"] != "pay_per_wash"
+                or int(loyalty_card["previous_paid_visits"] or 0) < 5
+            ):
+                connection.rollback()
+                return "This card is not eligible for a free wash.", 400
+
+            # A free reward must be a single complimentary service.
+            if len(service_items) != 1:
+                connection.rollback()
+                return "Select exactly one service for the free wash.", 400
+
+            service_items = [{
+                "service": "Free Reward Wash",
+                "price": 0.0
+            }]
+            service_names = ["Free Reward Wash"]
+            service = "Free Reward Wash"
+            subtotal = 0.0
+            price = 0.0
+            discount = 0.0
+            pre_loyalty_total = 0.0
+            loyalty_credit = 0.0
+            grand_total = 0.0
+            payment_received = 0.0
+            balance_due = 0.0
+            payment = "LOYALTY REWARD"
+            payment_status = "PAID"
+
+        elif loyalty_card and loyalty_card["plan_type"] == "prepaid":
             if int(loyalty_card["prepaid_credits_remaining"]) > 0:
                 loyalty_credit = pre_loyalty_total
                 grand_total = round(pre_loyalty_total - loyalty_credit, 2)
@@ -866,6 +934,45 @@ def generate_bill():
                 (loyalty_card["id"], invoice_number, invoice_date,
                  vehicle_number, service)
             )
+        elif redeem_free_wash and loyalty_card:
+            reference = "LR-" + __import__("uuid").uuid4().hex[:12].upper()
+
+            connection.execute(
+                """
+                INSERT INTO loyalty_visits
+                    (loyalty_card_id, invoice_number, visit_date, visit_type,
+                     notes, service_name)
+                VALUES (?, ?, ?, 'free_reward', ?, ?)
+                """,
+                (
+                    loyalty_card["id"], invoice_number, invoice_date,
+                    "Complimentary wash. Reference: " + reference,
+                    service
+                )
+            )
+
+            connection.execute(
+                """
+                INSERT INTO loyalty_redemptions
+                    (loyalty_card_id, invoice_number, redemption_type,
+                     redemption_date, vehicle_number, service_name)
+                VALUES (?, ?, 'free_reward', ?, ?, ?)
+                """,
+                (
+                    loyalty_card["id"], invoice_number, invoice_date,
+                    vehicle_number, service
+                )
+            )
+
+            connection.execute(
+                """
+                UPDATE loyalty_cards
+                SET previous_paid_visits = 0
+                WHERE id = ?
+                """,
+                (loyalty_card["id"],)
+            )
+
         elif (
             loyalty_card
             and loyalty_card["plan_type"] == "pay_per_wash"
@@ -1061,78 +1168,137 @@ def loyalty_invoices():
 @app.route("/loyalty/<string:card_number>/redeem-free-wash", methods=["POST"])
 @login_required
 def redeem_free_wash(card_number):
-    import uuid
     from datetime import date
+    import uuid
 
     connection = get_connection()
+
     try:
         connection.execute("BEGIN IMMEDIATE")
-        card = connection.execute("""
-            SELECT id, card_number, vehicle_number, plan_type,
-                   previous_paid_visits, status
+
+        card = connection.execute(
+            """
+            SELECT id, card_number, customer_name, customer_phone,
+                   vehicle_number, vehicle_category, plan_type,
+                   previous_paid_visits, status, start_date, expiry_date
             FROM loyalty_cards
             WHERE card_number = ?
-        """, (card_number.upper(),)).fetchone()
+            """,
+            (card_number.upper(),)
+        ).fetchone()
 
         if card is None:
             connection.rollback()
-            return "Loyalty card not found", 404
+            return "Loyalty card not found.", 404
+
+        today = date.today().isoformat()
+
         if card["plan_type"] != "pay_per_wash":
             connection.rollback()
             return "Free rewards are only available for pay-per-wash cards.", 400
-        if card["status"] != "active":
-            connection.rollback()
-            return "This loyalty card is not active.", 400
-        existing_reward = connection.execute(
-            "SELECT 1 FROM loyalty_redemptions "
-            "WHERE loyalty_card_id = ? AND redemption_type = 'free_reward' LIMIT 1",
-            (card["id"],)
-        ).fetchone()
 
-        if existing_reward:
+        if (
+            card["status"] != "active"
+            or card["start_date"] > today
+            or card["expiry_date"] < today
+        ):
             connection.rollback()
-            return "This loyalty card has already completed its free-wash reward.", 400
+            return "This loyalty card is not currently active.", 400
 
         if int(card["previous_paid_visits"] or 0) < 5:
             connection.rollback()
             return "Five paid washes are required before redeeming a free wash.", 400
 
-        reference = "LR-" + uuid.uuid4().hex[:12].upper()
-        today = date.today().isoformat()
+        last_invoice = connection.execute(
+            "SELECT id FROM invoices ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+
+        next_number = last_invoice["id"] + 1 if last_invoice else 1
+        invoice_number = f"R1-{next_number:06d}"
+
         service = "Free Reward Wash"
+        reference = "LR-" + uuid.uuid4().hex[:12].upper()
 
-        connection.execute("""
-            INSERT INTO loyalty_redemptions
-                (loyalty_card_id, redemption_date, redemption_type,
-                 invoice_number, vehicle_number, service_name)
+        connection.execute(
+            """
+            INSERT INTO invoices (
+                invoice_number, invoice_date, customer_name, customer_phone,
+                vehicle_number, vehicle_category, service, price, discount,
+                grand_total, payment_received, balance_due, payment_method,
+                payment_status, loyalty_credit
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                invoice_number, today, card["customer_name"],
+                card["customer_phone"], card["vehicle_number"],
+                card["vehicle_category"], service, 0, 0, 0, 0, 0,
+                "LOYALTY REWARD", "PAID", 0
+            )
+        )
+
+        connection.execute(
+            """
+            INSERT INTO invoice_items (
+                invoice_number, service_name, price, quantity
+            )
+            VALUES (?, ?, ?, ?)
+            """,
+            (invoice_number, service, 0, 1)
+        )
+
+        connection.execute(
+            """
+            INSERT INTO loyalty_redemptions (
+                loyalty_card_id, invoice_number, redemption_type,
+                redemption_date, vehicle_number, service_name
+            )
             VALUES (?, ?, 'free_reward', ?, ?, ?)
-        """, (card["id"], today, reference, card["vehicle_number"], service))
+            """,
+            (
+                card["id"], invoice_number, today,
+                card["vehicle_number"], service
+            )
+        )
 
-        connection.execute("""
-            INSERT INTO loyalty_visits
-                (loyalty_card_id, invoice_number, visit_date, visit_type,
-                 notes, service_name)
-            VALUES (?, NULL, ?, 'free_reward', ?, ?)
-        """, (
-            card["id"], today,
-            "Free wash redeemed. Reference: " + reference, service
-        ))
+        connection.execute(
+            """
+            INSERT INTO loyalty_visits (
+                loyalty_card_id, invoice_number, visit_date, visit_type,
+                notes, service_name
+            )
+            VALUES (?, ?, ?, 'free_reward', ?, ?)
+            """,
+            (
+                card["id"], invoice_number, today,
+                f"Complimentary wash. Reference: {reference}",
+                service
+            )
+        )
 
-        connection.execute("""
+        connection.execute(
+            """
             UPDATE loyalty_cards
             SET previous_paid_visits = 0
             WHERE id = ?
-        """, (card["id"],))
+            """,
+            (card["id"],)
+        )
 
         connection.commit()
+
         return redirect(url_for(
-            "loyalty_customer_details", card_number=card["card_number"]
+            "loyalty_customer_details",
+            card_number=card["card_number"]
         ))
+
     except Exception:
         connection.rollback()
         raise
+
     finally:
         connection.close()
+
 
 @app.route("/loyalty/<string:card_number>")
 @login_required

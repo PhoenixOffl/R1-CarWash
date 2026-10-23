@@ -779,6 +779,7 @@ h2::after {
                 placeholder="Enter phone number">
 
             <input type="hidden" id="loyaltyCardId" name="loyaltyCardId" value="">
+            <input type="hidden" id="freeWashReward" name="freeWashReward" value="0">
             <div id="customerLoyaltyIndicator"
                  style="display:none;margin-top:8px;">
                 <span style="display:inline-block;background:#e5f6eb;color:#176b36;padding:5px 9px;border-radius:6px;font-size:12px;font-weight:700;">
@@ -1278,12 +1279,14 @@ document
         const indicator = document.getElementById("customerLoyaltyIndicator");
         const details = document.getElementById("customerLoyaltyDetails");
         const cardInput = document.getElementById("loyaltyCardId");
+        const rewardInput = document.getElementById("freeWashReward");
 
         indicator.style.display = "none";
         details.textContent = "";
         cardInput.value = "";
+        rewardInput.value = "0";
 
-        if (!/^\d{10}$/.test(phone)) return;
+        if (!/^\\d{10}$/.test(phone)) return;
 
         fetch("/customer-by-phone/" + encodeURIComponent(phone))
             .then(response => response.json())
@@ -1297,38 +1300,83 @@ document
                     ? data.loyalty_cards
                     : (data.loyalty_card ? [data.loyalty_card] : []);
 
-                if (!cards.length) return;
-
-                indicator.style.display = "block";
-                details.textContent = "";
-                const card = cards.find(item =>
+                const eligibleCard = data.free_wash_card || null;
+                const rewardInput = document.getElementById("freeWashReward");
+                const activePrepaid = cards.find(item =>
                     item.status === "active" &&
                     item.plan_type === "prepaid"
-                ) || cards.find(item => item.status === "active");
+                );
 
-                if (card) {
-                    cardInput.value = String(card.id);
-                }
-                if (card) {
-                    const vehicleNumber = document.getElementById("vehicleNumber");
-                    const vehicleSelect = document.getElementById("vehicle");
+                const selectedCard = eligibleCard || activePrepaid ||
+                    cards.find(item => item.status === "active");
 
-                    if (vehicleNumber && card.vehicle_number) {
-                        vehicleNumber.value = card.vehicle_number;
-                    }
+                rewardInput.value = eligibleCard ? "1" : "0";
 
-                    if (vehicleSelect && card.vehicle_category) {
-                        const option = Array.from(vehicleSelect.options).find(item =>
-                            item.value === card.vehicle_category ||
-                            item.textContent.trim() === card.vehicle_category
-                        );
-                        if (option) {
-                            vehicleSelect.value = option.value;
-                            updateServiceOptions();
-                        }
-                    }
+                const vehicleNumber = document.getElementById("vehicleNumber");
+                const vehicleSelect = document.getElementById("vehicle");
+
+                // Normal customers use their latest invoice as vehicle fallback.
+                if (vehicleNumber && data.vehicle_number) {
+                    vehicleNumber.value = data.vehicle_number;
                 }
 
+                if (vehicleSelect && data.vehicle_category) {
+                    const invoiceOption = Array.from(vehicleSelect.options).find(item =>
+                        item.value === data.vehicle_category ||
+                        item.textContent.trim() === data.vehicle_category
+                    );
+
+                    if (invoiceOption) {
+                        vehicleSelect.value = invoiceOption.value;
+                        updateServiceOptions();
+                    }
+                }
+
+                // No loyalty card? Keep normal customer autofill and hide LC.
+                if (!selectedCard) {
+                    indicator.style.display = "none";
+                    cardInput.value = "";
+                    return;
+                }
+
+                cardInput.value = String(selectedCard.id);
+
+                // A loyalty card's vehicle takes priority over invoice history.
+                if (vehicleNumber && selectedCard.vehicle_number) {
+                    vehicleNumber.value = selectedCard.vehicle_number;
+                }
+
+                if (vehicleSelect && selectedCard.vehicle_category) {
+                    const cardOption = Array.from(vehicleSelect.options).find(item =>
+                        item.value === selectedCard.vehicle_category ||
+                        item.textContent.trim() === selectedCard.vehicle_category
+                    );
+
+                    if (cardOption) {
+                        vehicleSelect.value = cardOption.value;
+                        updateServiceOptions();
+                    }
+                }
+
+                indicator.style.display = "block";
+
+                if (eligibleCard) {
+                    details.textContent =
+                        "FREE WASH AVAILABLE ? 5 paid washes completed. Card: " +
+                        eligibleCard.card_number;
+                    details.style.color = "#176b36";
+                } else if (selectedCard.plan_type === "pay_per_wash") {
+                    const count = Number(selectedCard.previous_paid_visits || 0);
+                    details.textContent =
+                        "Loyalty progress: " + Math.min(count, 5) +
+                        "/5 paid washes. Card: " + selectedCard.card_number;
+                    details.style.color = "#176b36";
+                } else {
+                    details.textContent =
+                        "Prepaid loyalty card selected. Card: " +
+                        selectedCard.card_number;
+                    details.style.color = "#176b36";
+                }
             })
             .catch(error => console.log("Customer lookup error:", error));
     });

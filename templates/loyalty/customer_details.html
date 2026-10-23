@@ -683,7 +683,7 @@ tbody tr {
             {% else %}
             <div class="field">
                 <span class="label">Amount received for paid loyalty washes</span>
-                <span class="value">&#8377;{{ "%.2f"|format(payment_summary.amount_paid|float) }}</span>
+                {% set historical_paid_visits = visits|selectattr("visit_type", "equalto", "historical_paid")|list %}{% if historical_paid_visits %}<span class="value">Unavailable — historical payment amount not recorded</span>{% else %}<span class="value">&#8377;{{ "%.2f"|format(payment_summary.amount_paid|float) }}</span>{% endif %}
             </div>
             <div class="field">
                 <span class="label">Paid wash progress</span>

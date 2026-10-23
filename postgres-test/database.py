@@ -22,6 +22,11 @@ def create_tables():
             CREATE SEQUENCE IF NOT EXISTS r1_invoice_number_seq START WITH 1 INCREMENT BY 1
         """)
         connection.execute("""
+            CREATE SEQUENCE IF NOT EXISTS r1_historical_reference_seq
+            START WITH 1 INCREMENT BY 1
+        """)
+
+        connection.execute("""
             CREATE TABLE IF NOT EXISTS invoices (
                 id BIGSERIAL PRIMARY KEY,
                 invoice_number TEXT UNIQUE NOT NULL,
@@ -157,6 +162,24 @@ def create_tables():
         connection.execute("ALTER TABLE invoices ADD COLUMN IF NOT EXISTS loyalty_credit DOUBLE PRECISION NOT NULL DEFAULT 0")
         connection.execute("ALTER TABLE loyalty_cards ADD COLUMN IF NOT EXISTS history_notes TEXT NOT NULL DEFAULT ''")
         connection.execute("ALTER TABLE loyalty_visits ADD COLUMN IF NOT EXISTS service_name TEXT NOT NULL DEFAULT ''")
+        connection.execute("""
+            ALTER TABLE loyalty_visits
+            ADD COLUMN IF NOT EXISTS historical_reference TEXT
+        """)
+        connection.execute("""
+            ALTER TABLE loyalty_visits
+            ADD COLUMN IF NOT EXISTS historical_amount DOUBLE PRECISION
+        """)
+        connection.execute("""
+            ALTER TABLE loyalty_visits
+            ADD COLUMN IF NOT EXISTS vehicle_category TEXT NOT NULL DEFAULT ''
+        """)
+        connection.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS
+            idx_loyalty_visits_historical_reference
+            ON loyalty_visits (historical_reference)
+            WHERE historical_reference IS NOT NULL
+        """)
 
         connection.commit()
     except Exception:
@@ -164,3 +187,4 @@ def create_tables():
         raise
     finally:
         connection.close()
+

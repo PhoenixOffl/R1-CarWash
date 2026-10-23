@@ -749,40 +749,52 @@ h1::after {
 
 <!-- Mobile Bottom Navigation -->
 
-<div class="mobile-nav">
+    <div class="mobile-nav">
 
-    <a href="/" class="mobile-nav-item">
+        <a href="/" class="mobile-nav-item active">
 
-        <span class="nav-icon">＋</span>
-        <span class="nav-label">New</span>
+            <span class="nav-icon">＋</span>
 
-    </a>
+            <span class="nav-label">
+                New
+            </span>
 
-
-    <a href="/dashboard" class="mobile-nav-item">
-
-        <span class="nav-icon">⌂</span>
-        <span class="nav-label">Dashboard</span>
-
-    </a>
+        </a>
 
 
-    <a href="/invoices" class="mobile-nav-item active">
+        <a href="/dashboard" class="mobile-nav-item">
 
-        <span class="nav-icon">▤</span>
-        <span class="nav-label">Invoices</span>
+            <span class="nav-icon">⌂</span>
 
-    </a>
+            <span class="nav-label">
+                Dashboard
+            </span>
+
+        </a>
 
 
-    <a href="/customers" class="mobile-nav-item">
+        <a href="/invoices" class="mobile-nav-item">
 
-        <span class="nav-icon">♙</span>
-        <span class="nav-label">Customers</span>
+            <span class="nav-icon">▤</span>
 
-    </a>
+            <span class="nav-label">
+                Invoices
+            </span>
 
-</div>
+        </a>
+
+
+        <a href="/customers" class="mobile-nav-item">
+
+            <span class="nav-icon">♙</span>
+
+            <span class="nav-label">
+                Customers
+            </span>
+
+        </a>
+
+    </div>
 
 
 <div class="container">
@@ -871,9 +883,18 @@ h1::after {
 
                         <div class="invoice-main">
 
-                            <a href="/invoice/{{ invoice['invoice_number'] }}">
-                                {{ invoice["invoice_number"] }}
-                            </a>
+                            {% if invoice.get("is_historical") %}
+                                <span class="historical-reference">
+                                    {{ invoice["invoice_number"] }}
+                                </span>
+                                <span style="display:inline-block;margin-left:6px;padding:3px 7px;border-radius:5px;font-size:11px;font-weight:700;background:#fff2d8;color:#815600;">
+                                    HISTORICAL
+                                </span>
+                            {% else %}
+                                <a href="/invoice/{{ invoice['invoice_number'] }}">
+                                    {{ invoice["invoice_number"] }}
+                                </a>
+                            {% endif %}
                             {% if invoice.get("is_loyalty_invoice") %}
                                 <span style="display:inline-block;margin-left:6px;background:#e5f6eb;color:#176b36;padding:3px 7px;border-radius:5px;font-size:11px;font-weight:700;">LC</span>
                             {% endif %}
@@ -881,6 +902,7 @@ h1::after {
                         </div>
 
 
+                        {% if not invoice.get("is_historical") %}
                         <div class="invoice-actions">
 
                             <a href="/invoice/{{ invoice['invoice_number'] }}">
@@ -894,12 +916,17 @@ h1::after {
                             <a
                                 href="/delete-invoice/{{ invoice['invoice_number'] }}"
                                 onclick="return confirm('Are you sure you want to cancel this invoice?');">
-
                                 Cancel
-
                             </a>
 
                         </div>
+                        {% else %}
+                        <div class="invoice-actions">
+                            <span style="color:#815600;font-size:12px;">
+                                Historical record — no invoice available
+                            </span>
+                        </div>
+                        {% endif %}
 
                     </td>
 
@@ -933,7 +960,12 @@ h1::after {
 
 
                     <td data-label="Total" class="amount">
-                        ₹{{ invoice["grand_total"] }}
+                        {% if invoice.get("is_historical") %}
+                            ₹{{ "%.2f"|format(invoice["grand_total"]|float) }}
+                            <small style="display:block;color:#815600;">Estimated historical amount</small>
+                        {% else %}
+                            ₹{{ invoice["grand_total"] }}
+                        {% endif %}
                     </td>
 
 

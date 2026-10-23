@@ -593,11 +593,11 @@ h1::after {
     </nav>
 
 
-    <!-- Mobile Bottom Navigation -->
+ <!-- Mobile Bottom Navigation -->
 
     <div class="mobile-nav">
 
-        <a href="/" class="mobile-nav-item">
+        <a href="/" class="mobile-nav-item active">
 
             <span class="nav-icon">＋</span>
 
@@ -608,7 +608,7 @@ h1::after {
         </a>
 
 
-        <a href="/dashboard" class="mobile-nav-item active">
+        <a href="/dashboard" class="mobile-nav-item">
 
             <span class="nav-icon">⌂</span>
 
@@ -682,62 +682,44 @@ h1::after {
 
 
     <div class="cards">
-
-
         <div class="card">
-
-            <div class="card-title">
-                Total Invoices
-            </div>
-
-            <div class="card-value">
-                {{ total_invoices }}
-            </div>
-
+            <div class="card-title">Total Invoices</div>
+            <div class="card-value">{{ total_invoices }}</div>
         </div>
 
-
         <div class="card">
-
-            <div class="card-title">
-                Total Sales
-            </div>
-
-            <div class="card-value">
-                ₹{{ "%.0f"|format(total_sales) }}
-            </div>
-
+            <div class="card-title">Total Sales</div>
+            <div class="card-value">&#8377;{{ "%.0f"|format(total_sales) }}</div>
         </div>
 
-
         <div class="card">
-
-            <div class="card-title">
-                Amount Received
-            </div>
-
-            <div class="card-value">
-                ₹{{ "%.0f"|format(total_received) }}
-            </div>
-
+            <div class="card-title">Total Sales Count</div>
+            <div class="card-value">{{ total_sales_count }}</div>
+            <small>Invoices + historical paid washes</small>
         </div>
 
-
         <div class="card">
-
-            <div class="card-title">
-                Pending Amount
-            </div>
-
-            <div class="card-value">
-                ₹{{ "%.0f"|format(total_pending) }}
-            </div>
-
+            <div class="card-title">Weekly Sales</div>
+            <div class="card-value">&#8377;{{ "%.0f"|format(weekly_sales) }}</div>
+            <small>{{ weekly_sales_count }} sales this week</small>
         </div>
 
+        <div class="card">
+            <div class="card-title">Monthly Sales</div>
+            <div class="card-value">&#8377;{{ "%.0f"|format(monthly_sales) }}</div>
+            <small>{{ monthly_sales_count }} sales this month</small>
+        </div>
 
+        <div class="card">
+            <div class="card-title">Amount Received</div>
+            <div class="card-value">&#8377;{{ "%.0f"|format(total_received) }}</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Pending Amount</div>
+            <div class="card-value">&#8377;{{ "%.0f"|format(total_pending) }}</div>
+        </div>
     </div>
-
 
 </div>
 

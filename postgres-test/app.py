@@ -39,47 +39,125 @@ def home():
 @app.route("/dashboard")
 @login_required
 def dashboard():
+    from datetime import date, timedelta
+
+    today = date.today()
+    week_start = today - timedelta(days=today.weekday())
+    next_week_start = week_start + timedelta(days=7)
+    month_start = today.replace(day=1)
 
     connection = get_connection()
 
-    total_invoices = connection.execute(
-        "SELECT COUNT(*) AS count FROM invoices"
-    ).fetchone()["count"]
+    try:
+        # Actual invoices remain separately countable.
+        total_invoices = connection.execute("""
+            SELECT COUNT(*) AS count
+            FROM invoices
+        """).fetchone()["count"]
 
-    total_sales = connection.execute(
-    """
-    SELECT COALESCE(SUM(grand_total), 0) AS total
-    FROM invoices
-    WHERE payment_status != 'CANCELLED'
-    """
-    ).fetchone()["total"]
+        actual_sales_count = connection.execute("""
+            SELECT COUNT(*) AS count
+            FROM invoices
+            WHERE payment_status != 'CANCELLED'
+        """).fetchone()["count"]
 
-    total_received = connection.execute(
-    """
-    SELECT COALESCE(SUM(payment_received), 0) AS total
-    FROM invoices
-    WHERE payment_status != 'CANCELLED'
-    """
-    ).fetchone()["total"]
+        historical_count = connection.execute("""
+            SELECT COUNT(*) AS count
+            FROM loyalty_visits
+            WHERE visit_type = 'historical_paid'
+        """).fetchone()["count"]
 
-    total_pending = connection.execute(
-    """
-    SELECT COALESCE(SUM(balance_due), 0) AS total
-    FROM invoices
-    WHERE payment_status != 'CANCELLED'
-    """
-    ).fetchone()["total"]
+        actual_sales = connection.execute("""
+            SELECT COALESCE(SUM(grand_total), 0) AS total
+            FROM invoices
+            WHERE payment_status != 'CANCELLED'
+        """).fetchone()["total"] or 0
 
-    connection.close()
+        historical_sales = connection.execute("""
+            SELECT COALESCE(SUM(historical_amount), 0) AS total
+            FROM loyalty_visits
+            WHERE visit_type = 'historical_paid'
+        """).fetchone()["total"] or 0
+
+        total_sales = float(actual_sales) + float(historical_sales)
+        total_sales_count = actual_sales_count + historical_count
+
+        actual_received = connection.execute("""
+            SELECT COALESCE(SUM(payment_received), 0) AS total
+            FROM invoices
+            WHERE payment_status != 'CANCELLED'
+        """).fetchone()["total"] or 0
+
+        total_received = float(actual_received) + float(historical_sales)
+
+        total_pending = connection.execute("""
+            SELECT COALESCE(SUM(balance_due), 0) AS total
+            FROM invoices
+            WHERE payment_status != 'CANCELLED'
+        """).fetchone()["total"] or 0
+
+        # Invoice dates and historical visit dates are stored as ISO dates.
+        weekly_invoice = connection.execute("""
+            SELECT
+                COALESCE(SUM(grand_total), 0) AS total,
+                COUNT(*) AS count
+            FROM invoices
+            WHERE payment_status != 'CANCELLED'
+              AND invoice_date >= %s
+              AND invoice_date < %s
+        """, (week_start.isoformat(), next_week_start.isoformat())).fetchone()
+
+        weekly_history = connection.execute("""
+            SELECT
+                COALESCE(SUM(historical_amount), 0) AS total,
+                COUNT(*) AS count
+            FROM loyalty_visits
+            WHERE visit_type = 'historical_paid'
+              AND visit_date >= %s
+              AND visit_date < %s
+        """, (week_start.isoformat(), next_week_start.isoformat())).fetchone()
+
+        weekly_sales = float(weekly_invoice["total"] or 0) + float(weekly_history["total"] or 0)
+        weekly_sales_count = int(weekly_invoice["count"] or 0) + int(weekly_history["count"] or 0)
+
+        monthly_invoice = connection.execute("""
+            SELECT
+                COALESCE(SUM(grand_total), 0) AS total,
+                COUNT(*) AS count
+            FROM invoices
+            WHERE payment_status != 'CANCELLED'
+              AND invoice_date >= %s
+              AND invoice_date <= %s
+        """, (month_start.isoformat(), today.isoformat())).fetchone()
+
+        monthly_history = connection.execute("""
+            SELECT
+                COALESCE(SUM(historical_amount), 0) AS total,
+                COUNT(*) AS count
+            FROM loyalty_visits
+            WHERE visit_type = 'historical_paid'
+              AND visit_date >= %s
+              AND visit_date <= %s
+        """, (month_start.isoformat(), today.isoformat())).fetchone()
+
+        monthly_sales = float(monthly_invoice["total"] or 0) + float(monthly_history["total"] or 0)
+        monthly_sales_count = int(monthly_invoice["count"] or 0) + int(monthly_history["count"] or 0)
+
+    finally:
+        connection.close()
 
     return render_template(
         "dashboard.html",
         total_invoices=total_invoices,
+        total_sales_count=total_sales_count,
         total_sales=total_sales,
         total_received=total_received,
-        total_pending=total_pending
+        total_pending=total_pending,
+        weekly_sales=weekly_sales,
+        weekly_sales_count=weekly_sales_count,
+        monthly_sales=monthly_sales,
+        monthly_sales_count=monthly_sales_count
     )
-
 
 @app.route("/invoices")
 @login_required
@@ -151,9 +229,50 @@ def invoices():
             loyalty_visit or loyalty_redemption
         )
 
+        invoice_data["is_historical"] = False
         invoices.append(invoice_data)
 
-    print("INVOICE HISTORY:", [(i["invoice_number"], i["service"]) for i in invoices])
+    historical_rows = connection.execute("""
+        SELECT
+            v.historical_reference,
+            v.visit_date,
+            v.historical_amount,
+            v.vehicle_category,
+            v.service_name,
+            v.notes,
+            c.customer_name,
+            c.customer_phone,
+            c.vehicle_number
+        FROM loyalty_visits v
+        JOIN loyalty_cards c ON c.id = v.loyalty_card_id
+        WHERE v.visit_type = 'historical_paid'
+        ORDER BY v.visit_date DESC, v.id DESC
+    """).fetchall()
+
+    for row in historical_rows:
+        historical = dict(row)
+        historical.update({
+            "invoice_number": historical["historical_reference"] or "HIST",
+            "invoice_date": historical["visit_date"],
+            "grand_total": historical["historical_amount"] or 0,
+            "vehicle_category": historical["vehicle_category"] or "",
+            "service": historical["service_name"] or "",
+            "payment_method": "Historical record",
+            "payment_status": "HISTORICAL",
+            "has_loyalty_card": True,
+            "is_loyalty_invoice": False,
+            "is_historical": True,
+        })
+        invoices.append(historical)
+
+    invoices.sort(
+        key=lambda item: str(item.get("invoice_date") or ""),
+        reverse=True
+    )
+
+    print("INVOICE HISTORY:", [
+        (i["invoice_number"], i["service"]) for i in invoices
+    ])
 
     connection.close()
 
@@ -696,7 +815,7 @@ def generate_bill():
                 return f"Invalid price for {service_name}.", 400
         else:
             # Use the official price when available.
-            # An unlisted service with no price defaults to â‚¹0.
+            # An unlisted service with no price defaults to ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹0.
             item_price = float(official_prices.get(service_name, 0))
 
         if item_price < 0:
@@ -712,7 +831,7 @@ def generate_bill():
     if not service_items:
         return "Please select at least one service or package.", 400
 
-    # Discounts may reduce the invoice to â‚¹0. Loyalty credit is applied
+    # Discounts may reduce the invoice to ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹0. Loyalty credit is applied
     # only after validating the registered card inside the DB transaction.
     discount = min(discount, subtotal)
     pre_loyalty_total = round(subtotal - discount, 2)
@@ -1667,17 +1786,37 @@ def register_loyalty_card():
         for visit_date, visit_detail in zip(
             previous_visit_dates, previous_visit_details
         ):
+            category = visit_detail["vehicle_category"].strip()
+            service_name = visit_detail["service_name"].strip()
+
+            if category == "Bike":
+                historical_amount = BIKE_PACKAGES[service_name]["selling_price"]
+            elif service_name in CAR_SERVICES.get(category, {}):
+                historical_amount = CAR_SERVICES[category][service_name]
+            else:
+                historical_amount = CAR_PACKAGES[category][service_name]["price"]
+
             connection.execute("""
                 INSERT INTO loyalty_visits (
                     loyalty_card_id, invoice_number, visit_date,
-                    visit_type, notes, service_name
+                    visit_type, notes, service_name, historical_reference,
+                    historical_amount, vehicle_category
                 )
-                VALUES (%s, NULL, %s, 'historical_paid', %s, %s)
+                VALUES (
+                    %s, NULL, %s, 'historical_paid', %s, %s,
+                    'HIST-' || LPAD(
+                        nextval('r1_historical_reference_seq')::TEXT,
+                        4, '0'
+                    ),
+                    %s, %s
+                )
             """, (
                 card_id,
                 visit_date.isoformat(),
-                "Verified historical paid wash.",
-                visit_detail["service_name"].strip()
+                "Historical paid wash; amount estimated from configured price.",
+                service_name,
+                historical_amount,
+                category
             ))
 
         # Preserve the reward-redemption information without inventing
