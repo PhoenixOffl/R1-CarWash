@@ -516,10 +516,10 @@
                 <span>Total</span>
                 <strong>₹{{ '%.2f'|format(visit.invoice_amount) }}</strong>
             </div>
-            {% elif visit.visit_type == 'historical_paid' and not visit.invoice_number %}
+            {% elif visit.visit_type == 'historical_paid' and visit.historical_amount is not none %}
             <div class="loyalty-visit-total">
                 <span>Total</span>
-                <strong>Unavailable</strong>
+                <strong>₹{{ '%.2f'|format(visit.historical_amount|float) }}</strong>
             </div>
             {% endif %}
 
@@ -591,4 +591,5 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 </body>
 </html>
+
 
