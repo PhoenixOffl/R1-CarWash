@@ -1,4 +1,4 @@
-import os
+﻿import os
 import re
 from flask import Flask, render_template, request, redirect, send_file, url_for
 from database import create_tables, get_connection
@@ -292,18 +292,33 @@ def customers():
         SELECT
             c.customer_name,
             c.customer_phone,
-            COUNT(i.id) AS total_visits,
-            COALESCE(SUM(i.grand_total), 0) AS total_spent,
+            COALESCE(inv.total_visits, 0) +
+                COALESCE(hist.total_visits, 0) AS total_visits,
+            COALESCE(inv.total_spent, 0) +
+                COALESCE(hist.total_spent, 0) AS total_spent,
             EXISTS (
                 SELECT 1
                 FROM loyalty_cards lc
                 WHERE lc.customer_phone = c.customer_phone
             ) AS has_loyalty_card
         FROM customers c
-        LEFT JOIN invoices i
-            ON c.customer_phone = i.customer_phone
-            AND i.payment_status != 'CANCELLED'
-        GROUP BY c.customer_phone, c.customer_name
+        LEFT JOIN (
+            SELECT customer_phone,
+                   COUNT(*) AS total_visits,
+                   COALESCE(SUM(grand_total), 0) AS total_spent
+            FROM invoices
+            WHERE payment_status != 'CANCELLED'
+            GROUP BY customer_phone
+        ) inv ON inv.customer_phone = c.customer_phone
+        LEFT JOIN (
+            SELECT lc.customer_phone,
+                   COUNT(*) AS total_visits,
+                   COALESCE(SUM(lv.historical_amount), 0) AS total_spent
+            FROM loyalty_visits lv
+            JOIN loyalty_cards lc ON lc.id = lv.loyalty_card_id
+            WHERE lv.visit_type = 'historical_paid'
+            GROUP BY lc.customer_phone
+        ) hist ON hist.customer_phone = c.customer_phone
         ORDER BY c.customer_name
         """
     ).fetchall()
@@ -441,6 +456,36 @@ def customer_details(phone):
             (phone,)
         ).fetchall()
 
+        # Include historical paid washes in the existing invoice history.
+        invoices = [dict(row) for row in invoices]
+
+        historical_rows = connection.execute("""
+            SELECT
+                v.historical_reference,
+                v.visit_date,
+                v.historical_amount,
+                v.service_name,
+                c.vehicle_number
+            FROM loyalty_visits v
+            JOIN loyalty_cards c ON c.id = v.loyalty_card_id
+            WHERE c.customer_phone = %s
+              AND v.visit_type = 'historical_paid'
+            ORDER BY v.visit_date DESC, v.id DESC
+        """, (phone,)).fetchall()
+
+        for row in historical_rows:
+            historical = dict(row)
+            amount = float(historical["historical_amount"] or 0)
+
+            invoices.append({
+                "invoice_number": historical["historical_reference"] or "HIST",
+                "invoice_date": historical["visit_date"],
+                "vehicle_number": historical["vehicle_number"] or "",
+                "service": historical["service_name"] or "",
+                "grand_total": amount,
+                "payment_method": "Historical paid",
+                "payment_status": "PAID"
+            })
         loyalty_cards = connection.execute(
             """
             SELECT *
@@ -455,7 +500,7 @@ def customer_details(phone):
         for card in loyalty_cards:
             loyalty_visits[card["id"]] = connection.execute(
                 """
-                SELECT visit_date, visit_type, invoice_number, notes
+                SELECT visit_date, visit_type, invoice_number, notes, historical_amount, historical_reference, service_name
                 FROM loyalty_visits
                 WHERE loyalty_card_id = %s
                 ORDER BY visit_date DESC, id DESC
@@ -514,60 +559,110 @@ def delete_invoice(invoice_number):
     return redirect("/invoices")
 
 
+
 @app.route("/invoice/<invoice_number>")
 @login_required
 def view_invoice(invoice_number):
-
     connection = get_connection()
 
-    invoice = connection.execute(
-        "SELECT * FROM invoices WHERE invoice_number = %s",
-        (invoice_number,)
-    ).fetchone()
+    try:
+        invoice = connection.execute(
+            "SELECT * FROM invoices WHERE invoice_number = %s",
+            (invoice_number,)
+        ).fetchone()
 
-    service_rows = connection.execute(
-        """
-        SELECT service_name, price, quantity
-        FROM invoice_items
-        WHERE invoice_number = %s
-        ORDER BY id
-        """,
-        (invoice_number,)
-    ).fetchall()
+        if invoice is not None:
+            service_rows = connection.execute(
+                """
+                SELECT service_name, price, quantity
+                FROM invoice_items
+                WHERE invoice_number = %s
+                ORDER BY id
+                """,
+                (invoice_number,)
+            ).fetchall()
 
-    service_items = []
+            service_items = [
+                {
+                    "service": row["service_name"],
+                    "price": row["price"],
+                    "quantity": row["quantity"]
+                }
+                for row in service_rows
+            ]
 
-    for row in service_rows:
-        service_items.append({
-            "service": row["service_name"],
-            "price": row["price"],
-            "quantity": row["quantity"]
-        })
+            data = dict(invoice)
+            data["loyalty_credit"] = data.get("loyalty_credit", 0)
 
-    connection.close()
+        else:
+            historical = connection.execute(
+                """
+                SELECT
+                    v.historical_reference,
+                    v.visit_date,
+                    v.historical_amount,
+                    v.vehicle_category,
+                    v.service_name,
+                    c.customer_name,
+                    c.customer_phone,
+                    c.vehicle_number
+                FROM loyalty_visits v
+                JOIN loyalty_cards c ON c.id = v.loyalty_card_id
+                WHERE v.visit_type = 'historical_paid'
+                  AND v.historical_reference = %s
+                """,
+                (invoice_number,)
+            ).fetchone()
 
-    if invoice is None:
-        return "Invoice not found", 404
+            if historical is None:
+                return "Invoice not found", 404
+
+            data = {
+                "invoice_number": historical["historical_reference"],
+                "invoice_date": historical["visit_date"],
+                "customer_name": historical["customer_name"],
+                "customer_phone": historical["customer_phone"],
+                "vehicle_number": historical["vehicle_number"],
+                "vehicle_category": historical["vehicle_category"] or "",
+                "service": historical["service_name"] or "",
+                "payment_method": "Historical paid",
+                "price": float(historical["historical_amount"] or 0),
+                "discount": 0,
+                "loyalty_credit": 0,
+                "grand_total": float(historical["historical_amount"] or 0),
+                "payment_received": float(historical["historical_amount"] or 0),
+                "balance_due": 0,
+                "payment_status": "PAID",
+            }
+
+            service_items = [{
+                "service": data["service"],
+                "price": data["grand_total"],
+                "quantity": 1
+            }]
+
+    finally:
+        connection.close()
 
     return render_template(
         "bill.html",
-        invoice_number=invoice["invoice_number"],
-        invoice_date=invoice["invoice_date"],
-        customer_phone=invoice["customer_phone"],
-        customer_name=invoice["customer_name"],
-        vehicle_number=invoice["vehicle_number"],
-        vehicle=invoice["vehicle_category"],
-        service=invoice["service"],
+        invoice_number=data["invoice_number"],
+        invoice_date=data["invoice_date"],
+        customer_phone=data["customer_phone"],
+        customer_name=data["customer_name"],
+        vehicle_number=data["vehicle_number"],
+        vehicle=data["vehicle_category"],
+        service=data["service"],
         service_items=service_items,
-        payment=invoice["payment_method"],
-        price=invoice["price"],
-        discount=invoice["discount"],
-        subtotal=invoice["price"],
-        loyalty_credit=invoice["loyalty_credit"] if "loyalty_credit" in invoice.keys() else 0,
-        grand_total=invoice["grand_total"],
-        payment_received=invoice["payment_received"],
-        balance_due=invoice["balance_due"],
-        payment_status=invoice["payment_status"]
+        payment=data["payment_method"],
+        price=data["price"],
+        discount=data["discount"],
+        subtotal=data["price"],
+        loyalty_credit=data["loyalty_credit"],
+        grand_total=data["grand_total"],
+        payment_received=data["payment_received"],
+        balance_due=data["balance_due"],
+        payment_status=data["payment_status"]
     )
 
 @app.route("/edit-invoice/<invoice_number>", methods=["GET", "POST"])
@@ -1247,7 +1342,9 @@ def loyalty_invoices():
         visits = connection.execute("""
             SELECT v.visit_date, v.visit_type, v.invoice_number, v.notes,
                    v.service_name,
-                   i.grand_total AS invoice_amount,
+                   v.historical_amount,
+                   v.historical_reference,
+                   COALESCE(i.grand_total, v.historical_amount) AS invoice_amount,
                    i.payment_status AS invoice_status,
                    c.card_number, c.customer_name, c.customer_phone,
                    c.vehicle_number
@@ -1436,7 +1533,8 @@ def loyalty_customer_details(card_number):
                 v.visit_type,
                 v.invoice_number,
                 v.service_name,
-                v.notes,
+                v.notes,
+                v.historical_amount,
                 i.grand_total AS invoice_amount,
                 i.payment_status AS invoice_status
             FROM loyalty_visits v
@@ -1848,3 +1946,8 @@ def register_loyalty_card():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
+
+
+
+
+
