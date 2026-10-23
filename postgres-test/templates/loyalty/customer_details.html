@@ -620,6 +620,8 @@ tbody tr {
 <div class="panel wash-progress-panel">
             <h2>Wash Progress</h2>
             {% set free_reward_redeemed = redemptions|selectattr('redemption_type', 'equalto', 'free_reward')|list %}
+            {% set cancelled_historical_count = visits|selectattr("visit_type", "equalto", "historical_paid")|selectattr("is_cancelled")|list|length %}
+            {% set active_historical_amount = visits|selectattr("visit_type", "equalto", "historical_paid")|rejectattr("is_cancelled")|sum(attribute="historical_amount")|float %}
             {% if free_reward_redeemed %}
             <div class="field">
                 <span class="label">Reward Status</span>
@@ -629,8 +631,8 @@ tbody tr {
             {% else %}
             <div class="field">
                 <span class="label">Previous paid washes</span>
-                <span class="value">{% if redemptions|selectattr("redemption_type", "equalto", "free_reward")|list %}5 / 5{% else %}{{ [[card.previous_paid_visits|int, 0]|max, 5]|min }} / 5{% endif %}</span>
-                {% set progress = [[card.previous_paid_visits|int, 0]|max, 5]|min %}
+                <span class="value">{% if redemptions|selectattr("redemption_type", "equalto", "free_reward")|list %}5 / 5{% else %}{{ [[((card.previous_paid_visits|int) - cancelled_historical_count), 0]|max, 5]|min }} / 5{% endif %}</span>
+                {% set progress = [[((card.previous_paid_visits|int) - cancelled_historical_count), 0]|max, 5]|min %}
                 <div class="loyalty-progress"
                      role="progressbar"
                      aria-label="Paid wash reward progress"
@@ -683,11 +685,11 @@ tbody tr {
             {% else %}
             <div class="field">
                 <span class="label">Amount received for paid loyalty washes</span>
-                <span class="value">&#8377;{{ "%.2f"|format((payment_summary.amount_paid|float) + (visits|selectattr("visit_type", "equalto", "historical_paid")|sum(attribute="historical_amount")|float)) }}</span>
+                <span class="value">&#8377;{{ "%.2f"|format((payment_summary.amount_paid|float) + active_historical_amount) }}</span>
             </div>
             <div class="field">
                 <span class="label">Paid wash progress</span>
-                <span class="value">{% if redemptions|selectattr("redemption_type", "equalto", "free_reward")|list %}5 / 5{% else %}{{ [[card.previous_paid_visits|int, 0]|max, 5]|min }} / 5{% endif %}</span>
+                <span class="value">{% if redemptions|selectattr("redemption_type", "equalto", "free_reward")|list %}5 / 5{% else %}{{ [[((card.previous_paid_visits|int) - cancelled_historical_count), 0]|max, 5]|min }} / 5{% endif %}</span>
             </div>
             {% endif %}
         </div>

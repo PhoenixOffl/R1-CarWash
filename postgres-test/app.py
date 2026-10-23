@@ -1,4 +1,4 @@
-﻿import os
+import os
 import re
 from flask import Flask, render_template, request, redirect, send_file, url_for
 from database import create_tables, get_connection
@@ -65,6 +65,7 @@ def dashboard():
             SELECT COUNT(*) AS count
             FROM loyalty_visits
             WHERE visit_type = 'historical_paid'
+              AND is_cancelled = FALSE
         """).fetchone()["count"]
 
         actual_sales = connection.execute("""
@@ -77,6 +78,7 @@ def dashboard():
             SELECT COALESCE(SUM(historical_amount), 0) AS total
             FROM loyalty_visits
             WHERE visit_type = 'historical_paid'
+              AND is_cancelled = FALSE
         """).fetchone()["total"] or 0
 
         total_sales = float(actual_sales) + float(historical_sales)
@@ -113,6 +115,7 @@ def dashboard():
                 COUNT(*) AS count
             FROM loyalty_visits
             WHERE visit_type = 'historical_paid'
+              AND is_cancelled = FALSE
               AND visit_date >= %s
               AND visit_date < %s
         """, (week_start.isoformat(), next_week_start.isoformat())).fetchone()
@@ -136,6 +139,7 @@ def dashboard():
                 COUNT(*) AS count
             FROM loyalty_visits
             WHERE visit_type = 'historical_paid'
+              AND is_cancelled = FALSE
               AND visit_date >= %s
               AND visit_date <= %s
         """, (month_start.isoformat(), today.isoformat())).fetchone()
@@ -240,6 +244,7 @@ def invoices():
             v.vehicle_category,
             v.service_name,
             v.notes,
+            v.is_cancelled,
             c.customer_name,
             c.customer_phone,
             c.vehicle_number
@@ -258,7 +263,9 @@ def invoices():
             "vehicle_category": historical["vehicle_category"] or "",
             "service": historical["service_name"] or "",
             "payment_method": "Historical record",
-            "payment_status": "HISTORICAL",
+            "payment_status": (
+                "CANCELLED" if historical["is_cancelled"] else "HISTORICAL"
+            ),
             "has_loyalty_card": True,
             "is_loyalty_invoice": False,
             "is_historical": True,
@@ -317,6 +324,7 @@ def customers():
             FROM loyalty_visits lv
             JOIN loyalty_cards lc ON lc.id = lv.loyalty_card_id
             WHERE lv.visit_type = 'historical_paid'
+              AND lv.is_cancelled = FALSE
             GROUP BY lc.customer_phone
         ) hist ON hist.customer_phone = c.customer_phone
         ORDER BY c.customer_name
@@ -524,39 +532,48 @@ def customer_details(phone):
 @app.route("/delete-invoice/<invoice_number>")
 @login_required
 def delete_invoice(invoice_number):
-
     connection = get_connection()
+    try:
+        historical = connection.execute("""
+            SELECT id
+            FROM loyalty_visits
+            WHERE visit_type = 'historical_paid'
+              AND historical_reference = %s
+              AND is_cancelled = FALSE
+        """, (invoice_number,)).fetchone()
 
-    linked_loyalty = connection.execute(
-        """
-        SELECT 1 FROM loyalty_visits WHERE invoice_number = %s
-        UNION ALL
-        SELECT 1 FROM loyalty_redemptions WHERE invoice_number = %s
-        LIMIT 1
-        """,
-        (invoice_number, invoice_number)
-    ).fetchone()
-    if linked_loyalty:
+        if historical:
+            connection.execute("""
+                UPDATE loyalty_visits
+                SET is_cancelled = TRUE
+                WHERE id = %s
+            """, (historical["id"],))
+            connection.commit()
+            return redirect("/invoices")
+
+        linked_loyalty = connection.execute("""
+            SELECT 1 FROM loyalty_visits WHERE invoice_number = %s
+            UNION ALL
+            SELECT 1 FROM loyalty_redemptions WHERE invoice_number = %s
+            LIMIT 1
+        """, (invoice_number, invoice_number)).fetchone()
+
+        if linked_loyalty:
+            return (
+                "This invoice has loyalty activity. Cancellation is blocked "
+                "until loyalty reversal support is available.",
+                409
+            )
+
+        connection.execute("""
+            UPDATE invoices
+            SET payment_status = 'CANCELLED'
+            WHERE invoice_number = %s
+        """, (invoice_number,))
+        connection.commit()
+        return redirect("/invoices")
+    finally:
         connection.close()
-        return (
-            "This invoice has loyalty activity. Cancellation is blocked "
-            "until loyalty reversal support is available.",
-            409
-        )
-
-    connection.execute(
-        """
-        UPDATE invoices
-        SET payment_status = 'CANCELLED'
-        WHERE invoice_number = %s
-        """,
-        (invoice_number,)
-    )
-
-    connection.commit()
-    connection.close()
-
-    return redirect("/invoices")
 
 
 
@@ -603,6 +620,7 @@ def view_invoice(invoice_number):
                     v.historical_amount,
                     v.vehicle_category,
                     v.service_name,
+                    v.is_cancelled,
                     c.customer_name,
                     c.customer_phone,
                     c.vehicle_number
@@ -632,7 +650,9 @@ def view_invoice(invoice_number):
                 "grand_total": float(historical["historical_amount"] or 0),
                 "payment_received": float(historical["historical_amount"] or 0),
                 "balance_due": 0,
-                "payment_status": "PAID",
+                "payment_status": (
+                    "CANCELLED" if historical["is_cancelled"] else "PAID"
+                ),
             }
 
             service_items = [{
@@ -677,8 +697,89 @@ def edit_invoice(invoice_number):
     ).fetchone()
 
     if invoice is None:
+        historical = connection.execute("""
+            SELECT v.id, v.historical_reference, v.historical_amount,
+                   v.vehicle_category, v.service_name, v.is_cancelled,
+                   c.id AS card_id, c.customer_name, c.customer_phone,
+                   c.vehicle_number
+            FROM loyalty_visits v
+            JOIN loyalty_cards c ON c.id = v.loyalty_card_id
+            WHERE v.visit_type = 'historical_paid'
+              AND v.historical_reference = %s
+        """, (invoice_number,)).fetchone()
+
+        if historical is None:
+            connection.close()
+            return "Invoice not found", 404
+
+        if historical["is_cancelled"]:
+            connection.close()
+            return "This historical record has been cancelled.", 409
+
+        if request.method == "POST":
+            names = [name.strip() for name in request.form.getlist("serviceNames[]")]
+            raw_prices = request.form.getlist("servicePrices[]")
+
+            if not names or len(names) != len(raw_prices) or any(not name for name in names):
+                connection.close()
+                return "Provide at least one valid service and price.", 400
+
+            try:
+                prices = [float(value or 0) for value in raw_prices]
+                if any(price < 0 for price in prices):
+                    raise ValueError
+            except (TypeError, ValueError):
+                connection.close()
+                return "Prices must be valid non-negative amounts.", 400
+
+            service = ", ".join(names)
+            amount = sum(prices)
+
+            connection.execute("""
+                UPDATE loyalty_visits
+                SET service_name = %s, historical_amount = %s
+                WHERE id = %s
+                  AND visit_type = 'historical_paid'
+                  AND is_cancelled = FALSE
+            """, (service, amount, historical["id"]))
+
+            connection.execute("""
+                UPDATE loyalty_cards
+                SET customer_name = %s, customer_phone = %s,
+                    vehicle_number = %s
+                WHERE id = %s
+            """, (
+                request.form.get("customerName", "").strip(),
+                request.form.get("customerPhone", "").strip(),
+                request.form.get("vehicleNumber", "").strip().upper(),
+                historical["card_id"]
+            ))
+
+            connection.commit()
+            connection.close()
+            return redirect("/invoice/" + invoice_number)
+
+        historical_invoice = {
+            "invoice_number": invoice_number,
+            "customer_name": historical["customer_name"],
+            "customer_phone": historical["customer_phone"],
+            "vehicle_number": historical["vehicle_number"],
+            "vehicle_category": historical["vehicle_category"] or "",
+            "discount": 0,
+            "payment_received": float(historical["historical_amount"] or 0)
+        }
+        service_items = [{
+            "service_name": historical["service_name"] or "",
+            "price": float(historical["historical_amount"] or 0),
+            "quantity": 1
+        }]
+
         connection.close()
-        return "Invoice not found", 404
+        return render_template(
+            "edit_invoice.html",
+            invoice=historical_invoice,
+            service_items=service_items
+        )
 
     if invoice["payment_status"] == "CANCELLED":
         connection.close()
@@ -1344,6 +1445,7 @@ def loyalty_invoices():
                    v.service_name,
                    v.historical_amount,
                    v.historical_reference,
+                   v.is_cancelled,
                    COALESCE(i.grand_total, v.historical_amount) AS invoice_amount,
                    i.payment_status AS invoice_status,
                    c.card_number, c.customer_name, c.customer_phone,
@@ -1533,8 +1635,10 @@ def loyalty_customer_details(card_number):
                 v.visit_type,
                 v.invoice_number,
                 v.service_name,
-                v.notes,
+                v.notes,
+
                 v.historical_amount,
+                v.is_cancelled,
                 i.grand_total AS invoice_amount,
                 i.payment_status AS invoice_status
             FROM loyalty_visits v
@@ -1616,8 +1720,21 @@ def loyalty_customers():
     connection = get_connection()
     try:
         cards = connection.execute("""
-            SELECT * FROM loyalty_cards
-            ORDER BY LOWER(customer_name), id DESC
+            SELECT
+                lc.*,
+                GREATEST(
+                    COALESCE(lc.previous_paid_visits, 0) - COALESCE(cancelled.cancelled_count, 0),
+                    0
+                ) AS display_paid_visits
+            FROM loyalty_cards lc
+            LEFT JOIN (
+                SELECT loyalty_card_id, COUNT(*) AS cancelled_count
+                FROM loyalty_visits
+                WHERE visit_type = 'historical_paid'
+                  AND is_cancelled = TRUE
+                GROUP BY loyalty_card_id
+            ) cancelled ON cancelled.loyalty_card_id = lc.id
+            ORDER BY LOWER(lc.customer_name), lc.id DESC
         """).fetchall()
 
         completed_reward_rows = connection.execute("""

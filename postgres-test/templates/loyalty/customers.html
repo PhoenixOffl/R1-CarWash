@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -245,7 +245,7 @@
             {% if reward_completed %}
             <strong>Reward completed</strong>
             {% else %}
-            <strong>{{ [[card.previous_paid_visits|int, 0]|max, 5]|min }} / 5</strong>
+            <strong>{{ [[card.display_paid_visits|int, 0]|max, 5]|min }} / 5</strong>
             {% endif %}
         </div>
         {% endif %}
