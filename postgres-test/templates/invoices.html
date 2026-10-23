@@ -751,7 +751,7 @@ h1::after {
 
     <div class="mobile-nav">
 
-        <a href="/" class="mobile-nav-item active">
+        <a href="/" class="mobile-nav-item{% if request.path == '/' %} active{% endif %}">
 
             <span class="nav-icon">＋</span>
 
@@ -762,7 +762,7 @@ h1::after {
         </a>
 
 
-        <a href="/dashboard" class="mobile-nav-item">
+        <a href="/dashboard" class="mobile-nav-item{% if request.path == '/dashboard' %} active{% endif %}">
 
             <span class="nav-icon">⌂</span>
 
@@ -773,7 +773,7 @@ h1::after {
         </a>
 
 
-        <a href="/invoices" class="mobile-nav-item">
+        <a href="/invoices" class="mobile-nav-item{% if request.path == '/invoices' %} active{% endif %}">
 
             <span class="nav-icon">▤</span>
 
@@ -784,7 +784,7 @@ h1::after {
         </a>
 
 
-        <a href="/customers" class="mobile-nav-item">
+        <a href="/customers" class="mobile-nav-item{% if request.path == '/customers' %} active{% endif %}">
 
             <span class="nav-icon">♙</span>
 

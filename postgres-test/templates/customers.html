@@ -705,22 +705,22 @@ tr:hover {
 <!-- Mobile Bottom Navigation -->
 <div class="mobile-nav">
 
-    <a href="/" class="mobile-nav-item">
+    <a href="/" class="mobile-nav-item{% if request.path == '/' %} active{% endif %}">
         <span class="nav-icon">＋</span>
         <span class="nav-label">New</span>
     </a>
 
-    <a href="/dashboard" class="mobile-nav-item">
+    <a href="/dashboard" class="mobile-nav-item{% if request.path == '/dashboard' %} active{% endif %}">
         <span class="nav-icon">⌂</span>
         <span class="nav-label">Dashboard</span>
     </a>
 
-    <a href="/invoices" class="mobile-nav-item">
+    <a href="/invoices" class="mobile-nav-item{% if request.path == '/invoices' %} active{% endif %}">
         <span class="nav-icon">▤</span>
         <span class="nav-label">Invoices</span>
     </a>
 
-    <a href="/customers" class="mobile-nav-item active">
+    <a href="/customers" class="mobile-nav-item{% if request.path == '/customers' %} active{% endif %}">
         <span class="nav-icon">♙</span>
         <span class="nav-label">Customers</span>
     </a>
