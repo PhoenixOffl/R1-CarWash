@@ -164,6 +164,10 @@ def create_tables():
         connection.execute("ALTER TABLE loyalty_visits ADD COLUMN IF NOT EXISTS service_name TEXT NOT NULL DEFAULT ''")
         connection.execute("""
             ALTER TABLE loyalty_visits
+            ADD COLUMN IF NOT EXISTS is_cancelled BOOLEAN NOT NULL DEFAULT FALSE
+        """)
+        connection.execute("""
+            ALTER TABLE loyalty_visits
             ADD COLUMN IF NOT EXISTS historical_reference TEXT
         """)
         connection.execute("""

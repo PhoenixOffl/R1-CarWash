@@ -461,10 +461,10 @@
     <h2>Recorded Loyalty Visits</h2>
     <div class="loyalty-visit-cards">
     {% for visit in visits %}
-        {% if visit.invoice_number and visit.invoice_status != 'CANCELLED' %}
+        {% if not visit.is_cancelled and visit.invoice_status != 'CANCELLED' and (visit.invoice_number or (visit.visit_type == 'historical_paid' and visit.historical_reference)) %}
         <a class="loyalty-visit-card clickable-invoice-card"
-           href="{{ url_for('view_invoice', invoice_number=visit.invoice_number) }}"
-           data-invoice-url="{{ url_for('view_invoice', invoice_number=visit.invoice_number) }}">
+           href="{{ url_for('view_invoice', invoice_number=(visit.invoice_number or visit.historical_reference)) }}"
+           data-invoice-url="{{ url_for('view_invoice', invoice_number=(visit.invoice_number or visit.historical_reference)) }}">
         {% else %}
         <div class="loyalty-visit-history-entry">
         {% endif %}
@@ -474,17 +474,19 @@
                     {% if visit.invoice_number %}
                         {{ visit.invoice_number }}
                     {% elif visit.visit_type == 'historical_paid' %}
-                        Historical Visit
+                        {{ visit.historical_reference or 'Historical Visit' }}
                     {% else %}
                         Loyalty Visit
                     {% endif %}
                 </span>
-                {% if visit.invoice_number %}
+                {% if visit.is_cancelled or visit.invoice_status == 'CANCELLED' %}
+                <span class="loyalty-visit-status">CANCELLED</span>
+                {% elif visit.invoice_number %}
                 <span class="loyalty-visit-status">
                     {{ visit.invoice_status or 'Unknown' }}
                 </span>
                 {% elif visit.visit_type == 'historical_paid' %}
-                <span class="loyalty-visit-status">Historical</span>
+                <span class="loyalty-visit-status">Historical Paid</span>
                 {% endif %}
             </div>
 
@@ -530,11 +532,13 @@
             </div>
             {% endif %}
 
-            {% if visit.invoice_number and visit.invoice_status != 'CANCELLED' %}
+            {% if not visit.is_cancelled and visit.invoice_status != 'CANCELLED' and (visit.invoice_number or (visit.visit_type == 'historical_paid' and visit.historical_reference)) %}
             <div class="loyalty-visit-action">View invoice →</div>
+            {% elif visit.is_cancelled or visit.invoice_status == 'CANCELLED' %}
+            <div class="loyalty-visit-action">CANCELLED</div>
             {% endif %}
 
-        {% if visit.invoice_number and visit.invoice_status != 'CANCELLED' %}
+        {% if not visit.is_cancelled and visit.invoice_status != 'CANCELLED' and (visit.invoice_number or (visit.visit_type == 'historical_paid' and visit.historical_reference)) %}
         </a>
         {% else %}
         </div>

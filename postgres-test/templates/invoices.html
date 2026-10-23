@@ -922,9 +922,14 @@ h1::after {
                         </div>
                         {% else %}
                         <div class="invoice-actions">
-                            <span style="color:#815600;font-size:12px;">
-                                Historical record — no invoice available
-                            </span>
+                            <a href="/invoice/{{ invoice['invoice_number'] }}">View</a>
+                            {% if invoice.get("is_cancelled") %}
+                                <span class="invoice-status">CANCELLED</span>
+                            {% else %}
+                                <a href="/edit-invoice/{{ invoice['invoice_number'] }}">Edit</a>
+                                <a href="/delete-invoice/{{ invoice['invoice_number'] }}"
+                                   onclick="return confirm('Are you sure you want to cancel this historical record?');">Cancel</a>
+                            {% endif %}
                         </div>
                         {% endif %}
 
