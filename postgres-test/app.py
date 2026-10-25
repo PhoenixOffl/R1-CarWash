@@ -224,8 +224,8 @@ def invoices():
             FROM loyalty_cards
             WHERE customer_phone = %s
               AND status = 'active'
-              AND start_date <= CURRENT_DATE
-              AND expiry_date >= CURRENT_DATE
+              AND start_date::date <= CURRENT_DATE
+              AND expiry_date::date >= CURRENT_DATE
             LIMIT 1
             """,
             (invoice["customer_phone"],)
@@ -311,8 +311,8 @@ def customers():
                 FROM loyalty_cards lc
                 WHERE lc.customer_phone = c.customer_phone
                 AND lc.status = 'active'
-                AND lc.start_date <= CURRENT_DATE
-                AND lc.expiry_date >= CURRENT_DATE
+                AND lc.start_date::date <= CURRENT_DATE
+                AND lc.expiry_date::date >= CURRENT_DATE
             ) AS has_loyalty_card
         FROM customers c
         LEFT JOIN (
@@ -2058,7 +2058,10 @@ def register_loyalty_card():
             """, (history_notes, card_id))
 
         connection.commit()
-        return redirect(url_for("customer_details", phone=customer_phone))
+        return redirect(url_for(
+            "loyalty_customer_details",
+            card_number=card_number
+        ))
 
     except Exception:
         connection.rollback()
