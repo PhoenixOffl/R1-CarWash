@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -675,7 +675,7 @@
 <div class="history customer-loyalty-link">
     <h2>Loyalty</h2>
     <p>View this customer's loyalty cards, reward progress, prepaid credits, and wash history on the dedicated loyalty pages.</p>
-    <a href="/loyalty/customers" class="back-button">View Loyalty Customers</a>
+    <a href="{{ url_for('loyalty_customer_details', card_number=loyalty_cards[0]['card_number']) }}" class="back-button">View Latest Loyalty Card</a>
 </div>
 {% endif %}
 
