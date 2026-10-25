@@ -525,6 +525,7 @@ table th {
                            type="tel" placeholder="Enter mobile number"
                            inputmode="numeric" autocomplete="tel"
                            required maxlength="20">
+                    <span id="customer_lookup_status" class="help" aria-live="polite"></span>
                 </div>
 
                 <div class="field">
@@ -582,7 +583,7 @@ table th {
                         <label class="plan-card">
                             <input type="radio" name="plan_type"
                                    value="prepaid" required>
-                            <strong>Prepaid — Five Washes</strong>
+                            <strong>Prepaid â€” Five Washes</strong>
                         </label>
 
                     </div>
@@ -673,6 +674,50 @@ table th {
 
 <script>
 (function () {
+    const phone = document.getElementById("customer_phone");
+    const name = document.getElementById("customer_name");
+    const vehicleNumber = document.getElementById("vehicle_number");
+    const vehicleCategory = document.getElementById("vehicle_category");
+    const status = document.getElementById("customer_lookup_status");
+    let sequence = 0;
+    let timer;
+    if (!phone || !name || !status) return;
+    phone.addEventListener("input", function () {
+        clearTimeout(timer);
+        const currentPhone = phone.value.replace(/\D/g, "");
+        const requestId = ++sequence;
+        status.textContent = "";
+        if (currentPhone.length !== 10) return;
+        status.textContent = "Looking up customer...";
+        timer = setTimeout(async function () {
+            try {
+                const response = await fetch("/customer-by-phone/" + encodeURIComponent(currentPhone));
+                if (!response.ok) throw new Error("Lookup failed");
+                const data = await response.json();
+                if (requestId !== sequence || phone.value.replace(/\D/g, "") !== currentPhone) return;
+                if (!data.found) { status.textContent = "New customer. Enter details."; return; }
+                if (data.customer_name) name.value = data.customer_name;
+                const cards = Array.isArray(data.loyalty_cards) ? data.loyalty_cards : [];
+                const activeCard = cards.find(card => card.status === "active");
+                const number = (activeCard && activeCard.vehicle_number) || data.vehicle_number;
+                const category = (activeCard && activeCard.vehicle_category) || data.vehicle_category;
+                if (vehicleNumber && number) vehicleNumber.value = number;
+                if (vehicleCategory && category) {
+                    const option = Array.from(vehicleCategory.options).find(item => item.value === category || item.textContent.trim() === category);
+                    if (option) vehicleCategory.value = option.value;
+                }
+                status.textContent = "Existing customer found. Details filled";
+            } catch (error) {
+                if (requestId === sequence) status.textContent = "Lookup unavailable. Enter details manually.";
+                console.error("Customer lookup error:", error);
+            }
+        }, 300);
+    });
+})();
+</script>
+<script>
+(function () {
+
     const registration = document.getElementById("registration_type");
     const planInputs = document.querySelectorAll('input[name="plan_type"]');
 
