@@ -223,6 +223,9 @@ def invoices():
             SELECT 1
             FROM loyalty_cards
             WHERE customer_phone = %s
+              AND status = 'active'
+              AND start_date <= CURRENT_DATE
+              AND expiry_date >= CURRENT_DATE
             LIMIT 1
             """,
             (invoice["customer_phone"],)
@@ -307,6 +310,9 @@ def customers():
                 SELECT 1
                 FROM loyalty_cards lc
                 WHERE lc.customer_phone = c.customer_phone
+                AND lc.status = 'active'
+                AND lc.start_date <= CURRENT_DATE
+                AND lc.expiry_date >= CURRENT_DATE
             ) AS has_loyalty_card
         FROM customers c
         LEFT JOIN (
