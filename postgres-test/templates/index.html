@@ -789,23 +789,6 @@ h2::after {
                       style="margin-left:6px;font-size:12px;color:#176b36;"></span>
             </div>
 
-            <div class="form-group" id="loyaltyUsageGroup">
-                <label for="loyaltyUsage">Loyalty Usage</label>
-                <select id="loyaltyUsage" name="loyaltyUsage">
-                    <option value="normal">Normal Wash</option>
-                    <option value="paid_loyalty">Paid Loyalty Wash</option>
-                    <option value="prepaid">Use Prepaid Balance</option>
-                    <option value="free_reward">Redeem Free Wash</option>
-                </select>
-            </div>
-
-            <div class="form-group" id="loyaltyCardGroup" style="display:none;">
-                <label for="loyaltyCardChoice">Select Loyalty Card</label>
-                <select id="loyaltyCardChoice" name="loyaltyCardChoice">
-                    <option value="">Select a card</option>
-                </select>
-            </div>
-
         </div>
 
 
@@ -1323,21 +1306,8 @@ document
                     item.status === "active" &&
                     item.plan_type === "prepaid"
                 );
-
-                // Keep normal washes as the default; loyalty is opt-in.
                 window.r1LoyaltyCards = cards.filter(item => item.status === "active");
                 window.r1FreeWashCard = eligibleCard;
-                const usageSelect = document.getElementById("loyaltyUsage");
-                if (usageSelect) usageSelect.value = "normal";
-
-                // Clear any card selection left by the previous customer.
-                const cardChoice = document.getElementById("loyaltyCardChoice");
-                const cardGroup = document.getElementById("loyaltyCardGroup");
-                if (cardChoice) {
-                    cardChoice.innerHTML =
-                        '<option value="">Select a card</option>';
-                }
-                if (cardGroup) cardGroup.style.display = "none";
 
                 cardInput.value = "";
                 rewardInput.value = "0";
@@ -1374,140 +1344,7 @@ document
             .catch(error => console.log("Customer lookup error:", error));
     });
 
-function getR1CardsForUsage(usage) {
-    const cards = (window.r1LoyaltyCards || []).filter(card =>
-        card.status === "active"
-    );
 
-    if (usage === "free_reward") {
-        return cards.filter(card =>
-            card.plan_type === "pay_per_wash" &&
-            Number(card.previous_paid_visits || 0) >= 5
-        );
-    }
-
-    if (usage === "prepaid") {
-        return cards.filter(card =>
-            card.plan_type === "prepaid" &&
-            Number(card.prepaid_credits_remaining || 0) > 0
-        );
-    }
-
-    if (usage === "paid_loyalty") {
-        return cards.filter(card => card.plan_type === "pay_per_wash");
-    }
-
-    return [];
-}
-
-function resetR1LoyaltyFields() {
-    document.getElementById("loyaltyCardId").value = "";
-    document.getElementById("freeWashReward").value = "0";
-    document.getElementById("loyaltyCardGroup").style.display = "none";
-    document.getElementById("loyaltyCardChoice").innerHTML =
-        '<option value="">Select a card</option>';
-    document.getElementById("customerLoyaltyIndicator").style.display = "none";
-    document.getElementById("customerLoyaltyDetails").textContent = "";
-}
-
-function applyR1SelectedCard() {
-    const usage = document.getElementById("loyaltyUsage").value;
-    const choice = document.getElementById("loyaltyCardChoice");
-    const cardInput = document.getElementById("loyaltyCardId");
-    const rewardInput = document.getElementById("freeWashReward");
-    const indicator = document.getElementById("customerLoyaltyIndicator");
-    const details = document.getElementById("customerLoyaltyDetails");
-    const vehicleNumber = document.getElementById("vehicleNumber");
-    const vehicleSelect = document.getElementById("vehicle");
-
-    cardInput.value = "";
-    rewardInput.value = "0";
-    indicator.style.display = "none";
-    details.textContent = "";
-
-    if (usage === "normal") {
-        document.getElementById("loyaltyCardGroup").style.display = "none";
-        return;
-    }
-
-    const selectedId = choice.value;
-    const card = getR1CardsForUsage(usage).find(
-        item => String(item.id) === selectedId
-    );
-
-    if (!card) return;
-
-    cardInput.value = String(card.id);
-    rewardInput.value = usage === "free_reward" ? "1" : "0";
-
-    if (vehicleNumber && card.vehicle_number) {
-        vehicleNumber.value = card.vehicle_number;
-    }
-
-    if (vehicleSelect && card.vehicle_category) {
-        const option = Array.from(vehicleSelect.options).find(item =>
-            item.value === card.vehicle_category ||
-            item.textContent.trim() === card.vehicle_category
-        );
-        if (option) {
-            vehicleSelect.value = option.value;
-            if (typeof updateServiceOptions === "function") {
-                updateServiceOptions();
-            }
-        }
-    }
-
-    indicator.style.display = "block";
-    details.textContent =
-        (usage === "free_reward" ? "Free wash selected: " :
-         usage === "prepaid" ? "Prepaid selected: " :
-         "Paid loyalty selected: ") + card.card_number;
-}
-
-function populateR1LoyaltyCards() {
-    const usage = document.getElementById("loyaltyUsage").value;
-    const choice = document.getElementById("loyaltyCardChoice");
-    const group = document.getElementById("loyaltyCardGroup");
-
-    resetR1LoyaltyFields();
-
-    if (usage === "normal") return;
-
-    const cards = getR1CardsForUsage(usage);
-    choice.innerHTML = '<option value="">Select a card</option>';
-
-    cards.forEach(card => {
-        const option = document.createElement("option");
-        option.value = String(card.id);
-        option.textContent =
-            card.card_number + " ? " +
-            (card.vehicle_number || "No vehicle number") + " ? " +
-            (card.vehicle_category || "Unknown category");
-        choice.appendChild(option);
-    });
-
-    if (!cards.length) {
-        alert("No eligible card found for this loyalty option.");
-        document.getElementById("loyaltyUsage").value = "normal";
-        resetR1LoyaltyFields();
-        return;
-    }
-
-    group.style.display = "block";
-
-    if (cards.length === 1) {
-        choice.value = String(cards[0].id);
-        applyR1SelectedCard();
-    }
-}
-
-document.getElementById("loyaltyUsage").addEventListener("change", function () {
-    populateR1LoyaltyCards();
-});
-
-document.getElementById("loyaltyCardChoice").addEventListener("change", function () {
-    applyR1SelectedCard();
-});
 
 </script>
 
