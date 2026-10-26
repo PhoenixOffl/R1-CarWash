@@ -943,7 +943,7 @@ h1::after {
 
                     <td data-label="Customer">
                         <span>{{ invoice["customer_name"] }}</span>
-                        {% if invoice.get("has_loyalty_card") %}
+                        {% if invoice.get("is_loyalty_invoice") %}
                             <span class="lc-badge" title="Loyalty customer">LC</span>
                         {% endif %}
                     </td>

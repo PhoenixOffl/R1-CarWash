@@ -410,6 +410,10 @@ def customer_by_phone(phone):
             None
         )
 
+        has_active_loyalty = any(
+            card["status"] == "active" for card in card_list
+        )
+
         return {
             "found": True,
             "customer_name": customer["customer_name"],
@@ -420,7 +424,7 @@ def customer_by_phone(phone):
             "vehicle_category": (
                 latest_invoice["vehicle_category"] if latest_invoice else ""
             ) or "",
-            "has_loyalty": bool(card_list),
+            "has_loyalty": has_active_loyalty,
             "has_free_wash_eligible": eligible_card is not None,
             "free_wash_card": eligible_card,
             "loyalty_cards": card_list,
@@ -1062,9 +1066,19 @@ def generate_bill():
         # Resolve loyalty card by explicit ID and validate its owner, vehicle,
         # status and dates. A mismatched card is never applied to this invoice.
         from datetime import date
+
+        loyalty_usage = request.form.get("loyaltyUsage", "normal").strip()
+        if loyalty_usage not in {"normal", "paid_loyalty", "prepaid", "free_reward"}:
+            connection.rollback()
+            return "Invalid loyalty usage selection.", 400
+
         loyalty_card = None
-        redeem_free_wash = request.form.get("freeWashReward", "0") == "1"
+        redeem_free_wash = loyalty_usage == "free_reward"
         loyalty_card_id_raw = request.form.get("loyaltyCardId", "").strip()
+
+        # Normal washes must never inherit a card from customer lookup.
+        if loyalty_usage == "normal":
+            loyalty_card_id_raw = ""
 
         if loyalty_card_id_raw.isdigit() and customer_phone:
             candidate = connection.execute(
@@ -1095,6 +1109,31 @@ def generate_bill():
                     and vehicle_matches
                 ):
                     loyalty_card = candidate
+
+        # Any explicitly selected loyalty option must resolve to a valid card.
+        if loyalty_usage != "normal" and not loyalty_card:
+            connection.rollback()
+            return "The selected loyalty card is invalid, expired, or does not match this vehicle.", 400
+
+        if loyalty_usage == "paid_loyalty" and loyalty_card["plan_type"] != "pay_per_wash":
+            connection.rollback()
+            return "Paid loyalty wash requires a pay-per-wash card.", 400
+
+        if loyalty_usage == "prepaid":
+            if (
+                loyalty_card["plan_type"] != "prepaid"
+                or int(loyalty_card["prepaid_credits_remaining"] or 0) <= 0
+            ):
+                connection.rollback()
+                return "This prepaid card has no remaining washes.", 400
+
+        if loyalty_usage == "free_reward":
+            if (
+                loyalty_card["plan_type"] != "pay_per_wash"
+                or int(loyalty_card["previous_paid_visits"] or 0) < 5
+            ):
+                connection.rollback()
+                return "This card is not eligible for a free wash.", 400
 
         if redeem_free_wash:
             if (
@@ -1127,10 +1166,9 @@ def generate_bill():
             payment = "LOYALTY REWARD"
             payment_status = "PAID"
 
-        elif loyalty_card and loyalty_card["plan_type"] == "prepaid":
-            if int(loyalty_card["prepaid_credits_remaining"]) > 0:
-                loyalty_credit = pre_loyalty_total
-                grand_total = round(pre_loyalty_total - loyalty_credit, 2)
+        elif loyalty_usage == "prepaid" and loyalty_card:
+            loyalty_credit = pre_loyalty_total
+            grand_total = round(pre_loyalty_total - loyalty_credit, 2)
         payment_received = min(payment_received, grand_total)
         balance_due = round(grand_total - payment_received, 2)
         if balance_due <= 0:
@@ -1222,7 +1260,7 @@ def generate_bill():
         # Apply prepaid credit exactly once, or record a fully paid pay-per-wash.
         # Unique invoice_number constraints prevent duplicate loyalty progress.
         if loyalty_card and loyalty_card["plan_type"] == "prepaid" and loyalty_credit > 0:
-            connection.execute(
+            credit_update = connection.execute(
                 """
                 UPDATE loyalty_cards
                 SET prepaid_credits_remaining = prepaid_credits_remaining - 1
@@ -1230,6 +1268,11 @@ def generate_bill():
                 """,
                 (loyalty_card["id"],)
             )
+
+            if credit_update.rowcount != 1:
+                connection.rollback()
+                return "Prepaid credit could not be deducted. No invoice was saved.", 409
+
             connection.execute(
                 """
                 INSERT INTO loyalty_visits
