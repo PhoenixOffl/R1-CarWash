@@ -1339,10 +1339,10 @@ function r1DetectLoyaltyCard() {
     } else if (detected.plan_type === "prepaid") {
         details.textContent = "Prepaid card \u00b7 " +
             detected.prepaid_credits_remaining +
-            " credits remaining \u00b7 set Payment Received to 0 to use a credit";
+            " credits remaining \u00b7 1 credit will be applied automatically";
     } else {
         details.textContent = "Loyalty card \u00b7 " +
-            (detected.previous_paid_visits || 0) + "/5 paid washes";
+            (detected.previous_paid_visits || 0) + "/5 completed washes";
     }
 
     document.getElementById("customerLoyaltyIndicator").style.display = "block";

@@ -1,4 +1,4 @@
-﻿import os
+import os
 import re
 from flask import Flask, render_template, request, redirect, send_file, url_for, session
 import psycopg
@@ -408,7 +408,7 @@ def customer_by_phone(phone):
                 """,
                 (card["id"],)
             ).fetchone()
-            if card["status"] == "active" and reward_done:
+            if card["status"] == "active" and reward_done and int(card["previous_paid_visits"] or 0) == 0:
                 card["status"] = "completed"
 
             card["free_wash_eligible"] = bool(
@@ -1111,8 +1111,8 @@ def generate_bill():
                     """,
                     (card["id"],)
                 ).fetchone()
-                if reward_done:
-                    continue  # completed card: normal invoice only
+                if reward_done and int(card["previous_paid_visits"] or 0) == 0:
+                    continue  # reward completed for the current cycle
 
                 if (
                     card["status"] == "active"
@@ -1157,13 +1157,11 @@ def generate_bill():
                 loyalty_card = reward_card
                 loyalty_usage = "free_reward"
                 redeem_free_wash = True
-            elif (
-                prepaid_card
-                and pre_loyalty_total > 0
-                and payment_received <= 0
-            ):
+            elif prepaid_card and pre_loyalty_total > 0:
                 loyalty_card = prepaid_card
                 loyalty_usage = "prepaid"
+                payment_received = 0.0
+                payment = "PREPAID"
             elif paid_card:
                 loyalty_card = paid_card
                 loyalty_usage = "paid_loyalty"
@@ -1312,8 +1310,7 @@ def generate_bill():
             credit_update = connection.execute(
                 """
                 UPDATE loyalty_cards
-                SET prepaid_credits_remaining = prepaid_credits_remaining - 1,
-                    previous_paid_visits = previous_paid_visits + 1
+                SET prepaid_credits_remaining = prepaid_credits_remaining - 1
                 WHERE id = %s AND prepaid_credits_remaining > 0
                 """,
                 (loyalty_card["id"],)
@@ -1322,6 +1319,16 @@ def generate_bill():
             if credit_update.rowcount != 1:
                 connection.rollback()
                 return "Prepaid credit could not be deducted. No invoice was saved.", 409
+
+            # Count this prepaid wash toward loyalty reward progress.
+            connection.execute(
+                """
+                UPDATE loyalty_cards
+                SET previous_paid_visits = previous_paid_visits + 1
+                WHERE id = %s
+                """,
+                (loyalty_card["id"],)
+            )
 
             connection.execute(
                 """
@@ -1537,9 +1544,11 @@ def loyalty_invoices():
         """).fetchall()
 
         completed_reward_rows = connection.execute("""
-            SELECT DISTINCT loyalty_card_id
-            FROM loyalty_redemptions
-            WHERE redemption_type = 'free_reward'
+            SELECT DISTINCT lr.loyalty_card_id
+            FROM loyalty_redemptions lr
+            JOIN loyalty_cards lc ON lc.id = lr.loyalty_card_id
+            WHERE lr.redemption_type = 'free_reward'
+              AND COALESCE(lc.previous_paid_visits, 0) = 0
         """).fetchall()
 
         completed_reward_card_ids = {
@@ -1843,9 +1852,11 @@ def loyalty_customers():
         """).fetchall()
 
         completed_reward_rows = connection.execute("""
-            SELECT DISTINCT loyalty_card_id
-            FROM loyalty_redemptions
-            WHERE redemption_type = 'free_reward'
+            SELECT DISTINCT lr.loyalty_card_id
+            FROM loyalty_redemptions lr
+            JOIN loyalty_cards lc ON lc.id = lr.loyalty_card_id
+            WHERE lr.redemption_type = 'free_reward'
+              AND COALESCE(lc.previous_paid_visits, 0) = 0
         """).fetchall()
         completed_reward_card_ids = {
             row["loyalty_card_id"] for row in completed_reward_rows

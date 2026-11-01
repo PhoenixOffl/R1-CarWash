@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -237,18 +237,13 @@
         {% if card.plan_type == 'prepaid' %}
         <div>
             <small>CREDITS LEFT</small>
-            <strong>{{ card.prepaid_credits_remaining }}</strong>
-        </div>
-        {% else %}
-        <div>
-            <small>PAID WASHES</small>
-            {% if reward_completed %}
-            <strong>Reward completed</strong>
-            {% else %}
-            <strong>{{ [[card.display_paid_visits|int, 0]|max, 5]|min }} / 5</strong>
-            {% endif %}
+            <strong>{{ card.prepaid_credits_remaining }} / 5</strong>
         </div>
         {% endif %}
+        <div>
+            <small>WASH REWARD PROGRESS</small>
+            <strong>{{ [[card.display_paid_visits|int, 0]|max, 5]|min }} / 5</strong>
+        </div>
     </div>
     <div class="customer-card-footer">
         <span>Expires {{ card.expiry_date or 'Not set' }}</span>

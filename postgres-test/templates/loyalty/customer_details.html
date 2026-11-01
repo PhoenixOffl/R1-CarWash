@@ -630,12 +630,12 @@ tbody tr {
             </div>
             {% else %}
             <div class="field">
-                <span class="label">Previous paid washes</span>
+                <span class="label">Completed washes</span>
                 <span class="value">{% if redemptions|selectattr("redemption_type", "equalto", "free_reward")|list %}5 / 5{% else %}{{ [[((card.previous_paid_visits|int) - cancelled_historical_count), 0]|max, 5]|min }} / 5{% endif %}</span>
                 {% set progress = [[((card.previous_paid_visits|int) - cancelled_historical_count), 0]|max, 5]|min %}
                 <div class="loyalty-progress"
                      role="progressbar"
-                     aria-label="Paid wash reward progress"
+                     aria-label="Wash reward progress"
                      aria-valuemin="0"
                      aria-valuemax="5"
                      aria-valuenow="{{ progress }}">
@@ -644,13 +644,13 @@ tbody tr {
                     {% endfor %}
                 </div>
                 <p class="progress-caption">
-                    {% if progress >= 5 %}
+                    {% if card.plan_type == 'pay_per_wash' and progress >= 5 %}
                         Free wash available
                         <form method="post" action="{{ url_for('redeem_free_wash', card_number=card.card_number) }}" onsubmit="return confirm('Redeem one free wash?');">
                             <button type="submit" class="redeem-free-wash-button">Redeem Free Wash</button>
                         </form>
                     {% else %}
-                        {{ progress }} of 5 paid washes completed
+                        {{ progress }} of 5 eligible washes completed
                     {% endif %}
                 </p>
             </div>
@@ -660,7 +660,7 @@ tbody tr {
                 <span class="label">Prepaid credits remaining</span>
                 <span class="value prepaid-credit-value">{% if card.plan_type == 'prepaid' %}{{ card.prepaid_credits_remaining }}{% else %}Not applicable{% endif %}</span>
             </div>
-            <p class="muted">Reward progress and prepaid credits are separate balances.</p>
+            <p class="muted">Prepaid credits and wash-reward progress are tracked separately.</p>
             {% endif %}
         </div><div class="panel payment-summary-panel">
             <h2>Payment Summary</h2>
@@ -688,7 +688,7 @@ tbody tr {
                 <span class="value">&#8377;{{ "%.2f"|format((payment_summary.amount_paid|float) + active_historical_amount) }}</span>
             </div>
             <div class="field">
-                <span class="label">Paid wash progress</span>
+                <span class="label">Wash progress</span>
                 <span class="value">{% if redemptions|selectattr("redemption_type", "equalto", "free_reward")|list %}5 / 5{% else %}{{ [[((card.previous_paid_visits|int) - cancelled_historical_count), 0]|max, 5]|min }} / 5{% endif %}</span>
             </div>
             {% endif %}
