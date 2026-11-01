@@ -1,6 +1,7 @@
-import os
+﻿import os
 import re
-from flask import Flask, render_template, request, redirect, send_file, url_for
+from flask import Flask, render_template, request, redirect, send_file, url_for, session
+import psycopg
 from database import create_tables, get_connection
 from pricing import CAR_SERVICES, CAR_PACKAGES, BIKE_PACKAGES
 from auth import auth_bp, login_required
@@ -396,6 +397,19 @@ def customer_by_phone(phone):
                 card["expiry_date"] < today or card["start_date"] > today
             ):
                 card["status"] = "expired"
+
+            # A card whose free reward was redeemed is COMPLETED (same rule the
+            # loyalty pages use). It no longer qualifies for loyalty billing.
+            reward_done = connection.execute(
+                """
+                SELECT 1 FROM loyalty_redemptions
+                WHERE loyalty_card_id = %s AND redemption_type = 'free_reward'
+                LIMIT 1
+                """,
+                (card["id"],)
+            ).fetchone()
+            if card["status"] == "active" and reward_done:
+                card["status"] = "completed"
 
             card["free_wash_eligible"] = bool(
                 card["status"] == "active"
@@ -1021,7 +1035,7 @@ def generate_bill():
                 return f"Invalid price for {service_name}.", 400
         else:
             # Use the official price when available.
-            # An unlisted service with no price defaults to ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹0.
+            # An unlisted service with no price defaults to ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¹0.
             item_price = float(official_prices.get(service_name, 0))
 
         if item_price < 0:
@@ -1037,7 +1051,7 @@ def generate_bill():
     if not service_items:
         return "Please select at least one service or package.", 400
 
-    # Discounts may reduce the invoice to ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹0. Loyalty credit is applied
+    # Discounts may reduce the invoice to ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¹0. Loyalty credit is applied
     # only after validating the registered card inside the DB transaction.
     discount = min(discount, subtotal)
     pre_loyalty_total = round(subtotal - discount, 2)
@@ -1063,88 +1077,115 @@ def generate_bill():
     connection = get_connection()
 
     try:
-        # Resolve loyalty card by explicit ID and validate its owner, vehicle,
-        # status and dates. A mismatched card is never applied to this invoice.
-        from datetime import date
-
-        loyalty_usage = request.form.get("loyaltyUsage", "normal").strip()
-        if loyalty_usage not in {"normal", "paid_loyalty", "prepaid", "free_reward"}:
-            connection.rollback()
-            return "Invalid loyalty usage selection.", 400
-
+        # Determine loyalty on the server from the customer's phone AND the
+        # exact vehicle. Never trust stale hidden fields to select a reward.
+        today_iso = date.today().isoformat()
+        loyalty_usage = "normal"
+        redeem_free_wash = False
         loyalty_card = None
-        redeem_free_wash = loyalty_usage == "free_reward"
-        loyalty_card_id_raw = request.form.get("loyaltyCardId", "").strip()
+        bill_token = request.form.get("billToken", "").strip()
 
-        # Normal washes must never inherit a card from customer lookup.
-        if loyalty_usage == "normal":
-            loyalty_card_id_raw = ""
+        def normalize_vehicle(value):
+            return re.sub(r"[^A-Z0-9]", "", str(value or "").upper())
 
-        if loyalty_card_id_raw.isdigit() and customer_phone:
-            candidate = connection.execute(
+        if customer_phone:
+            locked_cards = connection.execute(
                 """
                 SELECT * FROM loyalty_cards
-                WHERE id = %s AND customer_phone = %s
+                WHERE customer_phone = %s
+                ORDER BY id DESC
+                FOR UPDATE
                 """,
-                (int(loyalty_card_id_raw), customer_phone)
-            ).fetchone()
+                (customer_phone,)
+            ).fetchall()
 
-            if candidate:
-                normalize_vehicle = lambda value: re.sub(
-                    r"[^A-Z0-9]", "", (value or "").upper()
-                )
-                vehicle_matches = (
-                    candidate["vehicle_category"] == vehicle
-                    and normalize_vehicle(candidate["vehicle_number"])
-                    == normalize_vehicle(vehicle_number)
-                )
-                date_valid = (
-                    candidate["start_date"] <= date.today().isoformat()
-                    and candidate["expiry_date"] >= date.today().isoformat()
-                )
+            matching_cards = []
+            for card in locked_cards:
+                card_start = str(card["start_date"])[:10]
+                card_expiry = str(card["expiry_date"])[:10]
+                reward_done = connection.execute(
+                    """
+                    SELECT 1 FROM loyalty_redemptions
+                    WHERE loyalty_card_id = %s AND redemption_type = 'free_reward'
+                    LIMIT 1
+                    """,
+                    (card["id"],)
+                ).fetchone()
+                if reward_done:
+                    continue  # completed card: normal invoice only
 
                 if (
-                    candidate["status"] == "active"
-                    and date_valid
-                    and vehicle_matches
+                    card["status"] == "active"
+                    and card_start <= today_iso
+                    and card_expiry >= today_iso
+                    and card["vehicle_category"] == vehicle
+                    and normalize_vehicle(card["vehicle_number"])
+                    == normalize_vehicle(vehicle_number)
                 ):
-                    loyalty_card = candidate
+                    matching_cards.append(card)
 
-        # Any explicitly selected loyalty option must resolve to a valid card.
-        if loyalty_usage != "normal" and not loyalty_card:
-            connection.rollback()
-            return "The selected loyalty card is invalid, expired, or does not match this vehicle.", 400
+            # Priority: free reward first, then an eligible prepaid credit
+            # (only when no payment was received), then ordinary pay-per-wash.
+            reward_card = next(
+                (
+                    card for card in matching_cards
+                    if card["plan_type"] == "pay_per_wash"
+                    and int(card["previous_paid_visits"] or 0) >= 5
+                ),
+                None
+            )
 
-        if loyalty_usage == "paid_loyalty" and loyalty_card["plan_type"] != "pay_per_wash":
-            connection.rollback()
-            return "Paid loyalty wash requires a pay-per-wash card.", 400
+            prepaid_card = next(
+                (
+                    card for card in matching_cards
+                    if card["plan_type"] == "prepaid"
+                    and int(card["prepaid_credits_remaining"] or 0) > 0
+                ),
+                None
+            )
 
-        if loyalty_usage == "prepaid":
-            if (
-                loyalty_card["plan_type"] != "prepaid"
-                or int(loyalty_card["prepaid_credits_remaining"] or 0) <= 0
+            paid_card = next(
+                (
+                    card for card in matching_cards
+                    if card["plan_type"] == "pay_per_wash"
+                    and int(card["previous_paid_visits"] or 0) < 5
+                ),
+                None
+            )
+
+            if reward_card:
+                loyalty_card = reward_card
+                loyalty_usage = "free_reward"
+                redeem_free_wash = True
+            elif (
+                prepaid_card
+                and pre_loyalty_total > 0
+                and payment_received <= 0
             ):
-                connection.rollback()
-                return "This prepaid card has no remaining washes.", 400
+                loyalty_card = prepaid_card
+                loyalty_usage = "prepaid"
+            elif paid_card:
+                loyalty_card = paid_card
+                loyalty_usage = "paid_loyalty"
 
-        if loyalty_usage == "free_reward":
-            if (
-                loyalty_card["plan_type"] != "pay_per_wash"
-                or int(loyalty_card["previous_paid_visits"] or 0) < 5
-            ):
+        # The backend selection is authoritative. A missing, expired, inactive,
+        # or vehicle-mismatched card leaves this as a normal invoice.
+        # Duplicate protection for loyalty transactions (double-click, refresh,
+        # back button). The token is stored on the invoice behind a unique
+        # index, so even two simultaneous submits cannot both succeed.
+        saved_bill_token = (
+            bill_token if loyalty_usage != "normal" and bill_token else None
+        )
+        if saved_bill_token:
+            already_billed = connection.execute(
+                "SELECT 1 FROM invoices WHERE bill_token = %s",
+                (saved_bill_token,)
+            ).fetchone()
+            if already_billed:
                 connection.rollback()
-                return "This card is not eligible for a free wash.", 400
+                return "This invoice was already submitted. Reload the page to start a new one.", 409
 
         if redeem_free_wash:
-            if (
-                not loyalty_card
-                or loyalty_card["plan_type"] != "pay_per_wash"
-                or int(loyalty_card["previous_paid_visits"] or 0) < 5
-            ):
-                connection.rollback()
-                return "This card is not eligible for a free wash.", 400
-
-            # A free reward must be a single complimentary service.
             if len(service_items) != 1:
                 connection.rollback()
                 return "Select exactly one service for the free wash.", 400
@@ -1169,14 +1210,19 @@ def generate_bill():
         elif loyalty_usage == "prepaid" and loyalty_card:
             loyalty_credit = pre_loyalty_total
             grand_total = round(pre_loyalty_total - loyalty_credit, 2)
-        payment_received = min(payment_received, grand_total)
-        balance_due = round(grand_total - payment_received, 2)
-        if balance_due <= 0:
+        if redeem_free_wash:
+            payment_received = 0.0
+            balance_due = 0.0
             payment_status = "PAID"
-        elif payment_received > 0:
-            payment_status = "PARTIALLY PAID"
         else:
-            payment_status = "UNPAID"
+            payment_received = min(payment_received, grand_total)
+            balance_due = round(grand_total - payment_received, 2)
+            if balance_due <= 0:
+                payment_status = "PAID"
+            elif payment_received > 0:
+                payment_status = "PARTIALLY PAID"
+            else:
+                payment_status = "UNPAID"
 
         # Save or update the customer.
         if customer_phone:
@@ -1214,9 +1260,10 @@ def generate_bill():
                 balance_due,
                 payment_method,
                 payment_status,
-                loyalty_credit
+                loyalty_credit,
+                bill_token
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (
                 invoice_number,
@@ -1234,6 +1281,7 @@ def generate_bill():
                 payment,
                 payment_status,
                 loyalty_credit,
+                saved_bill_token,
             ),
         )
 
@@ -1258,12 +1306,14 @@ def generate_bill():
             )
 
         # Apply prepaid credit exactly once, or record a fully paid pay-per-wash.
-        # Unique invoice_number constraints prevent duplicate loyalty progress.
-        if loyalty_card and loyalty_card["plan_type"] == "prepaid" and loyalty_credit > 0:
+        # The card row is locked (FOR UPDATE) above, so credits and progress
+        # cannot be changed by two bills at once; billToken blocks replays.
+        if loyalty_usage == "prepaid" and loyalty_card:
             credit_update = connection.execute(
                 """
                 UPDATE loyalty_cards
-                SET prepaid_credits_remaining = prepaid_credits_remaining - 1
+                SET prepaid_credits_remaining = prepaid_credits_remaining - 1,
+                    previous_paid_visits = previous_paid_visits + 1
                 WHERE id = %s AND prepaid_credits_remaining > 0
                 """,
                 (loyalty_card["id"],)
@@ -1363,6 +1413,12 @@ def generate_bill():
             )
 
         connection.commit()
+
+    except psycopg.errors.UniqueViolation as error:
+        connection.rollback()
+        if error.diag.constraint_name == "idx_invoices_bill_token":
+            return "This invoice was already submitted. Reload the page to start a new one.", 409
+        raise
 
     except Exception:
         connection.rollback()
@@ -2115,8 +2171,3 @@ def register_loyalty_card():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
-
-
-
-
-

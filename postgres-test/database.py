@@ -185,10 +185,20 @@ def create_tables():
             WHERE historical_reference IS NOT NULL
         """)
 
+        # One-time idempotency token for loyalty bills (blocks duplicate submits).
+        connection.execute("""
+            ALTER TABLE invoices
+            ADD COLUMN IF NOT EXISTS bill_token TEXT
+        """)
+        connection.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_invoices_bill_token
+            ON invoices (bill_token)
+            WHERE bill_token IS NOT NULL
+        """)
+
         connection.commit()
     except Exception:
         connection.rollback()
         raise
     finally:
         connection.close()
-

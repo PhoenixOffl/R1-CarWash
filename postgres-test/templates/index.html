@@ -780,6 +780,7 @@ h2::after {
 
             <input type="hidden" id="loyaltyCardId" name="loyaltyCardId" value="">
             <input type="hidden" id="freeWashReward" name="freeWashReward" value="0">
+            <input type="hidden" id="billToken" name="billToken" value="">
            <div id="customerLoyaltyIndicator"
                  style="display:none;margin-top:8px;">
                 <span style="display:inline-block;background:#e5f6eb;color:#176b36;padding:5px 9px;border-radius:6px;font-size:12px;font-weight:700;">
@@ -1272,79 +1273,190 @@ function generateBill() {
 }
 
 
+
+function r1Today() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+
+function r1NormalizePlate(value) {
+    return (value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+function r1CardIsValid(card) {
+    const today = r1Today();
+    return card.status === "active" &&
+        String(card.start_date).slice(0, 10) <= today &&
+        String(card.expiry_date).slice(0, 10) >= today;
+}
+
+function r1ClearLoyalty() {
+    document.getElementById("customerLoyaltyIndicator").style.display = "none";
+    document.getElementById("customerLoyaltyDetails").textContent = "";
+    document.getElementById("loyaltyCardId").value = "";
+    document.getElementById("freeWashReward").value = "0";
+}
+
+// Picks the card for the current phone + vehicle number + category and updates
+// the existing LC indicator. The server re-verifies everything on submit.
+function r1DetectLoyaltyCard() {
+    r1ClearLoyalty();
+
+    const cards = window.r1LoyaltyCards || [];
+    if (!cards.length) return;
+
+    const plate = r1NormalizePlate(document.getElementById("vehicleNumber").value);
+    const category = document.getElementById("vehicle").value;
+
+    if (!plate || !category) return;
+
+    const matching = cards.filter(card =>
+        r1CardIsValid(card) &&
+        card.vehicle_category === category &&
+        r1NormalizePlate(card.vehicle_number) === plate
+    );
+
+    const rewardCard = matching.find(card => card.free_wash_eligible);
+    const prepaidCard = matching.find(card =>
+        card.plan_type === "prepaid" &&
+        Number(card.prepaid_credits_remaining || 0) > 0
+    );
+    const payPerWashCard = matching.find(card => card.plan_type === "pay_per_wash");
+
+    const detected = rewardCard || prepaidCard || payPerWashCard;
+    if (!detected) return;
+
+    const isReward = !!rewardCard && rewardCard.id === detected.id;
+
+    document.getElementById("loyaltyCardId").value = detected.id;
+    document.getElementById("freeWashReward").value = isReward ? "1" : "0";
+
+    const details = document.getElementById("customerLoyaltyDetails");
+
+    if (isReward) {
+        details.textContent = "Free wash available \u00b7 Card " + detected.card_number;
+    } else if (detected.plan_type === "prepaid") {
+        details.textContent = "Prepaid card \u00b7 " +
+            detected.prepaid_credits_remaining +
+            " credits remaining \u00b7 set Payment Received to 0 to use a credit";
+    } else {
+        details.textContent = "Loyalty card \u00b7 " +
+            (detected.previous_paid_visits || 0) + "/5 paid washes";
+    }
+
+    document.getElementById("customerLoyaltyIndicator").style.display = "block";
+}
+
 document
     .getElementById("customerPhone")
     .addEventListener("input", function () {
         const phone = this.value.trim();
-        const indicator = document.getElementById("customerLoyaltyIndicator");
-        const details = document.getElementById("customerLoyaltyDetails");
-        const cardInput = document.getElementById("loyaltyCardId");
-        const rewardInput = document.getElementById("freeWashReward");
 
-        indicator.style.display = "none";
-        details.textContent = "";
-        cardInput.value = "";
-        rewardInput.value = "0";
+        window.r1LoyaltyCards = [];
+        r1ClearLoyalty();
 
         if (!/^\d{10}$/.test(phone)) return;
 
         fetch("/customer-by-phone/" + encodeURIComponent(phone))
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) throw new Error("Customer lookup failed");
+                return response.json();
+            })
             .then(data => {
                 if (document.getElementById("customerPhone").value.trim() !== phone) return;
                 if (!data.found) return;
 
                 document.getElementById("customerName").value = data.customer_name || "";
 
-                const cards = Array.isArray(data.loyalty_cards)
+                window.r1LoyaltyCards = Array.isArray(data.loyalty_cards)
                     ? data.loyalty_cards
                     : (data.loyalty_card ? [data.loyalty_card] : []);
 
-                const eligibleCard = data.free_wash_card || null;
-                const rewardInput = document.getElementById("freeWashReward");
-                const activePrepaid = cards.find(item =>
-                    item.status === "active" &&
-                    item.plan_type === "prepaid"
-                );
-                window.r1LoyaltyCards = cards.filter(item => item.status === "active");
-                window.r1FreeWashCard = eligibleCard;
-
-                cardInput.value = "";
-                rewardInput.value = "0";
-                indicator.style.display = "none";
-                details.textContent = "";
-
-                const vehicleNumber = document.getElementById("vehicleNumber");
+                const vehicleNumberInput = document.getElementById("vehicleNumber");
                 const vehicleSelect = document.getElementById("vehicle");
 
-                // Normal customers use their latest invoice as vehicle fallback.
-                if (vehicleNumber && data.vehicle_number) {
-                    vehicleNumber.value = data.vehicle_number;
+                // Plate and category come from the customer's latest invoice. A
+                // customer with only a registered card (no invoices yet) falls
+                // back to their single valid card.
+                let plate = data.vehicle_number || "";
+                let category = data.vehicle_category || "";
+
+                if (!plate) {
+                    const validCards = window.r1LoyaltyCards.filter(r1CardIsValid);
+                    if (validCards.length === 1) {
+                        plate = validCards[0].vehicle_number || "";
+                        category = validCards[0].vehicle_category || "";
+                    }
                 }
 
-                if (vehicleSelect && data.vehicle_category) {
-                    const invoiceOption = Array.from(vehicleSelect.options).find(item =>
-                        item.value === data.vehicle_category ||
-                        item.textContent.trim() === data.vehicle_category
+                // Fill the field when it is empty or still holds a value we filled
+                // earlier (a previous customer). A plate or category the operator
+                // typed or picked themselves is never overwritten.
+                if (plate && (!vehicleNumberInput.value.trim() ||
+                              vehicleNumberInput.value === window.r1AutoPlate)) {
+                    vehicleNumberInput.value = plate;
+                    window.r1AutoPlate = plate;
+                }
+
+                if (category && (!vehicleSelect.value ||
+                                 vehicleSelect.value === window.r1AutoCategory)) {
+                    const option = Array.from(vehicleSelect.options).find(item =>
+                        item.value === category ||
+                        item.textContent.trim() === category
                     );
 
-                    if (invoiceOption) {
-                        vehicleSelect.value = invoiceOption.value;
+                    if (option) {
+                        vehicleSelect.value = option.value;
+                        window.r1AutoCategory = option.value;
                         updateServiceOptions();
                     }
                 }
 
-                // Keep the normal customer and vehicle autofill.
-                // Loyalty is applied only after an explicit selection.
-                indicator.style.display = "none";
-                cardInput.value = "";
-                rewardInput.value = "0";
-                details.textContent = "";
+                r1DetectLoyaltyCard();
             })
             .catch(error => console.log("Customer lookup error:", error));
     });
 
+// Re-check the card whenever the vehicle changes.
+// Anything the operator types or picks is theirs and is never auto-replaced.
+document.getElementById("vehicleNumber").addEventListener("input", function () {
+    window.r1AutoPlate = null;
+    r1DetectLoyaltyCard();
+});
+document.getElementById("vehicle").addEventListener("change", function () {
+    window.r1AutoCategory = null;
+    r1DetectLoyaltyCard();
+});
 
+
+// Duplicate-submit guard: one token per page load, and the button locks on submit.
+(function () {
+    const form = document.querySelector("form.container");
+    const tokenInput = document.getElementById("billToken");
+    const submitButton = form.querySelector(".generate-btn");
+
+    if (!tokenInput.value) {
+        tokenInput.value = (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : String(Date.now()) + "-" + Math.random().toString(36).slice(2);
+    }
+
+    form.addEventListener("submit", function (event) {
+        if (form.dataset.submitting === "1") {
+            event.preventDefault();
+            return;
+        }
+        form.dataset.submitting = "1";
+        submitButton.disabled = true;
+    });
+
+    // Back button after a server error: unlock the form again.
+    window.addEventListener("pageshow", function () {
+        form.dataset.submitting = "0";
+        submitButton.disabled = false;
+    });
+})();
 
 </script>
 
