@@ -1035,7 +1035,7 @@ def generate_bill():
                 return f"Invalid price for {service_name}.", 400
         else:
             # Use the official price when available.
-            # An unlisted service with no price defaults to ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¹0.
+            # An unlisted service with no price defaults to zero.
             item_price = float(official_prices.get(service_name, 0))
 
         if item_price < 0:
@@ -1051,7 +1051,7 @@ def generate_bill():
     if not service_items:
         return "Please select at least one service or package.", 400
 
-    # Discounts may reduce the invoice to ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¹0. Loyalty credit is applied
+    # Discounts may reduce the invoice total to zero. Loyalty credit is applied
     # only after validating the registered card inside the DB transaction.
     discount = min(discount, subtotal)
     pre_loyalty_total = round(subtotal - discount, 2)
@@ -1805,6 +1805,18 @@ def loyalty_customer_details(card_number):
               AND redemption_type = 'prepaid'
         """, (card["id"],)).fetchone()
 
+        package_summary = connection.execute("""
+            SELECT
+                amount_paid,
+                discount_amount,
+                washes_purchased,
+                purchase_date
+            FROM loyalty_packages
+            WHERE loyalty_card_id = %s
+            ORDER BY id DESC
+            LIMIT 1
+        """, (card["id"],)).fetchone()
+
         reward_summary = connection.execute("""
             SELECT COUNT(*) AS paid_washes
             FROM loyalty_visits v
@@ -1821,6 +1833,7 @@ def loyalty_customer_details(card_number):
             redemptions=redemptions,
             payment_summary=payment_summary,
             prepaid_summary=prepaid_summary,
+            package_summary=package_summary,
             reward_summary=reward_summary,
             active_page="customers",
             loyalty_header_title="CUSTOMER DETAILS"
@@ -1901,15 +1914,6 @@ def register_loyalty_card():
         request.form.get("historical_reward_redeemed") == "yes"
     )
 
-    if plan_type == "pay_per_wash":
-        prepaid_credits_remaining = 0
-    else:
-        try:
-            prepaid_credits_remaining = int(
-                request.form.get("prepaid_credits_remaining", "5")
-            )
-        except ValueError:
-            return "Remaining prepaid washes must be a whole number.", 400
 
     if not all([
         customer_name, customer_phone, card_number, vehicle_number,
@@ -1933,8 +1937,6 @@ def register_loyalty_card():
     if not customer_phone.isdigit() or len(customer_phone) != 10:
         return "Enter a valid 10-digit mobile number.", 400
 
-    if not 0 <= prepaid_credits_remaining <= 5:
-        return "Remaining prepaid washes must be between 0 and 5.", 400
 
     try:
         start = date.fromisoformat(start_date)
@@ -2059,8 +2061,6 @@ def register_loyalty_card():
         if previous_visit_dates or historical_reward_redeemed:
             return "New cards cannot have previous washes or a redeemed reward.", 400
 
-        if plan_type == "prepaid" and prepaid_credits_remaining != 5:
-            return "New prepaid cards must start with five credits.", 400
 
     # Store paid-wash progress for both loyalty plans.
     # A redeemed sixth-wash reward starts the next cycle at zero.
@@ -2107,11 +2107,45 @@ def register_loyalty_card():
             expiry_date,
             "active" if expiry >= date.today() else "expired",
             previous_paid_visits,
-            prepaid_credits_remaining,
+            0,
             history_notes
         ))
 
         card_id = cursor.fetchone()["id"]
+
+        # Record the prepaid five-wash package payment once.
+        if plan_type == "prepaid":
+            if vehicle_category == "Bike":
+                normal_wash_price = BIKE_PACKAGES["Basic Wash"]["selling_price"]
+            else:
+                normal_wash_price = CAR_SERVICES[vehicle_category]["Wash"]
+
+            package_base_amount = round(normal_wash_price * 5, 2)
+            package_discount = 250.0
+            package_amount_paid = round(
+                package_base_amount - package_discount, 2
+            )
+
+            if package_amount_paid <= 0:
+                raise ValueError("Invalid prepaid package amount.")
+
+            connection.execute("""
+                INSERT INTO loyalty_packages (
+                    loyalty_card_id,
+                    invoice_number,
+                    purchase_date,
+                    washes_purchased,
+                    amount_paid,
+                    discount_amount,
+                    credits_remaining
+                )
+                VALUES (%s, NULL, %s, 5, %s, %s, 0)
+            """, (
+                card_id,
+                date.today().isoformat(),
+                package_amount_paid,
+                package_discount
+            ))
 
         # Record each verified historical paid wash without charging credits.
         for visit_date, visit_detail in zip(
