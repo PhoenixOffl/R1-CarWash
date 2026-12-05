@@ -1,6 +1,7 @@
 name: Import Next.js project archive
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - claude-react-nextjs
@@ -19,20 +20,29 @@ jobs:
           ref: claude-react-nextjs
           fetch-depth: 0
 
-      - name: Extract the uploaded project
+      - name: Validate and extract the uploaded project
         shell: bash
         run: |
           set -euo pipefail
           archive="r1-carwashnew1.zip"
           test -f "$archive"
+          python - <<'PY'
+          import zipfile
+          from pathlib import PurePosixPath
+          archive = "r1-carwashnew1.zip"
+          with zipfile.ZipFile(archive) as z:
+              for name in z.namelist():
+                  path = PurePosixPath(name)
+                  if path.is_absolute() or ".." in path.parts:
+                      raise SystemExit(f"Unsafe archive path: {name}")
+          PY
           mkdir -p /tmp/r1-nextjs
           unzip -o "$archive" -d /tmp/r1-nextjs -x ".git/*" ".git" ".env" ".env.local"
-          # Replace the legacy Flask app in this development branch with the uploaded Next.js project.
+          # Replace the legacy Flask app only in this development branch.
           rm -rf static templates app.py auth.py database.py pricing.py build.sh requirements.txt
           cp -a /tmp/r1-nextjs/. .
-          rm -rf .git
           rm -f "$archive" .env .env.local
-          # Remove this one-time importer after it has done its job.
+          # Remove the one-time importer after extraction.
           rm -f .github/workflows/import-nextjs-archive.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
