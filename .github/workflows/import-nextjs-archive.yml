@@ -1,0 +1,45 @@
+name: Import Next.js project archive
+
+on:
+  push:
+    branches:
+      - claude-react-nextjs
+
+permissions:
+  contents: write
+
+jobs:
+  extract-and-commit:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the target branch
+        uses: actions/checkout@v4
+        with:
+          ref: claude-react-nextjs
+          fetch-depth: 0
+
+      - name: Extract the uploaded project
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="r1-carwashnew1.zip"
+          test -f "$archive"
+          mkdir -p /tmp/r1-nextjs
+          unzip -o "$archive" -d /tmp/r1-nextjs -x ".git/*" ".git" ".env" ".env.local"
+          # Replace the legacy Flask app in this development branch with the uploaded Next.js project.
+          rm -rf static templates app.py auth.py database.py pricing.py build.sh requirements.txt
+          cp -a /tmp/r1-nextjs/. .
+          rm -rf .git
+          rm -f "$archive" .env .env.local
+          # Remove this one-time importer after it has done its job.
+          rm -f .github/workflows/import-nextjs-archive.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No extracted changes to commit."
+            exit 1
+          fi
+          git commit -m "Import Claude Next.js project"
+          git push origin HEAD:claude-react-nextjs
